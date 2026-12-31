@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: compact Sourcing section</title>
+<style>
+:root{--bg:#020617;--s900:#0f172a;--s800:#1e293b;--s700:#334155;--s500:#64748b;--s400:#94a3b8;--s300:#cbd5e1;--s200:#e2e8f0;--s100:#f1f5f9;--cyan:#22d3ee;--amber:#fcd34d;--amberb:rgba(245,158,11,.45);--emerald:#34d399;--red:#fca5a5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--s200);font:14px/1.45 system-ui,sans-serif}
+.app{display:grid;grid-template-columns:190px 1fr}
+nav.side{background:var(--s900);border-right:1px solid var(--s800);padding:16px 10px}
+nav.side a{display:block;padding:7px 10px;border-radius:8px;color:var(--s300);text-decoration:none;font-size:13px}
+nav.side a.on{background:rgba(34,211,238,.12);color:var(--cyan)}
+nav.side .sub a{padding:4px 10px 4px 24px;color:var(--s400)}
+nav.side .sub a.on{color:var(--cyan);background:none}
+main{padding:20px 28px;max-width:1180px}
+.mt{display:flex;gap:2px;border-bottom:1px solid var(--s800);margin-bottom:14px;flex-wrap:wrap}
+.mt span{padding:8px 12px;color:var(--s400);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.mt span.on{color:var(--cyan);border-bottom:2px solid var(--cyan)}
+h1.lbl{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--s400);margin:30px 0 6px}
+h1.lbl b{color:var(--amber)}
+p.why{font-size:13px;color:var(--s400);margin:0 0 14px;max-width:900px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+@media (max-width:1000px){.cols{grid-template-columns:1fr}.app{grid-template-columns:1fr}nav.side{display:none}}
+.frame{border:1px dashed var(--s700);border-radius:12px;padding:12px;background:rgba(15,23,42,.35)}
+.frame h3{margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--s500)}
+.sec{border:1px solid var(--s800);border-radius:12px;background:rgba(15,23,42,.8);overflow:hidden}
+.sec>header{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--s800)}
+.sec>header h2{margin:0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:600}
+.badge{border-radius:4px;padding:1px 6px;font-size:11px;background:var(--s700);color:var(--s400)}
+.badge.warn{background:rgba(245,158,11,.15);color:var(--amber);border:1px solid var(--amberb)}
+.body{padding:12px 14px}
+.blk{border:1px solid var(--s800);border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:12px;color:var(--s400)}
+.blk b{color:var(--s200);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+.tall{height:var(--h);display:flex;flex-direction:column;justify-content:space-between}
+.ghost{flex:1;margin-top:6px;background:repeating-linear-gradient(180deg,rgba(51,65,85,.35) 0 14px,transparent 14px 22px);border-radius:4px}
+.alertblk{border:1px solid var(--amberb);background:rgba(245,158,11,.06);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--amber)}
+.pointer{font-size:11px;color:var(--red);margin:4px 0 0}
+.scrollmark{font-size:11px;color:var(--s500);text-align:center;margin:4px 0}
+.new{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;background:var(--amber);color:#1c1917;font-weight:700;letter-spacing:.06em;vertical-align:middle;margin-left:6px}
+.todo{border:1px solid var(--amberb);background:rgba(245,158,11,.06);border-radius:10px;margin-bottom:10px}
+.todo .hd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid rgba(245,158,11,.2)}
+.todo .hd span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);font-weight:600}
+.todo ul{list-style:none;margin:0;padding:0}
+.todo li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 12px;border-top:1px solid rgba(30,41,59,.7);font-size:12px;color:var(--s300)}
+.todo li:first-child{border-top:0}
+.todo li .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.todo li .t em{font-style:normal;color:var(--s100)}
+.btn{flex:none;border:1px solid rgba(34,211,238,.45);background:rgba(34,211,238,.1);color:var(--cyan);border-radius:6px;padding:3px 9px;font-size:11px;cursor:pointer;font:inherit;font-size:11px}
+.btn.ghostb{border-color:var(--s700);background:none;color:var(--s300)}
+.anchors{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:4px;padding:6px 0 8px;background:rgba(15,23,42,.96);z-index:2;border-bottom:1px solid var(--s800);margin-bottom:10px}
+.anchors a{font-size:11px;padding:3px 8px;border-radius:6px;background:var(--s800);color:var(--s300);text-decoration:none;letter-spacing:.04em}
+.anchors a.on{background:rgba(34,211,238,.15);color:var(--cyan)}
+.anchors a i{font-style:normal;color:var(--s500);margin-left:4px}
+.anchors a.w i{color:var(--amber)}
+.prep{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--s800);border-radius:10px;padding:7px 12px;margin-bottom:10px;font-size:12px;color:var(--s400)}
+.prep b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--s300);margin-right:8px}
+.prep .gap{color:var(--amber)}
+.filters{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.filters span{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--s700);color:var(--s300)}
+.filters span.on{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.12);color:var(--cyan)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--s500);font-weight:500;padding:5px 6px;text-align:right;border-bottom:1px solid var(--s800)}
+td{padding:5px 6px;text-align:right;border-top:1px solid rgba(30,41,59,.6);font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--s300);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-family:system-ui,sans-serif;color:var(--s100);max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.ico{display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid var(--s700);background:var(--s800);vertical-align:-3px;margin-right:6px}
+.st{font-family:system-ui,sans-serif;font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid var(--s700);color:var(--s400)}
+.st.w{border-color:var(--amberb);color:var(--amber)}
+.st.ok{border-color:rgba(52,211,153,.4);color:var(--emerald)}
+tr.open td{background:rgba(34,211,238,.04)}
+tr.detail td{font-family:system-ui,sans-serif;white-space:normal;text-align:left;color:var(--s400);font-size:11px;padding:4px 6px 8px 28px;background:rgba(34,211,238,.04);border-top:0}
+tr.detail td span.w{color:var(--amber)}
+tr.fold td{font-family:system-ui,sans-serif;text-align:left;color:var(--emerald);font-size:12px;background:rgba(52,211,153,.05)}
+.sub{border:1px solid var(--s800);border-radius:10px;margin-top:8px}
+.sub summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:7px 12px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--s300)}
+.sub summary::-webkit-details-marker{display:none}
+.sub summary i{font-style:normal;text-transform:none;letter-spacing:0;color:var(--s500);font-size:12px}
+.sub summary i.w{color:var(--amber)}
+.legend{font-size:12px;color:var(--s400);margin:18px 0 0;border-top:1px solid var(--s800);padding-top:12px}
+.legend li{margin:3px 0}
+.legend code{color:var(--amber)}
+.flowpill{display:inline-flex;gap:6px;align-items:center;font-size:11px;color:var(--amber);border:1px solid var(--amberb);border-radius:999px;padding:2px 8px;margin-left:auto}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side" aria-label="Main navigation">
+  <a>Home</a><a>Characters</a>
+  <a class="on">Industry</a>
+  <div class="sub"><a>Workshop</a><a>To do</a><a class="on">Projects</a><a>Analysis</a><a>Production</a><a>Factory and stock</a><a>Revenue</a></div>
+  <a>Mining</a><a>PI</a><a>PVE</a><a>Intel</a><a>Market</a><a>Inventory</a>
+</nav>
+<main>
+  <div class="mt"><span>Workshop</span><span>To do 81</span><span class="on">Projects</span><span>Analysis</span><span>Production</span><span>Factory and stock</span><span>Revenue</span><span>Settings</span></div>
+
+  <h1 class="lbl">Project page, <b>Sourcing</b> section: before / after</h1>
+  <p class="why">Real project: 60 materials, 4 plan stations without a project container. Today the container alert is the 8th block of the section, under a 60-row table whose rows each take 3 to 5 lines. After: what needs an action comes first, covered materials fold away, and a sticky row of anchors jumps to each block. Only the blocks tagged <span class="new">NEW</span> are new; every other label is the app's current English label. Structure names are made up; the counts in the filters, the Morphite row and the "Where to buy" totals are illustrative.</p>
+
+  <div class="cols">
+    <!-- BEFORE -->
+    <div class="frame">
+      <h3>Before (current order, heights to scale)</h3>
+      <section class="sec">
+        <header><h2>Sourcing</h2><span class="badge">60</span></header>
+        <div class="body">
+          <div class="blk">Leaf materials for 3 items (Nomad x1, Nomad x1, Nomad x1) · 2 categories blacklisted</div>
+          <div class="blk tall" style="--h:150px"><b>Prepare</b> Startup choices · blacklist · exclude the invention<div class="ghost"></div></div>
+          <div class="blk"><b>Use my stock</b></div>
+          <div class="blk"><b>Owned T2 BPCs</b> Declare my T2 blueprint copies</div>
+          <div class="blk tall" style="--h:520px"><b>Materials to Source</b> 60 rows × (In container / In stock / Not where the job runs)<div class="ghost"></div></div>
+          <p class="scrollmark">… about 5 screens of scrolling …</p>
+          <div class="blk tall" style="--h:120px"><b>Where to buy the materials</b><div class="ghost"></div></div>
+          <div class="blk tall" style="--h:60px"><b>Purchases to bring to the container</b><div class="ghost"></div></div>
+          <div class="blk tall" style="--h:60px"><b>Courier contract</b><div class="ghost"></div></div>
+          <div class="alertblk">Stations of the plan without a project container (4)</div>
+          <p class="pointer">▲ the alert: 8th block, after the whole table</p>
+          <div class="blk" style="margin-top:8px"><b>Container banner</b> Verify All · Refresh corp assets</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- AFTER -->
+    <div class="frame">
+      <h3>After</h3>
+      <section class="sec">
+        <header><h2>Sourcing</h2><span class="badge">60</span><span class="badge warn">4 to act on</span><span class="new">NEW</span></header>
+        <div class="body">
+
+          <div class="todo">
+            <div class="hd"><span>To act on <span class="new">NEW</span></span><button class="btn ghostb">Hide</button></div>
+            <ul>
+              <li><span class="t">Stations of the plan without a project container: <em>XK-7Q - Reaction Tatara</em> · create the container "XK-7Q - Reaction Tatara"</span><button class="btn">Create it</button></li>
+              <li><span class="t"><em>B2-ZQ4 - Capital Components Sotiyo</em> · create the container "B2-ZQ4 - Capital Components Sotiyo"</span><button class="btn">Create it</button></li>
+              <li><span class="t"><em>9M-NTR - Advanced Components Azbel</em> · create the container "9M-NTR - Advanced Components Azbel"</span><button class="btn">Create it</button></li>
+              <li><span class="t"><em>XK-7Q - Research Laboratory Raitaru</em> · create the container "XK-7Q - Research Laboratory Raitaru"</span><button class="btn">Create it</button></li>
+              <li><span class="t">12 materials are not where the job runs</span><button class="btn ghostb">Show them</button></li>
+            </ul>
+          </div>
+
+          <div class="prep"><span><b>Prepare</b> 43 built, 13 bought at Jita · 2 choice(s) off the recommended, <span class="gap">gap + 371.46 M</span></span><button class="btn ghostb">Edit</button></div>
+
+          <div class="anchors"><span class="new" style="margin:0 4px 0 0">NEW</span>
+            <a class="on" href="#materials">Materials to Source<i>60</i></a>
+            <a href="#where-to-buy">Where to buy the materials</a>
+            <a href="#purchases">Purchases to bring to the container<i>0</i></a>
+            <a href="#courier">Courier contract</a>
+            <a class="w" href="#containers">Containers<i>4</i></a>
+          </div>
+
+          <div class="filters" id="materials"><span class="on">To act on · 13</span><span>Covered · 47</span><span>All · 60</span><span class="new">NEW</span></div>
+          <table>
+            <thead><tr><th>Item</th><th>Required</th><th>Remaining</th><th>Progress</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr class="open"><td><span class="ico"></span>Zydrine</td><td>92,293</td><td>0</td><td>100%</td><td><span class="st w">Not where the job runs</span></td></tr>
+              <tr class="detail"><td colspan="5">In container: 164,916 / 164,916 · In stock: XK-7Q - Research Laboratory Raitaru 117,915 · XK-7Q - Equipment Raitaru 47,001 · <span class="w">Not where the job runs: B2-ZQ4 - Capital Components Sotiyo still needs 164,916</span></td></tr>
+              <tr><td><span class="ico"></span>Megacyte</td><td>43,939</td><td>0</td><td>100%</td><td><span class="st w">Not where the job runs</span></td></tr>
+              <tr><td><span class="ico"></span>Wetware Mainframe</td><td>90</td><td>0</td><td>100%</td><td><span class="st w">Not where the job runs</span></td></tr>
+              <tr><td><span class="ico"></span>Chiral Structures</td><td>7,663</td><td>0</td><td>100%</td><td><span class="st w">Not where the job runs</span></td></tr>
+              <tr><td><span class="ico"></span>Morphite</td><td>1,840</td><td>1,840</td><td>0%</td><td><span class="st w">To buy</span></td></tr>
+              <tr><td colspan="5" style="text-align:center;font-family:system-ui;color:var(--s500)">… 8 more</td></tr>
+              <tr class="fold"><td colspan="5">47 materials covered. <button class="btn ghostb">Show</button></td></tr>
+            </tbody>
+          </table>
+
+          <details class="sub" id="where-to-buy"><summary>Where to buy the materials <i>Jita + import 1.42 B · structure 1.51 B</i></summary><div style="height:46px;margin:0 12px 10px" class="ghost"></div></details>
+          <details class="sub" id="purchases"><summary>Purchases to bring to the container <i>Every purchase is already in the project container.</i></summary><div style="height:30px;margin:0 12px 10px" class="ghost"></div></details>
+          <details class="sub" id="courier"><summary>Courier contract <i>no contract linked</i></summary><div style="height:30px;margin:0 12px 10px" class="ghost"></div></details>
+          <details class="sub" id="containers" open><summary>Containers <i class="w">4 stations without a project container</i></summary><div style="height:60px;margin:0 12px 10px" class="ghost"></div></details>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <ol class="legend">
+    <li><b>To act on</b>: the first block of the section gathers what blocks delivery, with its button in place: stations without a project container (<code>MissingContainerStations</code>, moved, same labels and "Create it" action), containers not found, materials not where the job runs. Empty: the block disappears. The section title carries an amber badge with the count, visible even when the section is closed.</li>
+    <li><b>Prepare</b>: once the project is in progress, the startup choices fold into one line (the summary the section already shows) with <code>Edit</code>; open by default only while the project is a draft.</li>
+    <li><b>Anchors</b>: a sticky row inside the section, one link per block with its count; the amber one carries an action. A click scrolls to the block <b>and opens it</b> if it is folded; the other blocks keep their state (several can stay open). The anchor of the block on screen is highlighted. Try it: click "Courier contract".</li>
+    <li><b>Materials to Source</b>: one line per material; the "In container / In stock / Not where the job runs" detail opens on click. Default filter "To act on": remaining &gt; 0 or not where the job runs. Covered materials fold into one green line (reuses <code>{count} materials covered.</code>).</li>
+    <li><b>Lower blocks</b>: Where to buy, Purchases to bring, Courier, Containers become folding blocks whose header gives the result in one line; open by default only when they hold something to do.</li>
+    <li>Long names: structure names truncate with an ellipsis and a tooltip, the button never wraps.</li>
+  </ol>
+</main>
+</div>
+<script>
+document.querySelectorAll('.anchors a').forEach(function (anchor) {
+  anchor.addEventListener('click', function (event) {
+    event.preventDefault();
+    var target = document.querySelector(anchor.getAttribute('href'));
+    if (!target) return;
+    if (target.tagName === 'DETAILS') target.open = true;
+    document.querySelectorAll('.anchors a').forEach(function (other) { other.classList.toggle('on', other === anchor); });
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
