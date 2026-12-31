@@ -4,19 +4,13 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration\Service\Sde;
 
-use App\Repository\SdeBuildStateRepository;
-use App\Service\Sde\SdeBlueprintImporter;
-use App\Service\Sde\SdeDogmaImporter;
 use App\Service\Sde\SdeImportService;
-use App\Service\Sde\SdeInventoryImporter;
 use App\Service\Sde\SdeLatestBuildFetcher;
-use App\Service\Sde\SdeMapImporter;
-use App\Service\Sde\SdePlanetaryImporter;
-use App\Service\Sde\SdeReferenceImporter;
 use App\Tests\Integration\IntegrationTestCase;
 use Doctrine\DBAL\ParameterType;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Filesystem\Filesystem;
@@ -30,6 +24,7 @@ final class SdeImportTransactionTest extends IntegrationTestCase
     private const LATEST_URL = 'https://developers.eveonline.com/static-data/tranquility/latest.jsonl';
     private const BUILD = 3_555_001;
     private const UNTOUCHED_REGION_ID = 10_555_001;
+    private const STORED_PLAN_KEY = 'plan_computed_on_the_previous_sde';
 
     private string $projectDir;
     private string $sdeDirectory;
@@ -123,6 +118,37 @@ final class SdeImportTransactionTest extends IntegrationTestCase
         self::assertSame('origin', $this->em->getConnection()->fetchOne('SHOW session_replication_role'));
     }
 
+    #[Group('issue-2187')]
+    public function testASuccessfulImportEmptiesTheStoredPlans(): void
+    {
+        $this->writeInventoryFiles(typesLines: $this->validTypesLines());
+        $pool = $this->poolHoldingAStoredPlan();
+
+        $this->importInventory();
+
+        self::assertFalse($pool->hasItem(self::STORED_PLAN_KEY));
+    }
+
+    #[Group('issue-2187')]
+    public function testAnImportFailingHalfwayStillEmptiesTheStoredPlans(): void
+    {
+        $this->writeInventoryFiles(typesLines: $this->validTypesLines(), withTypeMaterials: false);
+        $pool = $this->poolHoldingAStoredPlan();
+
+        $this->importInventoryExpectingFailure();
+
+        self::assertFalse($pool->hasItem(self::STORED_PLAN_KEY));
+    }
+
+    private function poolHoldingAStoredPlan(): CacheItemPoolInterface
+    {
+        $pool = self::getContainer()->get('stored_plan.cache');
+        $pool->save($pool->getItem(self::STORED_PLAN_KEY)->set('plan'));
+        self::assertTrue($pool->hasItem(self::STORED_PLAN_KEY));
+
+        return $pool;
+    }
+
     private function assertPreviousInventoryIsIntact(): void
     {
         self::assertEquals(
@@ -181,21 +207,22 @@ final class SdeImportTransactionTest extends IntegrationTestCase
             };
         });
 
-        return new SdeImportService(
-            $httpClient,
-            new NullLogger(),
-            $container->get(SdeInventoryImporter::class),
-            $container->get(SdeMapImporter::class),
-            $container->get(SdeBlueprintImporter::class),
-            $container->get(SdeDogmaImporter::class),
-            $container->get(SdeReferenceImporter::class),
-            $container->get(SdePlanetaryImporter::class),
-            new SdeLatestBuildFetcher($httpClient),
-            $container->get(SdeBuildStateRepository::class),
-            $this->em,
-            new MockClock('2026-12-02 15:30:00 UTC'),
-            $this->projectDir,
-        );
+        $overrides = [
+            'httpClient' => $httpClient,
+            'logger' => new NullLogger(),
+            'latestBuildFetcher' => new SdeLatestBuildFetcher($httpClient),
+            'entityManager' => $this->em,
+            'clock' => new MockClock('2026-12-02 15:30:00 UTC'),
+            'projectDir' => $this->projectDir,
+        ];
+        $arguments = [];
+        foreach ((new \ReflectionMethod(SdeImportService::class, '__construct'))->getParameters() as $parameter) {
+            $type = (string) $parameter->getType();
+            $arguments[] = $overrides[$parameter->getName()]
+                ?? $container->get(CacheItemPoolInterface::class === ltrim($type, '?') ? 'stored_plan.cache' : ltrim($type, '?'));
+        }
+
+        return new SdeImportService(...$arguments);
     }
 
     private function buildRecord(): string
