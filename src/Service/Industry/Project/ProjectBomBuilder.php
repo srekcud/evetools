@@ -451,7 +451,7 @@ class ProjectBomBuilder
 
     /**
      * @param array<int, int> $stockByTypeId
-     * @return list<IdenticalProductGroup> groups the stock covers entirely; with fixed runs, one per product whose every line is covered
+     * @return list<IdenticalProductGroup>
      */
     private function coveredTargetGroupsOf(IndustryProject $project, array $stockByTypeId): array
     {
