@@ -9,7 +9,9 @@ use App\Command\SeedPlanetaryCommand;
 use App\Entity\CachedCharacterSkill;
 use App\Entity\CorpAssetVisibility;
 use App\Entity\CorporationMiningExtraction;
+use App\Entity\MiningOperation;
 use App\Entity\MoonComposition;
+use App\Entity\ReprocessingProfile;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectSale;
@@ -19,7 +21,10 @@ use App\Entity\Sde\InvCategory;
 use App\Entity\Sde\InvGroup;
 use App\Entity\Sde\InvType;
 use App\Entity\User;
+use App\Entity\UserLedgerSettings;
 use App\Enum\ContributionType;
+use App\Enum\MiningOperationMemberStatus;
+use App\Enum\MiningOperationStatus;
 use App\Enum\ProjectStatus;
 use App\Service\Demo\DemoCast;
 use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
@@ -99,6 +104,9 @@ final class DemoSeedCommandTest extends IntegrationTestCase
     private const int PLANETARY_CYCLE_SECONDS = 3600;
     private const int PLANETARY_INPUT_QUANTITY = 40;
     private const array PLANETARY_SCHEMATICS = [66 => [3645, 2390], 73 => [2398, 2399], 76 => [2400, 2401]];
+    private const int ORE_PROCESSING_SKILL_ID = 999_911_301;
+    private const int REPROCESSING_SKILL_ATTRIBUTE_ID = 790;
+    private const int LEDGER_ORE_TYPE_ID = 1230;
     private const int OTHER_CORPORATION_ID = 98_999_911;
     private const int OTHER_CORPORATION_MOON_ID = 40_999_911;
     private const array OTHER_TYPE_IDS = [self::TRITANIUM, self::PYERITE, self::MEXALLON, 2048, 1230, 1228, 1224, 45490, 45492, 45494];
@@ -265,7 +273,7 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         foreach (['mining_entries', 'mining_operations', 'mining_operation_recurrences', 'corporation_mining_extractions', 'moon_tax_statements', 'market_favorites', 'market_price_alerts', 'market_price_history', 'pve_income', 'pve_expenses', 'notifications'] as $table) {
             self::assertGreaterThan(0, $this->rows($table), $table);
         }
-        self::assertSame(3, $this->rows('mining_operation_members'));
+        self::assertSame(6, $this->rows('mining_operation_members'));
     }
 
     #[Group('issue-2170')]
@@ -394,6 +402,83 @@ final class DemoSeedCommandTest extends IntegrationTestCase
 
         self::assertGreaterThan(6, $seededForBoth);
         self::assertSame($seededForBoth, $this->rows('planetary_colonies'));
+    }
+
+    #[Group('issue-2173')]
+    public function testTheDemoOwnerHasALastMiningSyncDateOfNow(): void
+    {
+        $this->seed();
+
+        $settings = $this->em->getRepository(UserLedgerSettings::class)->findOneBy(['user' => $this->demoOwner()]) ?? self::fail('No demo ledger settings.');
+        $syncedAt = $settings->getLastMiningSyncAt() ?? self::fail('The demo mining sync date is unknown.');
+        self::assertLessThanOrEqual(new \DateTimeImmutable(), $syncedAt);
+        self::assertGreaterThan(new \DateTimeImmutable('-1 hour'), $syncedAt);
+    }
+
+    #[Group('issue-2173')]
+    public function testTheDemoOwnerHasAComputedReprocessingYieldOnOneOfItsCharacters(): void
+    {
+        $this->seed();
+
+        $owner = $this->demoOwner();
+        $profile = $this->em->getRepository(ReprocessingProfile::class)->findOneBy(['user' => $owner]) ?? self::fail('No demo reprocessing profile.');
+        $yield = $profile->getReprocessYield() ?? self::fail('The demo reprocessing yield is unknown.');
+        self::assertGreaterThan(0.0, $yield);
+        self::assertLessThanOrEqual(1.0, $yield);
+        self::assertNull($profile->getFailure());
+        self::assertSame(self::ORE_PROCESSING_SKILL_ID, $profile->getOreProcessingSkillTypeId());
+        self::assertSame((string) $owner->getId(), (string) $profile->getCharacter()->getUser()?->getId());
+    }
+
+    #[Group('issue-2173')]
+    public function testOneDemoOperationIsInProgressAndTheWeeklyOneStaysPlanned(): void
+    {
+        $this->seed();
+
+        $owner = $this->demoOwner();
+        $operations = $this->em->getRepository(MiningOperation::class);
+        $inProgress = $operations->findBy(['owner' => $owner, 'status' => MiningOperationStatus::InProgress]);
+        self::assertCount(1, $inProgress);
+        $startedAt = $inProgress[0]->getStartedAt() ?? self::fail('The operation in progress has no start date.');
+        self::assertLessThanOrEqual(new \DateTimeImmutable(), $startedAt);
+        $ownerMembership = array_values(array_filter($inProgress[0]->getMembers()->getValues(), static fn ($member): bool => (string) $member->getUser()->getId() === (string) $owner->getId()));
+        self::assertCount(1, $ownerMembership);
+        self::assertSame(MiningOperationMemberStatus::Accepted, $ownerMembership[0]->getStatus());
+        self::assertCount(1, $operations->findBy(['owner' => $owner, 'status' => MiningOperationStatus::Planned]));
+    }
+
+    #[Group('issue-2173')]
+    public function testTheMiningSetupIsRecreatedByClearWithoutDuplicatesAndLeavesOtherUsersAlone(): void
+    {
+        $realUser = new User();
+        $this->em->persist($realUser);
+        $this->em->persist((new UserLedgerSettings())->setUser($realUser)->setLastMiningSyncAt(new \DateTimeImmutable('-3 days')));
+        $this->em->flush();
+        $realUserId = (string) $realUser->getId();
+
+        $this->seed();
+        $this->seed(['--clear' => true]);
+
+        $ownerId = (string) $this->demoOwner()->getId();
+        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM user_ledger_settings WHERE user_id = ?', [$ownerId]));
+        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM user_reprocessing_profiles WHERE user_id = ?', [$ownerId]));
+        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM mining_operations WHERE owner_id = ? AND status = ?', [$ownerId, MiningOperationStatus::InProgress->value]));
+        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM user_ledger_settings WHERE user_id = ?', [$realUserId]));
+        self::assertSame(2, $this->rows('user_ledger_settings'));
+    }
+
+    #[Group('issue-2173')]
+    public function testFailsNamingTheSdeImportWhenTheOreProcessingSkillOfTheLedgerOreIsMissingAndSeedsNothing(): void
+    {
+        $this->connection->executeStatement('DELETE FROM sde_dgm_type_attributes WHERE type_id = ? AND attribute_id = ?', [self::LEDGER_ORE_TYPE_ID, self::REPROCESSING_SKILL_ATTRIBUTE_ID]);
+
+        $tester = $this->tester();
+        $exitCode = $tester->execute([]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('make sde-import', $tester->getDisplay());
+        self::assertSame(0, $this->rows('users'));
+        self::assertSame(0, $this->rows('user_reprocessing_profiles'));
     }
 
     public function testRunningItTwiceSeedsNothingMoreAndKeepsTheSameAccount(): void
@@ -708,7 +793,7 @@ final class DemoSeedCommandTest extends IntegrationTestCase
      */
     private function rowCounts(): array
     {
-        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'cached_character_skills', 'cached_character_attributes', 'market_favorites', 'market_price_history', 'pve_income', 'notifications', 'cached_character_orders', 'industry_structure_configs', 'industry_user_settings'];
+        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'cached_character_skills', 'cached_character_attributes', 'market_favorites', 'market_price_history', 'pve_income', 'notifications', 'cached_character_orders', 'industry_structure_configs', 'industry_user_settings', 'user_ledger_settings', 'user_reprocessing_profiles'];
 
         return array_combine($tables, array_map($this->rows(...), $tables));
     }
@@ -773,6 +858,7 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         $this->seedBlueprint(self::COMPONENT_TYPE_ID, [self::PYERITE => 50]);
         $this->seedInvention();
         $this->seedSkillAttributes();
+        $this->connection->insert('sde_dgm_type_attributes', ['type_id' => self::LEDGER_ORE_TYPE_ID, 'attribute_id' => self::REPROCESSING_SKILL_ATTRIBUTE_ID, 'value_int' => self::ORE_PROCESSING_SKILL_ID]);
     }
 
     private function seedSkillAttributes(): void
