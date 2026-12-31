@@ -119,21 +119,33 @@ class ProjectProductionPlanning
         $structures = $this->structuresOf($owner);
 
         try {
-            return $this->memory->within(fn (): PlannedProduction => $this->productionPlanning->planWithStructuresOf(new ProductionPlanRequest(
-                $this->targetsOf($project, $stockByTypeId),
-                $structures,
-                $this->favoriteSystemsOf($owner),
-                $blacklistedTypeIds,
-                array_map(static fn (int $stock): Quantity => new Quantity($stock), $stockByTypeId),
-                new StructureSelectionPolicy($project->isAcceptsOutsideFavoriteSystem(), new Isk($project->getMinimumOutsideSaving())),
-                $ownedBlueprints,
-                $this->workStructuresOf($project, $structures),
-                $this->inventedCopyRunsOf($project),
-                $project->isFixedRuns(),
-            )));
+            return $this->memory->within(function () use ($project, $owner, $stockByTypeId, $ownedBlueprints, $blacklistedTypeIds, $structures): PlannedProduction {
+                $request = new ProductionPlanRequest(
+                    $this->targetsOf($project, $stockByTypeId),
+                    $structures,
+                    $this->favoriteSystemsOf($owner),
+                    $blacklistedTypeIds,
+                    array_map(static fn (int $stock): Quantity => new Quantity($stock), $stockByTypeId),
+                    new StructureSelectionPolicy($project->isAcceptsOutsideFavoriteSystem(), new Isk($project->getMinimumOutsideSaving())),
+                    $ownedBlueprints,
+                    $this->workStructuresOf($project, $structures),
+                    $this->inventedCopyRunsOf($project),
+                    $project->isFixedRuns(),
+                );
+                $compute = fn (): PlannedProduction => $this->productionPlanning->planWithStructuresOf($request);
+
+                return $this->isPlanStorable($project)
+                    ? $this->storedPlans->remember($project->getId()->toRfc4122(), $this->idOf($owner), $request, $compute)
+                    : $compute();
+            });
         } catch (\DomainException $e) {
             throw new \RuntimeException($e->getMessage(), 0, $e);
         }
+    }
+
+    private function isPlanStorable(IndustryProject $project): bool
+    {
+        return $project->isFixedRuns() && !$project->isAcceptsOutsideFavoriteSystem();
     }
 
     /**
