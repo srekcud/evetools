@@ -48,6 +48,8 @@ class UpdateProjectInput
 
     public ?bool $excludesInvention = null;
 
+    public ?bool $fixedRuns = null;
+
     /** @var array<string, string|null>|null */
     #[Assert\Count(max: self::MAXIMUM_WORK_STATIONS)]
     #[Assert\All([new Assert\Type('string'), new Assert\Uuid()])]

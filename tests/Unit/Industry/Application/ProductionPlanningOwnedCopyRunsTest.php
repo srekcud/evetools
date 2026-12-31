@@ -63,6 +63,18 @@ final class ProductionPlanningOwnedCopyRunsTest extends TestCase
         self::assertSame([3, 3, 3, 3], self::jobRunsOf($plan, self::WASP));
     }
 
+    #[Group('issue-2186')]
+    public function testKeptTargetsOfAnOwnedCopyAreNeitherAddedUpNorCappedByTheSmallestOfThem(): void
+    {
+        $plan = $this->planOf(
+            [self::target(self::HOBGOBLIN, 2), self::target(self::HOBGOBLIN, 4)],
+            [self::HOBGOBLIN => self::ownedCopy()],
+            keepsEveryTarget: true,
+        );
+
+        self::assertSame([2, 4], self::jobRunsOf($plan, self::HOBGOBLIN));
+    }
+
     public function testLargerOwnedCopyTargetRunsComingFirstDoNotRaiseTheCap(): void
     {
         $plan = $this->planOf(
@@ -135,11 +147,11 @@ final class ProductionPlanningOwnedCopyRunsTest extends TestCase
      * @param list<PlanTarget>              $targets
      * @param array<int, OwnedBlueprintUse> $ownedBlueprints
      */
-    private function planOf(array $targets, array $ownedBlueprints): Plan
+    private function planOf(array $targets, array $ownedBlueprints, bool $keepsEveryTarget = false): Plan
     {
         $planning = new ProductionPlanning(self::catalog(), InMemorySystemCostIndices::none(), new InMemoryRigCategories());
 
-        return $planning->planOf(new ProductionPlanRequest($targets, [], FavoriteSystems::none(), ownedBlueprints: $ownedBlueprints));
+        return $planning->planOf(new ProductionPlanRequest($targets, [], FavoriteSystems::none(), ownedBlueprints: $ownedBlueprints, keepsEveryTarget: $keepsEveryTarget));
     }
 
     /**

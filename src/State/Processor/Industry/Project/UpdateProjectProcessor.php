@@ -100,6 +100,7 @@ class UpdateProjectProcessor implements ProcessorInterface
         $this->changeTheSellStructure($user, $project, $data);
         $this->changeTheProducerCharacters($project, $data);
         $this->changeTheMaxJobDuration($project, $data);
+        $this->changeTheFixedRuns($project, $data);
 
         if ($data->name !== null) {
             $project->rename($data->name);
@@ -240,6 +241,32 @@ class UpdateProjectProcessor implements ProcessorInterface
         }
 
         $project->changeProductionSettings($project->getProductionSettings()->withMaxJobDurationDays($data->getMaxJobDurationDays()));
+    }
+
+    private function changeTheFixedRuns(IndustryProject $project, UpdateProjectInput $data): void
+    {
+        if (null === $data->fixedRuns) {
+            return;
+        }
+
+        $previousSettings = $project->getProductionSettings();
+        if ($data->fixedRuns === $previousSettings->isFixedRuns()) {
+            return;
+        }
+
+        if ($project->isCompleted()) {
+            throw new BadRequestHttpException('The fixed runs option of a completed project cannot be changed');
+        }
+
+        $project->changeProductionSettings($previousSettings->withFixedRuns($data->fixedRuns));
+
+        try {
+            $this->projectService->buildBom($project, $project->getOwner(), ProjectStatus::Draft !== $project->getStatus());
+        } catch (\RuntimeException $e) {
+            $project->changeProductionSettings($previousSettings);
+
+            throw new BadRequestHttpException($e->getMessage());
+        }
     }
 
     private function changeTheInventionExclusion(IndustryProject $project, UpdateProjectInput $data): void

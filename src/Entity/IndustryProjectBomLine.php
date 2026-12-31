@@ -26,6 +26,7 @@ class IndustryProjectBomLine
     public const string ACTIVITY_COPY = 'copy';
     public const string ACTIVITY_INVENTION = 'invention';
     private const string JOB_GROUP_COMPONENT = 'component';
+    private const string JOB_GROUP_FINAL = 'final';
     private const array ESI_JOB_ACTIVITY_IDS_BY_ACTIVITY_TYPE = [
         self::ACTIVITY_MANUFACTURING => [1],
         self::ACTIVITY_REACTION => [9, 11],
@@ -352,6 +353,11 @@ class IndustryProjectBomLine
     public function isPurchasable(): bool
     {
         return !$this->isJob || self::JOB_GROUP_COMPONENT === $this->jobGroup;
+    }
+
+    public function isFinalProductJob(): bool
+    {
+        return $this->isJob && self::JOB_GROUP_FINAL === $this->jobGroup;
     }
 
     public function isComponentJob(): bool

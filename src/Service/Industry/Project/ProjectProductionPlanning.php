@@ -124,6 +124,7 @@ class ProjectProductionPlanning
                 $ownedBlueprints,
                 $this->workStructuresOf($project, $structures),
                 $this->inventedCopyRunsOf($project),
+                $project->isFixedRuns(),
             ));
         } catch (\DomainException $e) {
             throw new \RuntimeException($e->getMessage(), 0, $e);
@@ -240,9 +241,11 @@ class ProjectProductionPlanning
      */
     private function targetsOf(IndustryProject $project, array $stockByTypeId): array
     {
+        $groups = $this->targetGroupsOf($project);
+        $runsLeft = $this->runsLeftByGroup($project, $groups, $stockByTypeId);
         $targets = [];
-        foreach ($this->identicalProductGroupsOf($project) as $group) {
-            $runs = $this->runsLeftAfterStock($group, $stockByTypeId);
+        foreach ($groups as $index => $group) {
+            $runs = $runsLeft[$index];
             if (0 === $runs) {
                 continue;
             }
@@ -255,12 +258,14 @@ class ProjectProductionPlanning
     /**
      * @return list<IdenticalProductGroup>
      */
-    public function identicalProductGroupsOf(IndustryProject $project): array
+    public function targetGroupsOf(IndustryProject $project): array
     {
         $groups = [];
-        foreach ($project->getItems() as $item) {
+        foreach ($project->getItems() as $lineIndex => $item) {
             $efficiency = $this->targetEfficiencyOf($item);
-            $key = \sprintf('%d:%d:%d', $item->getTypeId(), $efficiency->materialEfficiency->value, $efficiency->timeEfficiency->value);
+            $key = $project->isFixedRuns()
+                ? \sprintf('line:%d', $lineIndex)
+                : \sprintf('%d:%d:%d', $item->getTypeId(), $efficiency->materialEfficiency->value, $efficiency->timeEfficiency->value);
             $groups[$key] = new IdenticalProductGroup(
                 $item->getTypeId(),
                 $groups[$key]->typeName ?? $item->getTypeName(),
@@ -279,6 +284,28 @@ class ProjectProductionPlanning
         $timeEfficiency = $isReaction ? ProductionPlanner::REACTION_EFFICIENCY_LEVEL : $item->getTeLevel();
 
         return new BlueprintEfficiency(new MaterialEfficiency($materialEfficiency), new TimeEfficiency($timeEfficiency));
+    }
+
+    /**
+     * @param list<IdenticalProductGroup> $groups
+     * @param array<int, int>             $stockByTypeId
+     *
+     * @return list<int> runs left of each group, in the order of the groups
+     */
+    public function runsLeftByGroup(IndustryProject $project, array $groups, array $stockByTypeId): array
+    {
+        $runsLeft = [];
+        foreach ($groups as $group) {
+            $runs = $this->runsLeftAfterStock($group, $stockByTypeId);
+            $runsLeft[] = $runs;
+
+            if ($project->isFixedRuns() && isset($stockByTypeId[$group->typeId])) {
+                $unitsTaken = ($group->runs - $runs) * $this->activityProductRepository->producerOf($group->typeId)->getQuantity();
+                $stockByTypeId[$group->typeId] = max(0, $stockByTypeId[$group->typeId] - $unitsTaken);
+            }
+        }
+
+        return $runsLeft;
     }
 
     /**

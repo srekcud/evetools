@@ -103,7 +103,7 @@ final readonly class ProductionPlanning
     private static function smallestOwnedCopyRunsByProduct(ProductionPlanRequest $request, RecipeMemory $recipes): array
     {
         $smallestRuns = [];
-        foreach ($request->targets as $target) {
+        foreach ($request->keepsEveryTarget ? [] : $request->targets as $target) {
             $owned = $request->ownedBlueprints[$target->productTypeId] ?? null;
             if (null === $owned || $owned->original || ActivityKind::Reaction === $recipes->recipeFor($target->productTypeId)?->activity) {
                 continue;
@@ -134,6 +134,11 @@ final readonly class ProductionPlanning
             $owned = $request->ownedBlueprints[$target->productTypeId] ?? null;
             if (null === $owned || ActivityKind::Reaction === $recipes->recipeFor($target->productTypeId)?->activity) {
                 $targets[] = $target;
+                continue;
+            }
+
+            if ($request->keepsEveryTarget) {
+                $targets[] = new PlanTarget($target->productTypeId, $target->runs, $owned->efficiency);
                 continue;
             }
 

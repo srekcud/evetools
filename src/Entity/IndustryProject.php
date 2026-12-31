@@ -532,6 +532,11 @@ class IndustryProject
         return $this->productionSettings->getMinimumOutsideSaving();
     }
 
+    public function isFixedRuns(): bool
+    {
+        return $this->productionSettings->isFixedRuns();
+    }
+
     public function getMaxJobDurationDays(): ?float
     {
         return $this->productionSettings->getMaxJobDurationDays();
