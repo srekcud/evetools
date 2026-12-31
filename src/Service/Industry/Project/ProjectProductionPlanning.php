@@ -17,7 +17,9 @@ use App\Industry\Application\PlannedProduction;
 use App\Industry\Application\ProductionPlanning;
 use App\Industry\Application\ProductionPlanRequest;
 use App\Industry\Application\ProductionStructure;
+use App\Industry\Application\StoredPlans;
 use App\Industry\Application\StructureSelectionPolicy;
+use App\Industry\Application\UnstoredPlans;
 use App\Industry\Application\UserProductionStructures;
 use App\Industry\Domain\BlueprintEfficiency;
 use App\Industry\Domain\Decryptor;
@@ -53,6 +55,7 @@ class ProjectProductionPlanning
         private readonly OriginalBlueprintFinder $originalBlueprintFinder,
         private readonly Decryptors $decryptors,
         private readonly ReadScopeMemory $memory = new ReadScopeMemory(),
+        private readonly StoredPlans $storedPlans = new UnstoredPlans(),
     ) {
     }
 
