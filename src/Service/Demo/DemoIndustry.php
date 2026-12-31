@@ -15,7 +15,6 @@ use App\Entity\IndustryProjectSale;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
-use App\Service\Industry\IndustryBlacklistService;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\DerivedContributionService;
 use App\Service\Industry\Project\IndustryProjectService;
@@ -34,7 +33,14 @@ final class DemoIndustry
     private const float BROKER_FEE_PERCENT = 1.0;
     private const float SALES_TAX_PERCENT = 3.37;
     private const float SALE_PRICE_FACTOR = 1.04;
+    private const int ACTIVE_SOLD_UNITS = 1;
     private const float JOB_INSTALL_FEE_RATE = 0.02;
+    private const float COMPLETED_PROJECT_NET_MARGIN_PERCENT = 20.0;
+    private const float FIRST_SALE_SHARE = 0.6;
+    private const int SURPLUS_LINE_STEP = 3;
+    private const int SURPLUS_DIVISOR = 10;
+    private const float PERCENT = 100.0;
+    private const string FINAL_JOB_GROUP = 'final';
     private const string PURCHASE_SOURCE = 'manual';
     private const string SALE_VENUE = 'Jita IV - Moon 4 - Caldari Navy Assembly Plant';
     private const string JOB_STATUS_ACTIVE = 'active';
@@ -42,11 +48,6 @@ final class DemoIndustry
     private const int ESI_MANUFACTURING_ACTIVITY_ID = 1;
     private const int ESI_REACTION_ACTIVITY_ID = 11;
     private const array ACTIVE_JOB_ENDS = ['+3 hours', '+9 hours', '+1 day', '+2 days'];
-    private const int ACTIVE_SOLD_QUANTITY = 1;
-    private const int COMPLETED_FIRST_SALE_PERCENT = 60;
-    private const int PERCENT = 100;
-    private const string MANUFACTURING_ACTIVITY = 'manufacturing';
-    private const array COMPLETED_BOUGHT_CATEGORY_KEYS = ['advanced_components', 'tools', 'fuel_blocks'];
 
     private int $nextJobId = DemoCast::FIRST_JOB_ID;
 
@@ -55,19 +56,17 @@ final class DemoIndustry
         private readonly IndustryProjectService $projectService,
         private readonly DerivedContributionService $derivedContributionService,
         private readonly DemoReference $reference,
-        private readonly DemoSellOrders $sellOrders,
         private readonly ProjectDistributionService $distributionService,
+        private readonly DemoSellOrders $sellOrders,
     ) {
     }
 
-    public function seed(DemoWorld $world): DemoIndustrySeeded
+    public function seed(DemoWorld $world): void
     {
         $this->nextJobId = DemoCast::FIRST_JOB_ID;
         $this->seedActiveProject($world);
-        $completed = $this->seedCompletedProject($world);
+        $this->seedCompletedProject($world);
         $this->seedGroupProject($world);
-
-        return new DemoIndustrySeeded($this->distributionService->calculateDistribution($completed)->marginPercent);
     }
 
     private function seedActiveProject(DemoWorld $world): void
@@ -88,42 +87,34 @@ final class DemoIndustry
             };
         }
         $this->deriveContributions($project);
-        $this->sell($project, $world->character(0), self::T2_PRODUCT_TYPE_ID, self::ACTIVE_SOLD_QUANTITY, '-1 day');
+        $this->sell($project, $world->character(0), self::T2_PRODUCT_TYPE_ID, self::ACTIVE_SOLD_UNITS, '-1 day', $this->jitaSalePrice(self::T2_PRODUCT_TYPE_ID));
         $project->advanceTo(ProjectStatus::InProgress, new \DateTimeImmutable());
         $this->entityManager->flush();
-        $this->sellOrders->seed($world, self::T2_PRODUCT_TYPE_ID, $this->producedQuantity($project, self::T2_PRODUCT_TYPE_ID) - self::ACTIVE_SOLD_QUANTITY);
+        $this->sellOrders->seed($world, self::T2_PRODUCT_TYPE_ID, $this->producedUnitsOf($project) - self::ACTIVE_SOLD_UNITS);
     }
 
-    private function seedCompletedProject(DemoWorld $world): IndustryProject
+    private function seedCompletedProject(DemoWorld $world): void
     {
-        $project = $this->createProject(
-            $world,
-            self::COMPLETED_PROJECT_NAME,
-            self::COMPLETED_PRODUCT_TYPE_ID,
-            runs: 10,
-            meLevel: 2,
-            teLevel: 4,
-            blacklistGroupIds: IndustryBlacklistService::resolveGroupIds([], self::COMPLETED_BOUGHT_CATEGORY_KEYS),
-        );
+        $project = $this->createProject($world, self::COMPLETED_PROJECT_NAME, self::COMPLETED_PRODUCT_TYPE_ID, runs: 10, meLevel: 2, teLevel: 4);
         $owner = $project->getOwnerParticipant();
 
-        foreach ($this->materialLines($project) as $line) {
-            $this->buy($line, $owner, $line->getRequiredQuantity());
+        foreach ($this->materialLines($project) as $index => $line) {
+            $surplusQuantity = $index % self::SURPLUS_LINE_STEP === 0 ? max(1, intdiv($line->getRequiredQuantity(), self::SURPLUS_DIVISOR)) : 0;
+            $this->buy($line, $owner, $line->getRequiredQuantity() + $surplusQuantity);
         }
         foreach ($this->jobLines($project) as $index => $line) {
             $this->link($world, $line, $index, self::JOB_STATUS_DELIVERED, '-16 days', '-12 days');
         }
         $this->deriveContributions($project);
-        $produced = $this->producedQuantity($project, self::COMPLETED_PRODUCT_TYPE_ID);
-        $firstSale = intdiv($produced * self::COMPLETED_FIRST_SALE_PERCENT, self::PERCENT);
-        $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, $firstSale, '-11 days');
-        $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, $produced - $firstSale, '-10 days');
+        $producedUnits = $this->producedUnitsOf($project);
+        $unitPrice = $this->unitPriceForNetMargin($project, $producedUnits);
+        $firstSaleUnits = max(1, (int) round($producedUnits * self::FIRST_SALE_SHARE));
+        $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, $firstSaleUnits, '-11 days', $unitPrice);
+        $this->sell($project, $world->character(1), self::COMPLETED_PRODUCT_TYPE_ID, $producedUnits - $firstSaleUnits, '-10 days', $unitPrice);
         $project->advanceTo(ProjectStatus::InProgress, new \DateTimeImmutable());
         $project->advanceTo(ProjectStatus::Selling, new \DateTimeImmutable());
         $project->advanceTo(ProjectStatus::Completed, new \DateTimeImmutable('-10 days'));
         $this->entityManager->flush();
-
-        return $project;
     }
 
     private function seedGroupProject(DemoWorld $world): void
@@ -159,10 +150,7 @@ final class DemoIndustry
         $this->entityManager->flush();
     }
 
-    /**
-     * @param list<int> $blacklistGroupIds
-     */
-    private function createProject(DemoWorld $world, string $name, int $typeId, int $runs, int $meLevel, int $teLevel, bool $private = true, array $blacklistGroupIds = []): IndustryProject
+    private function createProject(DemoWorld $world, string $name, int $typeId, int $runs, int $meLevel, int $teLevel, bool $private = true): IndustryProject
     {
         return $this->projectService->createProject($world->owner, new CreateProjectData(
             name: $name,
@@ -173,22 +161,10 @@ final class DemoIndustry
                 'teLevel' => $teLevel,
                 'runs' => $runs,
             ]],
-            blacklistGroupIds: $blacklistGroupIds,
             brokerFeePercent: self::BROKER_FEE_PERCENT,
             salesTaxPercent: self::SALES_TAX_PERCENT,
             private: $private,
         ));
-    }
-
-    private function producedQuantity(IndustryProject $project, int $productTypeId): int
-    {
-        foreach ($project->getBomItems() as $line) {
-            if ($line->getTypeId() === $productTypeId && $line->getActivityType() === self::MANUFACTURING_ACTIVITY) {
-                return $line->getRequiredQuantity();
-            }
-        }
-
-        throw new \LogicException(sprintf('The demo project "%s" does not manufacture type %d.', $project->getName(), $productTypeId));
     }
 
     /**
@@ -229,7 +205,7 @@ final class DemoIndustry
         $job->setCharacter($character)
             ->setJobId($this->nextJobId++)
             ->setActivityId(match ($line->getActivityType()) {
-                self::MANUFACTURING_ACTIVITY => self::ESI_MANUFACTURING_ACTIVITY_ID,
+                'manufacturing' => self::ESI_MANUFACTURING_ACTIVITY_ID,
                 'reaction' => self::ESI_REACTION_ACTIVITY_ID,
                 default => throw new \LogicException(sprintf('No ESI activity for the job line of type %d.', $line->getTypeId())),
             })
@@ -257,9 +233,32 @@ final class DemoIndustry
         $this->entityManager->persist($match);
     }
 
-    private function sell(IndustryProject $project, Character $seller, int $typeId, int $quantity, string $when): void
+    private function producedUnitsOf(IndustryProject $project): int
     {
-        $unitPrice = $this->reference->jitaPrice($typeId) * self::SALE_PRICE_FACTOR;
+        $producedUnits = array_sum(array_map(
+            static fn (IndustryProjectBomLine $line): int => $line->getRequiredQuantity(),
+            array_filter($this->jobLines($project), static fn (IndustryProjectBomLine $line): bool => $line->getJobGroup() === self::FINAL_JOB_GROUP),
+        ));
+
+        return $producedUnits >= 2 ? $producedUnits : throw new \LogicException(sprintf('The demo project "%s" produces %d unit(s): at least two are needed to split the sales.', $project->getName(), $producedUnits));
+    }
+
+    private function unitPriceForNetMargin(IndustryProject $project, int $producedUnits): float
+    {
+        $totalProjectCost = $this->distributionService->calculateDistribution($project)->totalProjectCost
+            ?? throw new \LogicException(sprintf('The cost of the demo project "%s" is unknown.', $project->getName()));
+        $keptRatio = 1 - (self::BROKER_FEE_PERCENT + self::SALES_TAX_PERCENT) / self::PERCENT;
+
+        return $totalProjectCost / $producedUnits * (1 + self::COMPLETED_PROJECT_NET_MARGIN_PERCENT / self::PERCENT) / $keptRatio;
+    }
+
+    private function jitaSalePrice(int $typeId): float
+    {
+        return $this->reference->jitaPrice($typeId) * self::SALE_PRICE_FACTOR;
+    }
+
+    private function sell(IndustryProject $project, Character $seller, int $typeId, int $quantity, string $when, float $unitPrice): void
+    {
         $sale = (new IndustryProjectSale())
             ->setProject($project)
             ->setTypeId($typeId)
