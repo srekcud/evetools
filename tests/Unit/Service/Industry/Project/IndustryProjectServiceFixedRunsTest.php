@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
+use App\Entity\ProjectProductionSettings;
+use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\IndustryProjectService;
+use App\Service\Industry\Project\ProjectProductionPlanning;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(IndustryProjectService::class)]
+#[CoversClass(ProjectProductionPlanning::class)]
+#[CoversClass(ProjectProductionSettings::class)]
+#[CoversClass(CreateProjectData::class)]
 #[AllowMockObjectsWithoutExpectations]
 #[Group('issue-2186')]
 final class IndustryProjectServiceFixedRunsTest extends TestCase
@@ -34,6 +40,27 @@ final class IndustryProjectServiceFixedRunsTest extends TestCase
         $this->projectService->buildBom($project, $this->owner);
 
         self::assertSame([1, 2, 2], $this->finalRuns($project));
+    }
+
+    public function testAProjectCreatedWithoutTheOptionAddsUpItsIdenticalLines(): void
+    {
+        $line = [
+            'typeId' => self::CAPITAL_ARMOR_PLATES,
+            'typeName' => $this->sde['typeNames'][(string) self::CAPITAL_ARMOR_PLATES],
+            'runs' => 2,
+            'meLevel' => self::CAPITAL_ARMOR_PLATES_ME,
+            'teLevel' => self::CAPITAL_ARMOR_PLATES_TE,
+        ];
+
+        $project = $this->projectService->createProject($this->owner, new CreateProjectData(name: 'Default', items: [$line, $line]));
+
+        self::assertFalse($project->isFixedRuns());
+        self::assertSame([4], $this->finalRuns($project));
+    }
+
+    public function testAProjectStartsWithoutFixedRuns(): void
+    {
+        self::assertFalse(ProjectProductionSettings::defaults()->isFixedRuns());
     }
 
     public function testStockIsTakenOnceAcrossTheLines(): void
