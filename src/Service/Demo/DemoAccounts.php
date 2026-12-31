@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Service\Demo;
 
+use App\Entity\CachedAsset;
 use App\Entity\Character;
 use App\Entity\CorpAssetVisibility;
 use App\Entity\CorporationMiningExtraction;
@@ -27,6 +28,7 @@ final readonly class DemoAccounts
     private const string TOKEN_LIFETIME = '+10 years';
     public const string PLACEHOLDER_TOKEN = 'demo-placeholder-token';
     private const array CORPORATION_SCOPED_ENTITIES = [
+        CachedAsset::class,
         CorpAssetVisibility::class,
         CorporationMiningExtraction::class,
         CorporationMiningSyncState::class,
