@@ -33,7 +33,7 @@ final class DemoIndustry
     private const float BROKER_FEE_PERCENT = 1.0;
     private const float SALES_TAX_PERCENT = 3.37;
     private const float SALE_PRICE_FACTOR = 1.04;
-    private const int ACTIVE_SOLD_UNITS = 1;
+    private const int ACTIVE_PROJECT_RUNS = 8;
     private const float JOB_INSTALL_FEE_RATE = 0.02;
     private const float COMPLETED_PROJECT_NET_MARGIN_PERCENT = 20.0;
     private const float FIRST_SALE_SHARE = 0.6;
@@ -58,6 +58,7 @@ final class DemoIndustry
         private readonly DemoReference $reference,
         private readonly ProjectDistributionService $distributionService,
         private readonly DemoSellOrders $sellOrders,
+        private readonly DemoCorporationAssets $corporationAssets,
     ) {
     }
 
@@ -71,12 +72,15 @@ final class DemoIndustry
 
     private function seedActiveProject(DemoWorld $world): void
     {
-        $project = $this->createProject($world, self::ACTIVE_PROJECT_NAME, self::T2_PRODUCT_TYPE_ID, runs: 4, meLevel: 2, teLevel: 4);
+        $project = $this->createProject($world, self::ACTIVE_PROJECT_NAME, self::T2_PRODUCT_TYPE_ID, runs: self::ACTIVE_PROJECT_RUNS, meLevel: 2, teLevel: 4);
         $owner = $project->getOwnerParticipant();
 
+        $stockedQuantities = [];
         foreach ($this->materialLines($project) as $index => $line) {
             if ($index % 4 !== 3) {
                 $this->buy($line, $owner, $line->getRequiredQuantity());
+            } else {
+                $stockedQuantities[$line->getTypeId()] = ($stockedQuantities[$line->getTypeId()] ?? 0) + $line->getRequiredQuantity();
             }
         }
         foreach ($this->jobLines($project) as $index => $line) {
@@ -87,10 +91,12 @@ final class DemoIndustry
             };
         }
         $this->deriveContributions($project);
-        $this->sell($project, $world->character(0), self::T2_PRODUCT_TYPE_ID, self::ACTIVE_SOLD_UNITS, '-1 day', $this->jitaSalePrice(self::T2_PRODUCT_TYPE_ID));
+        $soldUnits = $this->unitsToSellForAProfit($project, self::T2_PRODUCT_TYPE_ID);
+        $this->sell($project, $world->character(0), self::T2_PRODUCT_TYPE_ID, $soldUnits, '-1 day', $this->jitaSalePrice(self::T2_PRODUCT_TYPE_ID));
         $project->advanceTo(ProjectStatus::InProgress, new \DateTimeImmutable());
         $this->entityManager->flush();
-        $this->sellOrders->seed($world, self::T2_PRODUCT_TYPE_ID, $this->producedUnitsOf($project) - self::ACTIVE_SOLD_UNITS);
+        $this->corporationAssets->stockProjectContainers($project, $stockedQuantities);
+        $this->sellOrders->seed($world, self::T2_PRODUCT_TYPE_ID, $this->producedUnitsOf($project) - $soldUnits);
     }
 
     private function seedCompletedProject(DemoWorld $world): void
@@ -245,11 +251,23 @@ final class DemoIndustry
 
     private function unitPriceForNetMargin(IndustryProject $project, int $producedUnits): float
     {
-        $totalProjectCost = $this->distributionService->calculateDistribution($project)->totalProjectCost
-            ?? throw new \LogicException(sprintf('The cost of the demo project "%s" is unknown.', $project->getName()));
-        $keptRatio = 1 - (self::BROKER_FEE_PERCENT + self::SALES_TAX_PERCENT) / self::PERCENT;
+        return $this->totalCostOf($project) / $producedUnits * (1 + self::COMPLETED_PROJECT_NET_MARGIN_PERCENT / self::PERCENT) / $this->keptRatioAfterFees();
+    }
 
-        return $totalProjectCost / $producedUnits * (1 + self::COMPLETED_PROJECT_NET_MARGIN_PERCENT / self::PERCENT) / $keptRatio;
+    private function unitsToSellForAProfit(IndustryProject $project, int $typeId): int
+    {
+        return (int) floor($this->totalCostOf($project) / ($this->jitaSalePrice($typeId) * $this->keptRatioAfterFees())) + 1;
+    }
+
+    private function totalCostOf(IndustryProject $project): float
+    {
+        return $this->distributionService->calculateDistribution($project)->totalProjectCost
+            ?? throw new \LogicException(sprintf('The cost of the demo project "%s" is unknown.', $project->getName()));
+    }
+
+    private function keptRatioAfterFees(): float
+    {
+        return 1 - (self::BROKER_FEE_PERCENT + self::SALES_TAX_PERCENT) / self::PERCENT;
     }
 
     private function jitaSalePrice(int $typeId): float

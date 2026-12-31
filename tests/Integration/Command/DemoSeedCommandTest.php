@@ -27,6 +27,7 @@ use App\Enum\MiningOperationMemberStatus;
 use App\Enum\MiningOperationStatus;
 use App\Enum\ProjectStatus;
 use App\Service\Demo\DemoCast;
+use App\Service\ESI\CharacterService;
 use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
 use App\Enum\OrderPositionState;
 use App\Service\Demo\DemoFinances;
@@ -41,6 +42,7 @@ use App\Repository\CachedCharacterSkillRepository;
 use App\Service\Industry\InventorSkills;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\Industry\Project\ProjectDistributionService;
+use App\Service\Industry\Project\ProjectStationQuantities;
 use App\Service\Industry\Project\ProjectSurplusBuilder;
 use App\Service\Industry\Project\ProjectSurplusLine;
 use App\Service\Industry\Project\ProjectSurplusSource;
@@ -67,6 +69,9 @@ final class DemoSeedCommandTest extends IntegrationTestCase
     private const int FIXTURE_GROUP_ID = 999_911_002;
     private const int BLUEPRINT_ID_OFFSET = 900_000_000;
     private const float UNIT_PRICE = 100.0;
+    private const float BILL_OF_MATERIALS_PRICE = 0.08;
+    private const int ACTIVE_SOLD_UNITS_AT_FIXTURE_PRICES = 5;
+    private const array BILL_OF_MATERIALS_TYPE_IDS = [self::TRITANIUM, self::PYERITE, self::MEXALLON];
     private const int SCIENCE_GROUP_ID = 270;
     private const int FIRST_SCIENCE_SKILL = 999_911_101;
     private const int SECOND_SCIENCE_SKILL = 999_911_102;
@@ -228,8 +233,54 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         $sales = $active->getSales()->toArray();
 
         self::assertCount(1, $sales);
-        self::assertSame(1, $sales[0]->getQuantity());
+        self::assertSame(self::ACTIVE_SOLD_UNITS_AT_FIXTURE_PRICES, $sales[0]->getQuantity());
         self::assertEqualsWithDelta(self::UNIT_PRICE * 1.04, $sales[0]->getUnitPrice(), 0.01);
+    }
+
+    #[Group('issue-2174')]
+    public function testTheActiveProjectShowsAPositiveProvisionalProfitWhileKeepingUnitsToSell(): void
+    {
+        $this->seed();
+
+        $distribution = self::getContainer()->get(ProjectDistributionService::class)->calculateDistribution($this->activeProject());
+
+        self::assertNotNull($distribution->netRevenue);
+        self::assertNotNull($distribution->totalProjectCost);
+        self::assertGreaterThan($distribution->totalProjectCost, $distribution->netRevenue);
+        self::assertNotSame([], $distribution->unsoldProducts);
+    }
+
+    #[Group('issue-2174')]
+    public function testTheActiveProjectFlowFindsAContainerAtEveryStationAndStockOnSite(): void
+    {
+        $roles = $this->createStub(CharacterService::class);
+        $roles->method('readCorporationRoles')->willReturn(['Director']);
+        self::getContainer()->set(CharacterService::class, $roles);
+        $this->seed();
+
+        $entries = self::getContainer()->get(ProjectStationQuantities::class)->of($this->activeProject());
+
+        $stockedStations = 0;
+        foreach ($entries as $entry) {
+            self::assertNotNull($entry->stations, $entry->typeName);
+            foreach ($entry->stations as $station) {
+                self::assertNull($station->unknownReason, sprintf('%s at %s', $entry->typeName, (string) $station->stationName));
+                $stockedStations += ($station->onSite ?? 0) > 0 ? 1 : 0;
+            }
+        }
+        self::assertGreaterThan(0, $stockedStations);
+    }
+
+    #[Group('issue-2174')]
+    public function testTheActiveProjectContainersSurviveClearWithoutDuplicates(): void
+    {
+        $this->seed();
+        $assetsAfterFirstSeed = $this->demoCorporationAssetCount();
+        $this->seed(['--clear' => true]);
+
+        self::assertGreaterThan(0, $assetsAfterFirstSeed);
+        self::assertSame($assetsAfterFirstSeed, $this->demoCorporationAssetCount());
+        self::assertGreaterThan(0, count($this->activeProject()->getContainers()));
     }
 
     #[Group('issue-2125')]
@@ -771,6 +822,16 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         return $this->em->getRepository(IndustryProject::class)->findOneBy(['lifecycle.status' => ProjectStatus::Completed]) ?? self::fail('No completed project.');
     }
 
+    private function activeProject(): IndustryProject
+    {
+        return $this->em->getRepository(IndustryProject::class)->findOneBy(['owner' => $this->demoOwner(), 'usage.private' => true, 'lifecycle.status' => ProjectStatus::InProgress]) ?? self::fail('No active project.');
+    }
+
+    private function demoCorporationAssetCount(): int
+    {
+        return (int) $this->connection->fetchOne('SELECT COUNT(*) FROM cached_assets WHERE corporation_id = ?', [DemoCast::CORPORATION_ID]);
+    }
+
     private function demoOwner(): User
     {
         $character = $this->em->getRepository(\App\Entity\Character::class)->findOneBy(['eveCharacterId' => array_key_first(DemoCast::OWNER_CHARACTERS)]);
@@ -815,7 +876,8 @@ final class DemoSeedCommandTest extends IntegrationTestCase
             $cache->save($cache->getItem('jita_orders_buy_' . $this->compressedTypeId($rawTypeId))->set([['price' => self::UNIT_PRICE, 'volume' => 1_000_000_000]]));
         }
         foreach ([...$this->productTypeIds(), self::COMPONENT_TYPE_ID, ...self::OTHER_TYPE_IDS] as $typeId) {
-            $cache->save($cache->getItem('jita_orders_sell_' . $typeId)->set([['price' => self::UNIT_PRICE, 'volume' => 1_000_000_000]]));
+            $price = \in_array($typeId, self::BILL_OF_MATERIALS_TYPE_IDS, true) ? self::BILL_OF_MATERIALS_PRICE : self::UNIT_PRICE;
+            $cache->save($cache->getItem('jita_orders_sell_' . $typeId)->set([['price' => $price, 'volume' => 1_000_000_000]]));
         }
     }
 
@@ -838,7 +900,7 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         $group = (new InvGroup())->setGroupId(self::FIXTURE_GROUP_ID)->setGroupName('Demo fixtures')->setCategory($category);
         $this->em->persist($category);
         $this->em->persist($group);
-        $typeIds = [...$this->productTypeIds(), self::COMPONENT_TYPE_ID, self::T1_BLUEPRINT_ID, ...self::OTHER_TYPE_IDS];
+        $typeIds = [...$this->productTypeIds(), self::COMPONENT_TYPE_ID, self::T1_BLUEPRINT_ID, self::BLUEPRINT_ID_OFFSET + DemoIndustry::T2_PRODUCT_TYPE_ID, ...self::OTHER_TYPE_IDS];
         foreach ($typeIds as $typeId) {
             $this->em->persist((new InvType())->setTypeId($typeId)->setTypeName('Type ' . $typeId)->setGroup($group)->setPublished(true)->setVolume(\in_array($typeId, self::MOON_ORE_TYPE_IDS, true) ? self::MOON_ORE_UNIT_VOLUME : null)->setPortionSize(\in_array($typeId, self::MOON_ORE_TYPE_IDS, true) ? self::MOON_ORE_PORTION_SIZE : null));
         }
