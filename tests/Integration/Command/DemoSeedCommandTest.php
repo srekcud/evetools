@@ -24,6 +24,10 @@ use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
 use App\Enum\OrderPositionState;
 use App\Service\Demo\DemoFinances;
 use App\Service\Demo\DemoIndustry;
+use App\Service\Industry\SlotTrackerService;
+use App\Service\Industry\Skills\SkillGainEstimator;
+use App\Service\Planetary\PlanetarySlotCalculator;
+use App\Repository\CachedCharacterSkillRepository;
 use App\Service\Industry\InventorSkills;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\Industry\Project\ProjectDistributionService;
@@ -61,6 +65,24 @@ final class DemoSeedCommandTest extends IntegrationTestCase
     private const float BASE_INVENTION_PROBABILITY = 0.34;
     private const int INVENTION_ACTIVITY_ID = 8;
     private const array SKILLS_KNOWN_BY_EACH_OWNER_CHARACTER = [self::FIRST_SCIENCE_SKILL, self::SECOND_SCIENCE_SKILL, self::ENCRYPTION_SKILL, CachedCharacterSkill::SKILL_ACCOUNTING, CachedCharacterSkill::SKILL_BROKER_RELATIONS];
+    private const int SKILL_RANK = 2;
+    private const array RANK_BY_SKILL_ID = [CachedCharacterSkill::SKILL_MASS_PRODUCTION => 3, CachedCharacterSkill::SKILL_ADVANCED_MASS_PRODUCTION => 8];
+    private const int MASS_PRODUCTION_LEVEL_5_RANK_3_POINTS = 768_000;
+    private const int ADVANCED_MASS_PRODUCTION_LEVEL_4_RANK_8_POINTS = 924_026;
+    private const array MAX_SLOTS_BY_CATEGORY = ['manufacturing' => 10, 'reaction' => 8, 'science' => 10];
+    private const array SDE_SKILLS = [
+        CachedCharacterSkill::SKILL_ACCOUNTING, CachedCharacterSkill::SKILL_BROKER_RELATIONS, CachedCharacterSkill::SKILL_INDUSTRY,
+        CachedCharacterSkill::SKILL_ADVANCED_INDUSTRY, CachedCharacterSkill::SKILL_MASS_PRODUCTION, CachedCharacterSkill::SKILL_ADVANCED_MASS_PRODUCTION,
+        CachedCharacterSkill::SKILL_LABORATORY_OPERATION, CachedCharacterSkill::SKILL_ADVANCED_LABORATORY_OPERATION, CachedCharacterSkill::SKILL_REACTIONS,
+        CachedCharacterSkill::SKILL_MASS_REACTIONS, CachedCharacterSkill::SKILL_ADVANCED_REACTIONS, CachedCharacterSkill::SKILL_SCIENCE,
+        CachedCharacterSkill::SKILL_RESEARCH, CachedCharacterSkill::SKILL_METALLURGY, CachedCharacterSkill::SKILL_INTERPLANETARY_CONSOLIDATION,
+        CachedCharacterSkill::SKILL_COMMAND_CENTER_UPGRADES,
+    ];
+    private const int RANK_ATTRIBUTE_ID = 275;
+    private const int PRIMARY_ATTRIBUTE_ID = 180;
+    private const int SECONDARY_ATTRIBUTE_ID = 181;
+    private const int INTELLIGENCE_ATTRIBUTE_ID = 165;
+    private const int MEMORY_ATTRIBUTE_ID = 166;
     private const array OTHER_TYPE_IDS = [self::TRITANIUM, self::PYERITE, self::MEXALLON, 2048, 1230, 1228, 1224, 45490, 45492, 45494];
 
     private Connection $connection;
@@ -375,6 +397,92 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         self::assertSame(0, $this->rows('cached_character_skills'));
     }
 
+    #[Group('issue-2169')]
+    public function testEveryDemoCharacterHasTheSlotsOfItsSkillsWithoutAStaleSkillsWarning(): void
+    {
+        $this->seed();
+
+        $status = self::getContainer()->get(SlotTrackerService::class)->getSlotStatus($this->demoOwner());
+
+        self::assertSame(0, $status['unknownSkillsCharacterCount']);
+        self::assertFalse($status['skillsMayBeStale']);
+        foreach ($status['characters'] as $character) {
+            foreach (self::MAX_SLOTS_BY_CATEGORY as $category => $maxSlots) {
+                self::assertSame($maxSlots, $character['slots'][$category]['max'], sprintf('%s: %s slots', $character['characterName'], $category));
+            }
+        }
+    }
+
+    #[Group('issue-2169')]
+    public function testTheColonyMaximumOfEveryDemoCharacterIsKnownAndCoversItsColonies(): void
+    {
+        $this->seed();
+
+        $skills = self::getContainer()->get(CachedCharacterSkillRepository::class);
+        $inputs = [];
+        foreach ($this->demoOwner()->getCharacters() as $character) {
+            $inputs[] = [
+                'characterId' => $character->getEveCharacterId(),
+                'coloniesUsed' => \count($this->em->getRepository(PlanetaryColony::class)->findBy(['character' => $character])),
+                'consolidationLevel' => $skills->findLevelsByEveCharacterId($character->getEveCharacterId())[CachedCharacterSkill::SKILL_INTERPLANETARY_CONSOLIDATION] ?? null,
+            ];
+        }
+        $summary = self::getContainer()->get(PlanetarySlotCalculator::class)->calculate($inputs);
+
+        foreach ($summary['characters'] as $row) {
+            self::assertNotNull($row['maxColonies'], sprintf('Colony maximum unknown for character %d', $row['characterId']));
+            self::assertGreaterThanOrEqual($row['coloniesUsed'], $row['maxColonies']);
+        }
+    }
+
+    #[Group('issue-2169')]
+    public function testEverySkillGainLineOfTheDemoCharactersKnowsItsTrainingTime(): void
+    {
+        $this->seed();
+
+        $estimator = self::getContainer()->get(SkillGainEstimator::class);
+        $owner = $this->demoOwner();
+        $to = new \DateTimeImmutable();
+        foreach ($owner->getCharacters() as $character) {
+            $lines = $estimator->estimate($owner, $character, $to->modify('-30 days'), $to)->lines;
+
+            self::assertNotEmpty($lines, sprintf('%s has no skill to train', $character->getName()));
+            foreach ($lines as $line) {
+                self::assertNull($line->trainingUnknownReason, sprintf('%s: skill %d training unknown (%s)', $character->getName(), $line->skillId, $line->trainingUnknownReason?->value));
+                self::assertNotNull($line->trainingSeconds);
+            }
+        }
+    }
+
+    #[Group('issue-2169')]
+    public function testTheSkillPointsOfEachDemoSkillFollowItsRankAndLevel(): void
+    {
+        $this->seed();
+
+        $repository = $this->em->getRepository(CachedCharacterSkill::class);
+        foreach ($this->demoOwner()->getCharacters() as $character) {
+            $massProduction = $repository->findOneBy(['character' => $character, 'skillId' => CachedCharacterSkill::SKILL_MASS_PRODUCTION]) ?? self::fail('No Mass Production.');
+            $advancedMassProduction = $repository->findOneBy(['character' => $character, 'skillId' => CachedCharacterSkill::SKILL_ADVANCED_MASS_PRODUCTION]) ?? self::fail('No Advanced Mass Production.');
+
+            self::assertSame(self::MASS_PRODUCTION_LEVEL_5_RANK_3_POINTS, $massProduction->getSkillPoints());
+            self::assertSame(self::ADVANCED_MASS_PRODUCTION_LEVEL_4_RANK_8_POINTS, $advancedMassProduction->getSkillPoints());
+        }
+    }
+
+    #[Group('issue-2169')]
+    public function testFailsNamingTheSdeImportWhenASkillRankIsMissingAndSeedsNothing(): void
+    {
+        $this->connection->executeStatement('DELETE FROM sde_dgm_type_attributes WHERE type_id = ?', [CachedCharacterSkill::SKILL_MASS_PRODUCTION]);
+
+        $tester = $this->tester();
+        $exitCode = $tester->execute([]);
+
+        self::assertSame(Command::FAILURE, $exitCode);
+        self::assertStringContainsString('make sde-import', $tester->getDisplay());
+        self::assertSame(0, $this->rows('users'));
+        self::assertSame(0, $this->rows('cached_character_attributes'));
+    }
+
     private function assertDemoStructureConfigAndAssetVisibility(): void
     {
         $owner = $this->demoOwner();
@@ -441,7 +549,7 @@ final class DemoSeedCommandTest extends IntegrationTestCase
      */
     private function rowCounts(): array
     {
-        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'cached_character_skills', 'market_favorites', 'market_price_history', 'pve_income', 'notifications', 'cached_character_orders', 'industry_structure_configs', 'industry_user_settings'];
+        $tables = ['users', 'characters', 'eve_tokens', 'industry_projects', 'industry_project_purchases', 'industry_project_sales', 'cached_industry_jobs', 'mining_entries', 'mining_operations', 'corporation_mining_extractions', 'moon_tax_statements', 'planetary_colonies', 'cached_character_skills', 'cached_character_attributes', 'market_favorites', 'market_price_history', 'pve_income', 'notifications', 'cached_character_orders', 'industry_structure_configs', 'industry_user_settings'];
 
         return array_combine($tables, array_map($this->rows(...), $tables));
     }
@@ -494,6 +602,17 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         }
         $this->seedBlueprint(self::COMPONENT_TYPE_ID, [self::PYERITE => 50]);
         $this->seedInvention();
+        $this->seedSkillAttributes();
+    }
+
+    private function seedSkillAttributes(): void
+    {
+        $skillIds = [...self::SDE_SKILLS, self::FIRST_SCIENCE_SKILL, self::SECOND_SCIENCE_SKILL, self::ENCRYPTION_SKILL];
+        foreach ($skillIds as $skillId) {
+            foreach ([self::RANK_ATTRIBUTE_ID => self::RANK_BY_SKILL_ID[$skillId] ?? self::SKILL_RANK, self::PRIMARY_ATTRIBUTE_ID => self::INTELLIGENCE_ATTRIBUTE_ID, self::SECONDARY_ATTRIBUTE_ID => self::MEMORY_ATTRIBUTE_ID] as $attributeId => $value) {
+                $this->connection->insert('sde_dgm_type_attributes', ['type_id' => $skillId, 'attribute_id' => $attributeId, 'value_float' => $value]);
+            }
+        }
     }
 
     private function seedInvention(): void
