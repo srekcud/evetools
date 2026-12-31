@@ -8,11 +8,13 @@ use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
+use App\Entity\ProjectLifecycle;
 use App\Entity\User;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
+use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Tests\Integration\IntegrationTestCase;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
@@ -395,6 +397,85 @@ final class IndustryProjectContributionRepositoryTest extends IntegrationTestCas
                 ->setQuantity(5)
                 ->setEstimatedValue(1_000.0)
                 ->setStatus(ContributionStatus::Approved),
+        );
+    }
+
+    #[Group('issue-2162')]
+    public function testApprovedValueChargesOnlyTheRequiredShareOfStockDeclaredBeyondTheRequirement(): void
+    {
+        $project = $this->createProject('Phenolic batch');
+        $owner = $this->addMember($project, ParticipantRole::Owner);
+        $admin = $this->addMember($project, ParticipantRole::Admin);
+        $overDeclaredLine = $this->addBomLine($project, 16670, 'Phenolic Composites', 72);
+        $exactLine = $this->addBomLine($project, 16671, 'Crystallite Alloy', 300);
+        $this->addMaterial($owner, $overDeclaredLine, 200, 2_000_000.0);
+        $this->addMaterial($admin, $overDeclaredLine, 100, 1_000_000.0);
+        $this->addMaterial($owner, $exactLine, 300, 600_000.0);
+        $this->addContribution($owner, ContributionType::JobInstall, 50_000.0, ContributionStatus::Approved);
+        $this->em->flush();
+
+        $approvedValue = $this->repository->sumApprovedValueByProject([$project])[(string) $project->getId()];
+
+        self::assertEqualsWithDelta(720_000.0 + 600_000.0 + 50_000.0, $approvedValue, 0.001);
+    }
+
+    #[Group('issue-2162')]
+    public function testApprovedValueKeepsTheFullValueOfStockDeclaredBeyondTheRequirementOnceTheSurplusIsStored(): void
+    {
+        $project = $this->createProject('Stored batch')->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Selling));
+        $owner = $this->addMember($project, ParticipantRole::Owner);
+        $line = $this->addBomLine($project, 16674, 'Phenolic Composites', 72);
+        $this->addMaterial($owner, $line, 300, 3_000_000.0);
+        $project->markSurplusStored($project->getOwner(), new \DateTimeImmutable('2026-12-31T10:00:00+00:00'));
+        $this->em->flush();
+
+        self::assertSame(
+            [(string) $project->getId() => 3_000_000.0],
+            $this->repository->sumApprovedValueByProject([$project]),
+        );
+    }
+
+    #[Group('issue-2162')]
+    public function testApprovedValueIgnoresPendingStockWhenCappingTheRequirement(): void
+    {
+        $project = $this->createProject('Photonic batch');
+        $owner = $this->addMember($project, ParticipantRole::Owner);
+        $line = $this->addBomLine($project, 16672, 'Photonic Metamaterials', 72);
+        $this->addMaterial($owner, $line, 72, 720_000.0);
+        $this->addMaterial($owner, $line, 228, 2_280_000.0, ContributionStatus::Pending);
+        $this->em->flush();
+
+        self::assertSame(
+            [(string) $project->getId() => 720_000.0],
+            $this->repository->sumApprovedValueByProject([$project]),
+        );
+    }
+
+    #[Group('issue-2162')]
+    public function testApprovedValueStaysUnknownWhenAStockContributionOnALineHasNoValue(): void
+    {
+        $project = $this->createProject('Unpriced batch');
+        $owner = $this->addMember($project, ParticipantRole::Owner);
+        $line = $this->addBomLine($project, 16673, 'Fernite Carbide', 10);
+        $this->addMaterial($owner, $line, 40, null);
+        $this->em->flush();
+
+        self::assertSame(
+            [(string) $project->getId() => null],
+            $this->repository->sumApprovedValueByProject([$project]),
+        );
+    }
+
+    private function addMaterial(IndustryProjectParticipant $member, IndustryProjectBomLine $line, int $quantity, ?float $value, ContributionStatus $status = ContributionStatus::Approved): void
+    {
+        $member->getProject()->receiveContribution(
+            (new IndustryProjectContribution())
+                ->setMember($member)
+                ->setBomItem($line)
+                ->setType(ContributionType::Material)
+                ->setQuantity($quantity)
+                ->setEstimatedValue($value)
+                ->setStatus($status),
         );
     }
 

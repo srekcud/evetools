@@ -103,6 +103,7 @@ final readonly class ProjectChainBuilder
     public function build(IndustryProject $project, array $bomLines, array $contributions, array $sales, array $structureNamesById, ?array $jobMaterialNeeds, ProjectLineFulfillments $fulfillments): ProjectChain
     {
         $contributionsByLineId = $this->approvedContributionsByLineId($contributions);
+        $chargedValues = new ChargedContributionValues(array_merge(...array_values($contributionsByLineId)), $project->getSurplusStoredAt() !== null);
         [$orderedLines, $parentIdByLineId, $componentsByParentId, $levelByTypeId] = $this->dependenciesOf($bomLines);
         $supply = ChainMaterialSupply::allocate($bomLines, $levelByTypeId, $jobMaterialNeeds, $fulfillments);
 
@@ -120,6 +121,7 @@ final readonly class ProjectChainBuilder
                 $line,
                 $parentIdByLineId[self::lineId($line)],
                 $contributionsByLineId[self::lineId($line)] ?? [],
+                $chargedValues,
                 $structureNamesById,
                 $componentsByParentId,
                 $jobStatusByLineId,
@@ -399,6 +401,7 @@ final readonly class ProjectChainBuilder
         IndustryProjectBomLine $line,
         ?string $parentId,
         array $approvedContributions,
+        ChargedContributionValues $chargedValues,
         array $structureNamesById,
         array $componentsByParentId,
         array &$jobStatusByLineId,
@@ -408,7 +411,7 @@ final readonly class ProjectChainBuilder
         ?array $plannedCopyDuration,
     ): ProjectChainNode {
         $stage = $this->stageOf($line);
-        [$costState, $realCost] = $this->costOf($approvedContributions);
+        [$costState, $realCost] = $this->costOf($approvedContributions, $chargedValues);
         $isJob = $line->isJob();
         $jobs = $isJob ? $this->jobsOf($line) : [];
 
@@ -567,7 +570,7 @@ final readonly class ProjectChainBuilder
      * @param list<IndustryProjectContribution> $approvedContributions
      * @return array{string, float|null}
      */
-    private function costOf(array $approvedContributions): array
+    private function costOf(array $approvedContributions, ChargedContributionValues $chargedValues): array
     {
         if ([] === $approvedContributions) {
             return [self::COST_NONE, null];
@@ -575,7 +578,7 @@ final readonly class ProjectChainBuilder
 
         $realCost = 0.0;
         foreach ($approvedContributions as $contribution) {
-            $value = $contribution->getEstimatedValue();
+            $value = $chargedValues->of($contribution);
             if (null === $value) {
                 return [self::COST_UNKNOWN, null];
             }

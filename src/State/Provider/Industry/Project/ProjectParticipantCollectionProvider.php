@@ -14,6 +14,7 @@ use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryProjectParticipantRepository;
 use App\Repository\IndustryProjectRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Industry\Project\ChargedContributionValues;
 use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\UuidOrNotFound;
 use App\State\Mapper\Industry\Project\ProjectResourceMapper;
@@ -72,14 +73,16 @@ class ProjectParticipantCollectionProvider implements ProviderInterface
             $contributionsByMember[$memberId][] = $contribution;
         }
 
+        $chargedValues = new ChargedContributionValues($approvedContributions, $project->getSurplusStoredAt() !== null);
+
         return array_map(
-            function (IndustryProjectParticipant $member) use ($contributionsByMember) {
+            function (IndustryProjectParticipant $member) use ($contributionsByMember, $chargedValues) {
                 $memberId = $member->getId()->toString();
                 $memberContributions = $contributionsByMember[$memberId] ?? [];
 
                 $totalValue = 0.0;
                 foreach ($memberContributions as $contribution) {
-                    $value = $contribution->getEstimatedValue();
+                    $value = $chargedValues->of($contribution);
                     if ($value === null) {
                         $totalValue = null;
                         break;

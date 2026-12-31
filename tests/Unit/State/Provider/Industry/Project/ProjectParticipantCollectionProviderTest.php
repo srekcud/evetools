@@ -7,10 +7,12 @@ namespace App\Tests\Unit\State\Provider\Industry\Project;
 use ApiPlatform\Metadata\GetCollection;
 use App\ApiResource\Industry\Project\ProjectParticipantResource;
 use App\Entity\Character;
+use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectContribution;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\User;
+use App\Enum\ContributionType;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Repository\IndustryProjectContributionRepository;
@@ -125,6 +127,25 @@ class ProjectParticipantCollectionProviderTest extends TestCase
         self::assertSame(2, $resources[1]->contributionCount);
         self::assertSame(0.0, $resources[2]->totalContributionValue);
         self::assertSame(0, $resources[2]->contributionCount);
+    }
+
+    #[Group('issue-2162')]
+    public function testMemberTotalChargesOnlyTheRequiredShareOfStockDeclaredBeyondTheRequirement(): void
+    {
+        $this->addMembership(self::OWNER_MEMBER_ID, 'Owner Pilot', ParticipantRole::Owner, ParticipantStatus::Accepted, $this->owner);
+        $alice = $this->addMembership(self::ALICE_MEMBER_ID, 'Alice', ParticipantRole::Admin, ParticipantStatus::Accepted);
+        $line = (new IndustryProjectBomLine())->setRequiredQuantity(72);
+
+        $this->approvedContributions = [
+            (new IndustryProjectContribution())
+                ->setMember($alice)
+                ->setBomItem($line)
+                ->setType(ContributionType::Material)
+                ->setQuantity(300)
+                ->setEstimatedValue(3_000_000.0),
+        ];
+
+        self::assertEqualsWithDelta(720_000.0, $this->listMembers()[1]->totalContributionValue, 0.001);
     }
 
     #[Group('issue-363')]

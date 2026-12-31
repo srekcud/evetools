@@ -68,7 +68,8 @@ class ProjectDistributionService
 
         $approvedContributions = $readApprovedContributions();
         $unclaimedStockLines = $this->unclaimedStockLines?->of($project) ?? [];
-        $committedCost = $this->sumOfValues(...$approvedContributions);
+        $chargedValues = new ChargedContributionValues($approvedContributions, $project->getSurplusStoredAt() !== null);
+        $committedCost = $this->sumOfValues($chargedValues, ...$approvedContributions);
         $totalProjectCost = $unclaimedStockLines === [] ? $committedCost : null;
 
         $awaitingSales = $sales === [];
@@ -80,7 +81,7 @@ class ProjectDistributionService
         $breakEven = $this->projectBreakEven->of($project, $totalProjectCost);
         $costPerUnit = $this->projectBreakEven->costPerUnitOf($project, $totalProjectCost);
 
-        $members = $this->buildMemberDistributions($approvedContributions, $totalProjectCost, $marginRatio);
+        $members = $this->buildMemberDistributions($approvedContributions, $chargedValues, $totalProjectCost, $marginRatio);
 
         return new DistributionResult(
             totalRevenue: $totalRevenue,
@@ -188,7 +189,7 @@ class ProjectDistributionService
      * @param IndustryProjectContribution[] $contributions
      * @return ParticipantDistribution[]
      */
-    private function buildMemberDistributions(array $contributions, ?float $totalProjectCost, ?float $marginRatio): array
+    private function buildMemberDistributions(array $contributions, ChargedContributionValues $chargedValues, ?float $totalProjectCost, ?float $marginRatio): array
     {
         /** @var array<string, array{contributions: IndustryProjectContribution[], member: \App\Entity\IndustryProjectParticipant}> $grouped */
         $grouped = [];
@@ -213,11 +214,11 @@ class ProjectDistributionService
             $member = $data['member'];
             $memberContributions = $data['contributions'];
 
-            $costOfType = fn (ContributionType $type): ?float => $this->sumOfValues(...array_filter(
+            $costOfType = fn (ContributionType $type): ?float => $this->sumOfValues($chargedValues, ...array_filter(
                 $memberContributions,
                 static fn (IndustryProjectContribution $contribution): bool => $contribution->getType() === $type,
             ));
-            $totalCosts = $this->sumOfValues(...$memberContributions);
+            $totalCosts = $this->sumOfValues($chargedValues, ...$memberContributions);
             $materialCosts = $costOfType(ContributionType::Material);
             $jobInstallCosts = $costOfType(ContributionType::JobInstall);
             $bpcCosts = $costOfType(ContributionType::Bpc);
@@ -251,12 +252,12 @@ class ProjectDistributionService
         return $result;
     }
 
-    private function sumOfValues(IndustryProjectContribution ...$contributions): ?float
+    private function sumOfValues(ChargedContributionValues $chargedValues, IndustryProjectContribution ...$contributions): ?float
     {
         $sum = 0.0;
 
         foreach ($contributions as $contribution) {
-            $value = $contribution->getEstimatedValue();
+            $value = $chargedValues->of($contribution);
 
             if ($value === null) {
                 return null;

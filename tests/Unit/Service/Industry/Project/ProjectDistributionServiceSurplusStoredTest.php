@@ -56,7 +56,8 @@ final class ProjectDistributionServiceSurplusStoredTest extends TestCase
         $this->project->enrol($this->member);
     }
 
-    public function testStoredSurplusIsCountedAtItsTotalValueWhileThePayoutsAndTheMarginAreUnchanged(): void
+    #[Group('issue-2162')]
+    public function testStoringTheSurplusBuysItBackAtItsTotalValueSoTheProfitStaysTheSameWhileThePayoutsGrow(): void
     {
         $this->contribute($this->materialLine(self::PYERITE, 'Pyerite', 800), 950, 7_600.0);
 
@@ -66,9 +67,13 @@ final class ProjectDistributionServiceSurplusStoredTest extends TestCase
 
         self::assertSame([false, null], [$notStored->surplusStored, $notStored->storedSurplusValue]);
         self::assertSame([true, 1_200.0], [$stored->surplusStored, $stored->storedSurplusValue]);
-        foreach ([$notStored, $stored] as $result) {
-            self::assertSame([11_400.0, 7_600.0, 50.0, 11_400.0], [$result->netRevenue, $result->totalProjectCost, $result->marginPercent, $result->members[0]->payoutTotal]);
-        }
+        self::assertSame([11_400.0, 6_400.0, 78.125, 11_400.0], [$notStored->netRevenue, $notStored->totalProjectCost, $notStored->marginPercent, $notStored->members[0]->payoutTotal]);
+        self::assertSame([11_400.0, 7_600.0, 50.0, 11_400.0], [$stored->netRevenue, $stored->totalProjectCost, $stored->marginPercent, $stored->members[0]->payoutTotal]);
+        self::assertEqualsWithDelta(
+            $notStored->netRevenue - $notStored->totalProjectCost,
+            $stored->netRevenue - $stored->totalProjectCost + $stored->storedSurplusValue,
+            0.001,
+        );
     }
 
     public function testStoredSurplusWithAnUnknownTotalIsFlaggedStoredWithoutAValueNeverZero(): void

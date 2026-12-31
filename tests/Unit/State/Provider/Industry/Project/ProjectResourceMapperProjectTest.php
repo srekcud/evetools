@@ -217,6 +217,29 @@ final class ProjectResourceMapperProjectTest extends TestCase
         self::assertSame(1_250_000.0, $this->resource()->approvedContributionValue);
     }
 
+    #[Group('issue-2162')]
+    public function testApprovedContributionValueChargesOnlyTheRequiredShareOfStockDeclaredBeyondTheRequirement(): void
+    {
+        $line = (new IndustryProjectBomLine())
+            ->setTypeId(self::SABRE_TYPE_ID)
+            ->setTypeName('Photonic Metamaterials')
+            ->setRequiredQuantity(72)
+            ->setIsJob(false);
+        $this->project->addBomLine($line);
+        $this->project->receiveContribution(
+            (new IndustryProjectContribution())
+                ->setMember($this->ownerMembership)
+                ->setBomItem($line)
+                ->setType(ContributionType::Material)
+                ->setQuantity(300)
+                ->setEstimatedValue(3_000_000.0)
+                ->setStatus(ContributionStatus::Approved),
+        );
+        $this->addContribution($this->ownerMembership, ContributionType::JobInstall, 100_000.0, ContributionStatus::Approved);
+
+        self::assertEqualsWithDelta(820_000.0, $this->resource()->approvedContributionValue, 0.001);
+    }
+
     public function testApprovedContributionValueCountsJobInstallAndBpcContributions(): void
     {
         $brann = $this->acceptedMember();

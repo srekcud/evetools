@@ -394,6 +394,18 @@ final class ProjectChainBuilderTest extends TestCase
         self::assertSame(['Uriel Kade'], array_column($tritanium->suppliers, 'characterName'));
     }
 
+    #[Group('issue-2162')]
+    public function testStockDeclaredBeyondTheRequirementOnlyCostsTheRequiredPartInTheRealCost(): void
+    {
+        $chain = $this->chainOfHammerheads([
+            $this->contribution($this->uriel, $this->tritanium, ContributionType::Material, 1_200, 6_000.0, ContributionStatus::Approved),
+            $this->contribution($this->vesna, $this->tritanium, ContributionType::Material, 300, 1_500.0, ContributionStatus::Approved),
+        ]);
+
+        $tritanium = $this->node($chain, self::TRITANIUM_LINE_ID);
+        self::assertEqualsWithDelta(5_000.0, $tritanium->realCost, 0.001);
+    }
+
     public function testApprovedContributionsOfOneParticipantAndOneTypeFormOneSupplierWithTheirSummedQuantity(): void
     {
         $chain = $this->chainOfHammerheads([
