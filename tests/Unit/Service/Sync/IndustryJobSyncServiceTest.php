@@ -1247,6 +1247,43 @@ class IndustryJobSyncServiceTest extends TestCase
         $this->assertSame(1, $this->flushCount);
     }
 
+    #[Group('issue-2146')]
+    public function testACharacterWithoutAnyJobIsDatedByItsSuccessfulJobsRead(): void
+    {
+        [$character] = $this->givenCharacterOfOldCorporationWithStalePersonalJob(self::CHARACTER_JOBS_SCOPE);
+        $before = new \DateTimeImmutable();
+
+        $this->service->syncCharacterJobs($character);
+
+        $syncedAt = $character->getIndustryJobsSyncedAt();
+        $this->assertNotNull($syncedAt);
+        $this->assertGreaterThanOrEqual($before, $syncedAt);
+        $this->assertLessThanOrEqual(new \DateTimeImmutable(), $syncedAt);
+    }
+
+    #[Group('issue-2146')]
+    public function testACharacterWhoseJobsReadFailedKeepsItsPreviousJobsSyncDate(): void
+    {
+        [$character] = $this->givenCharacterOfOldCorporationWithStalePersonalJob(self::CHARACTER_JOBS_SCOPE, self::CORPORATION_JOBS_SCOPE);
+        $previousSyncedAt = new \DateTimeImmutable('2026-10-31T10:00:00+00:00');
+        $character->setIndustryJobsSyncedAt($previousSyncedAt);
+        $this->givenCorporationJobsReadOutcomes(EsiApiException::fromResponse(503, 'Service Unavailable'));
+
+        $this->assertNotNull($this->syncCatchingFailure($character));
+
+        $this->assertSame($previousSyncedAt, $character->getIndustryJobsSyncedAt());
+    }
+
+    #[Group('issue-2146')]
+    public function testACharacterWithoutTheJobsScopeIsNotDatedByASyncThatReadNothing(): void
+    {
+        [$character] = $this->givenCharacterOfOldCorporationWithStalePersonalJob();
+
+        $this->service->syncCharacterJobs($character);
+
+        $this->assertNull($character->getIndustryJobsSyncedAt());
+    }
+
     public function testForbiddenCorporationJobsReadLogsOneWarning(): void
     {
         [$character] = $this->givenCharacterWithReadyCorporationJobAndStalePersonalJob();

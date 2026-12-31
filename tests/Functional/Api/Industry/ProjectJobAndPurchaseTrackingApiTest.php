@@ -236,12 +236,14 @@ final class ProjectJobAndPurchaseTrackingApiTest extends WebTestCase
     }
 
     #[Group('issue-1200')]
-    public function testTheLastJobsSyncOfAnInstallerIsTheNewestCacheDateOfItsJobs(): void
+    #[Group('issue-2146')]
+    public function testTheLastJobsSyncOfAnInstallerIsTheJobsSyncDateOfItsCharactersWhateverTheCacheDateOfItsJobs(): void
     {
         $ownerCharacter = $this->owner->getMainCharacter();
         self::assertNotNull($ownerCharacter);
         $newest = new \DateTimeImmutable('-10 minutes');
-        foreach ([[7_200_001, new \DateTimeImmutable('-50 minutes')], [7_200_002, $newest]] as [$jobId, $cachedAt]) {
+        $ownerCharacter->setIndustryJobsSyncedAt($newest);
+        foreach ([[7_200_001, new \DateTimeImmutable('-50 minutes')], [7_200_002, new \DateTimeImmutable('-60 days')]] as [$jobId, $cachedAt]) {
             $this->em->persist(
                 (new CachedIndustryJob())
                     ->setCharacter($ownerCharacter)
