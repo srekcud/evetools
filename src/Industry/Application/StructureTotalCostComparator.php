@@ -40,8 +40,9 @@ final readonly class StructureTotalCostComparator
         ProductionStructure $structure,
         int $favoriteSolarSystemId,
         bool $alphaClone,
+        ?StructureCostMemory $memory = null,
     ): Cost {
-        return $this->breakdownOf($recipe, $referenceRuns, $productCategory, $structure, $favoriteSolarSystemId, $alphaClone)->total();
+        return $this->breakdownOf($recipe, $referenceRuns, $productCategory, $structure, $favoriteSolarSystemId, $alphaClone, $memory)->total();
     }
 
     /**

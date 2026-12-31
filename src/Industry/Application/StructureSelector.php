@@ -76,15 +76,20 @@ final readonly class StructureSelector
             return $this->bestMaterialMultiplier($candidates, $activity, $productCategory);
         }
 
-        $inFavoriteSystem = array_filter(
-            $candidates,
-            fn (ProductionStructure $structure): bool => $this->favoriteSystems->contains($structure, $activity),
-        );
-        $reference = [] === $inFavoriteSystem
-            ? $this->bestMaterialMultiplier($candidates, $activity, $productCategory)
-            : $this->choiceOf($this->smallestMaterialMultiplier($inFavoriteSystem, $activity, $productCategory), StructureChoiceStatus::BestInFavoriteSystem, $activity, $productCategory);
+        return $this->memory->choiceOf(
+            $basis->memoryKeyFor($activity, $productCategory, $favoriteSolarSystemId),
+            function () use ($candidates, $activity, $productCategory, $basis, $favoriteSolarSystemId, $policy, $comparator): StructureChoice {
+                $inFavoriteSystem = array_filter(
+                    $candidates,
+                    fn (ProductionStructure $structure): bool => $this->favoriteSystems->contains($structure, $activity),
+                );
+                $reference = [] === $inFavoriteSystem
+                    ? $this->bestMaterialMultiplier($candidates, $activity, $productCategory)
+                    : $this->choiceOf($this->smallestMaterialMultiplier($inFavoriteSystem, $activity, $productCategory), StructureChoiceStatus::BestInFavoriteSystem, $activity, $productCategory);
 
-        return $this->cheaperByTotalCost($reference, $candidates, $activity, $productCategory, $basis, $favoriteSolarSystemId, $policy, $comparator);
+                return $this->cheaperByTotalCost($reference, $candidates, $activity, $productCategory, $basis, $favoriteSolarSystemId, $policy, $comparator);
+            },
+        );
     }
 
     /**
@@ -97,7 +102,8 @@ final readonly class StructureSelector
             return $reference;
         }
 
-        $referenceCost = $comparator->totalCostOf($basis->recipe, $basis->referenceRuns, $productCategory, $referenceStructure, $favoriteSolarSystemId, false);
+        $costMemory = new StructureCostMemory();
+        $referenceCost = $comparator->totalCostOf($basis->recipe, $basis->referenceRuns, $productCategory, $referenceStructure, $favoriteSolarSystemId, false, $costMemory);
         if (!$referenceCost->isKnown()) {
             return $reference;
         }
@@ -105,7 +111,7 @@ final readonly class StructureSelector
         $knownCosts = [];
         $comparableCandidates = [];
         foreach ($candidates as $candidate) {
-            $cost = $comparator->totalCostOf($basis->recipe, $basis->referenceRuns, $productCategory, $candidate, $favoriteSolarSystemId, false);
+            $cost = $comparator->totalCostOf($basis->recipe, $basis->referenceRuns, $productCategory, $candidate, $favoriteSolarSystemId, false, $costMemory);
             if ($cost->isKnown()) {
                 $knownCosts[$candidate->id] = $cost->amount()->amount;
                 $comparableCandidates[] = $candidate;
