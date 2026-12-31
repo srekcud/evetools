@@ -6858,6 +6858,11 @@
       "itemIdLabel": "Container item id",
       "itemIdHelp": "The number that identifies this one container, not its type: the item_id of the container in your assets. Example: 1132401000099.",
       "declare": "Declare",
+      "stations": {
+        "title": "Stations that count as personal stock",
+        "help": "No station checked: every location counts. Declared containers always count.",
+        "unknown": "Unknown location ({id})"
+      },
       "unknownReason": {
         "owner_without_corporation": "Unknown: no corporation",
         "no_director": "Unknown: no director connected",

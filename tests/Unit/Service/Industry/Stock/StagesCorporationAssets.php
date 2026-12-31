@@ -8,11 +8,13 @@ use App\Constant\EveConstants;
 use App\Entity\CachedAsset;
 use App\Entity\Character;
 use App\Entity\CorpAssetVisibility;
+use App\Entity\IndustryUserSettings;
 use App\Entity\PersonalStockContainer;
 use App\Entity\User;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CorpAssetVisibilityRepository;
 use App\Repository\IndustryProjectBomLineRepository;
+use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\PersonalStockContainerRepository;
 use App\Service\Assets\VisibleCorporationAssetsFinder;
 use App\Service\Industry\Project\ProjectContainerService;
@@ -40,6 +42,7 @@ trait StagesCorporationAssets
     private array $requestedAssetSafetyExclusions = [];
     private int $locationReads = 0;
     private array $declaredContainers = [];
+    private ?IndustryUserSettings $stagedUserSettings = null;
     private CachedAssetRepository $corporationAssetRepository;
     private VisibleCorporationAssetsFinder $visibleAssetsFinder;
     private ProjectContainerService $projectContainerService;
@@ -119,11 +122,14 @@ trait StagesCorporationAssets
 
         $declaredContainers = $this->createStub(PersonalStockContainerRepository::class);
         $declaredContainers->method('findByUser')->willReturnCallback(fn (): array => $this->declaredContainers);
+        $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
+        $settingsRepository->method('findOneBy')->willReturnCallback(fn (): ?IndustryUserSettings => $this->stagedUserSettings);
         $this->personalStockReader = new PersonalStockReader(
             $assetRepository,
             $declaredContainers,
             $this->visibleAssetsFinder,
             $this->projectContainerService,
+            $settingsRepository,
         );
     }
 

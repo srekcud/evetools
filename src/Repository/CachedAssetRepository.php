@@ -544,6 +544,32 @@ class CachedAssetRepository extends ServiceEntityRepository
         return $result;
     }
 
+    /**
+     * @return list<array{locationId: int, locationName: string, systemName: string|null}>
+     */
+    public function getPersonalLocationsOfUser(User $user): array
+    {
+        $source = self::rootedPersonalAssetsSql();
+
+        $sql = <<<SQL
+            {$source}
+            SELECT DISTINCT a.location_id, a.location_name, a.solar_system_name
+            FROM rooted_assets a
+            ORDER BY a.location_name, a.location_id
+        SQL;
+
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative($sql, ['userId' => $user->getId()] + self::usabilityParameters(true));
+
+        return array_map(
+            static fn (array $row): array => [
+                'locationId' => (int) $row['location_id'],
+                'locationName' => $row['location_name'] ?? 'Unknown',
+                'systemName' => $row['solar_system_name'],
+            ],
+            $rows,
+        );
+    }
+
     private static function personalAssetsSql(): string
     {
         $ownedAssets = self::OWNED_ASSETS_SELECT_SQL;
