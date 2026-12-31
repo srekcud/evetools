@@ -133,21 +133,20 @@ final class IntermediateContributionFlowTest extends TestCase
         self::assertSame([], $committedBefore['approvedContributions']);
     }
 
-    public function testIntermediateContributionThatWouldCutALeafBelowWhatWasAlreadyContributedToItIsRefusedAndNothingIsCommitted(): void
+    #[Group('issue-2163')]
+    public function testIntermediateContributionThatCutsALeafBelowWhatWasAlreadyContributedToItIsAcceptedAndTheExcessBecomesSurplus(): void
     {
         $project = $this->projectOfTenRunsOfFerniteCarbide();
         $hydrogenIsotopes = $this->materialLineOf($project, self::HYDROGEN_ISOTOPES);
         self::assertSame(1_215, $hydrogenIsotopes->getRequiredQuantity());
         $this->approvedMaterialContribution($project, $hydrogenIsotopes, 1_000);
         $hydrogenFuelBlock = $this->lineOf($project, self::HYDROGEN_FUEL_BLOCK, 'manufacturing', 'component');
-        $this->snapshotAsCommitted($project);
-        $committedBefore = $this->committedState;
 
         $failure = $this->failureOf(fn () => $this->contributionService->submit($this->ownerOf($project), $hydrogenFuelBlock, ContributionType::Material, 30));
 
-        self::assertInstanceOf(\DomainException::class, $failure);
-        self::assertSame($committedBefore, $this->committedState);
+        self::assertNull($failure);
         self::assertSame(1_000, $hydrogenIsotopes->getFulfilledQuantity());
+        self::assertLessThan(1_000, $hydrogenIsotopes->getRequiredQuantity());
     }
 
     public function testIntermediateContributionOnAJobLineOfAGroupProjectIsRefusedWhoeverMakesIt(): void
