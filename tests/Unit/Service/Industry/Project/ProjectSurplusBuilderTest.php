@@ -46,6 +46,21 @@ final class ProjectSurplusBuilderTest extends TestCase
         $this->member = $this->participant(ParticipantRole::Member);
     }
 
+    #[Group('issue-2163')]
+    public function testMaterialLineReleasedAtZeroRequiredReportsItsWholeContributionAsSurplus(): void
+    {
+        $pyerite = $this->materialLine(self::PYERITE, 'Pyerite', 0);
+        $this->contribute($this->owner, $pyerite, ContributionType::Material, 800, 4_000.0);
+
+        $surplus = $this->builder->build($this->project);
+
+        self::assertEquals(
+            [new ProjectSurplusLine($this->idOf($pyerite), self::PYERITE, 'Pyerite', 0, 800, 800, 5.0, 4_000.0)],
+            $surplus->lines,
+        );
+        self::assertSame(4_000.0, $surplus->totalValue);
+    }
+
     public function testMaterialContributedAboveTheRequiredQuantityIsASurplusValuedAtTheContributionPrice(): void
     {
         $tritanium = $this->materialLine(self::TRITANIUM, 'Tritanium', 12_000);

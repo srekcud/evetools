@@ -46,7 +46,7 @@ final readonly class RecalculateProjectPlanProcessor implements ProcessorInterfa
         $this->accessChecker->assertOwner($user, $project);
 
         try {
-            $this->projectService->buildBom($project, $project->getOwner(), refuseToDropWorkedLines: true);
+            $this->projectService->buildBom($project, $project->getOwner(), refuseToDropWorkedLines: true, releaseContributedLines: true);
         } catch (\RuntimeException $refusal) {
             throw new BadRequestHttpException($refusal->getMessage(), $refusal);
         }

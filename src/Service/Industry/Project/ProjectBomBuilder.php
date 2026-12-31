@@ -73,7 +73,7 @@ class ProjectBomBuilder
     ) {
     }
 
-    public function buildBom(IndustryProject $project, User $owner, bool $refuseToDropWorkedLines = false): void
+    public function buildBom(IndustryProject $project, User $owner, bool $refuseToDropWorkedLines = false, bool $releaseContributedLines = false): void
     {
         if ($project->isCompleted()) {
             throw new \RuntimeException('The BOM of a completed project cannot be rebuilt.');
@@ -150,14 +150,14 @@ class ProjectBomBuilder
 
         $this->addConsumedStockToTheLargestJobLines($plannedLines, $consumedStockByTypeId);
 
-        $this->reconcileBomLines($project, [...$plannedLines, ...$coveredLines], $refuseToDropWorkedLines);
+        $this->reconcileBomLines($project, [...$plannedLines, ...$coveredLines], $refuseToDropWorkedLines, $releaseContributedLines);
         $project->markPlanReady();
     }
 
     /**
      * @param list<IndustryProjectBomLine> $plannedLines
      */
-    private function reconcileBomLines(IndustryProject $project, array $plannedLines, bool $refuseToDropWorkedLines): void
+    private function reconcileBomLines(IndustryProject $project, array $plannedLines, bool $refuseToDropWorkedLines, bool $releaseContributedLines): void
     {
         $contributedLineIds = $this->contributedLineIdsOf($project);
 
@@ -174,10 +174,11 @@ class ProjectBomBuilder
         $plan = $this->bomReconciliation->decide($this->existingSnapshotsOf($existingLines, $contributedLineIds, null), $plannedSnapshots, false);
 
         if ($refuseToDropWorkedLines) {
-            $this->bomReconciliation->decide(
+            $plan = $this->bomReconciliation->decide(
                 $this->existingSnapshotsOf($existingLines, $contributedLineIds, array_flip(array_column($plan->updates, 'existingId'))),
                 $plannedSnapshots,
                 true,
+                $releaseContributedLines,
             );
         }
 
@@ -189,6 +190,9 @@ class ProjectBomBuilder
         }
         foreach ($plan->removals as $existingId) {
             $project->dropBomLine($existingLines[$existingId]);
+        }
+        foreach ($plan->releases as $existingId) {
+            $existingLines[$existingId]->setRequiredQuantity(0);
         }
     }
 
