@@ -24,6 +24,7 @@ use App\Repository\IndustryProjectTemplateRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Memory\ReadScopeMemory;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\ProfitMarginService;
@@ -85,6 +86,8 @@ class CreateProjectProcessorTest extends TestCase
             fn (User $user): ?SalesFees => $user === $this->owner ? $this->sellerFees : null,
         );
 
+        $inventions = new InMemoryInventionCatalog([self::SABRE_TYPE_ID => new InventionRecipe(self::SABRE_BLUEPRINT_TYPE_ID, 2_000 + self::SABRE_TYPE_ID, 0.34, new Runs(10), [])]);
+
         $this->processor = new CreateProjectProcessor(
             new AuthenticatedUser($this->security),
             $this->projectService,
@@ -97,10 +100,13 @@ class CreateProjectProcessorTest extends TestCase
             new ProjectSellStructures(),
             new PastedEfficiencyInventionDecryptor(
                 InMemoryDecryptors::ofTheSde(),
-                new InMemoryInventionCatalog([self::SABRE_TYPE_ID => new InventionRecipe(self::SABRE_BLUEPRINT_TYPE_ID, 2_000 + self::SABRE_TYPE_ID, 0.34, new Runs(10), [])]),
+                $inventions,
                 $this->createStub(ProfitMarginService::class),
                 $this->createStub(IndustryUserSettingsRepository::class),
-            ));
+            ),
+            $inventions,
+            new ReadScopeMemory(),
+        );
     }
 
     public static function projectFeesProvider(): iterable

@@ -12,6 +12,7 @@ use App\Entity\Sde\InvGroup;
 use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Tests\Functional\Api\Industry\Project\BuildsIshtarGroupProject;
+use App\Tests\Integration\RecordsSqlQueries;
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -21,6 +22,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 final class ProjectCreationApiTest extends WebTestCase
 {
     use BuildsIshtarGroupProject;
+    use RecordsSqlQueries;
     use SeedsJitaOrderBooksAndCostIndices;
 
     private const int ALPHA_HULL = 990_362_001;
@@ -31,6 +33,9 @@ final class ProjectCreationApiTest extends WebTestCase
     private const int FIXTURE_ALLOY = 990_362_102;
     private const int MANUFACTURING_ACTIVITY = 1;
     private const int MAXIMUM_PRODUCTS = 100;
+    private const int MAXIMUM_ITEMS = 500;
+    private const int PASTED_COPIES = 400;
+    private const string STATIC_DATA_TABLE_PATTERN = '/^SELECT\b.*\bsde_/s';
     private const float MINIMUM_OUTSIDE_SAVING = 125_000.5;
 
     protected function setUp(): void
@@ -354,7 +359,42 @@ final class ProjectCreationApiTest extends WebTestCase
     public static function invalidProductLists(): iterable
     {
         yield 'no product' => [[]];
-        yield 'one hundred and one products' => [array_fill(0, self::MAXIMUM_PRODUCTS + 1, ['typeId' => self::ALPHA_HULL, 'typeName' => 'Fixture Alpha Hull', 'meLevel' => 0, 'teLevel' => 0, 'runs' => 1])];
+        yield 'five hundred and one copies of one product' => [array_fill(0, self::MAXIMUM_ITEMS + 1, ['typeId' => self::ALPHA_HULL, 'typeName' => 'Fixture Alpha Hull', 'meLevel' => 0, 'teLevel' => 0, 'runs' => 1])];
+        yield 'one hundred and one distinct products' => [array_map(
+            static fn (int $index): array => ['typeId' => self::ALPHA_HULL + $index, 'typeName' => 'Fixture Hull '.$index, 'meLevel' => 0, 'teLevel' => 0, 'runs' => 1],
+            range(0, self::MAXIMUM_PRODUCTS),
+        )];
+    }
+
+    #[Group('issue-2182')]
+    public function testAPasteOfFourHundredCopiesCreatesTheProjectWithEveryJobAtItsOwnSize(): void
+    {
+        $item = ['typeId' => self::ALPHA_HULL, 'typeName' => 'Fixture Alpha Hull', 'meLevel' => 0, 'teLevel' => 0, 'runs' => 196];
+
+        $this->actAs($this->owner);
+        $this->request('POST', '/api/industry/projects', ['name' => 'Pasted', 'items' => array_fill(0, self::PASTED_COPIES, $item)]);
+
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame(array_fill(0, self::PASTED_COPIES, 196), array_column($this->responseJson()['items'], 'runs'));
+    }
+
+    #[Group('issue-2182')]
+    public function testStaticDataIsNotReadAgainForEveryCopyOfAProduct(): void
+    {
+        $item = ['typeId' => self::ALPHA_HULL, 'typeName' => 'Fixture Alpha Hull', 'meLevel' => 0, 'teLevel' => 0, 'runs' => 1];
+
+        $this->staticDataReadsOfACreationOf([$item]);
+
+        self::assertSame($this->staticDataReadsOfACreationOf(array_fill(0, 2, $item)), $this->staticDataReadsOfACreationOf(array_fill(0, 40, $item)));
+    }
+
+    private function staticDataReadsOfACreationOf(array $items): int
+    {
+        $this->actAs($this->owner);
+        $queries = $this->sqlExecutedDuring(fn () => $this->request('POST', '/api/industry/projects', ['name' => 'Copies', 'items' => $items]));
+        self::assertResponseStatusCodeSame(201);
+
+        return \count($this->queriesMatching($queries, self::STATIC_DATA_TABLE_PATTERN));
     }
 
     private function persistTemplate(User $owner, string $name, bool $sharedWithCorporation): IndustryProjectTemplate

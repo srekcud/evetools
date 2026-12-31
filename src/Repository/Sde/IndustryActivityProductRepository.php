@@ -7,6 +7,7 @@ namespace App\Repository\Sde;
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Enum\IndustryActivityType;
 use App\Exception\ProducerMissingFromSdeException;
+use App\Service\Memory\ReadScopeMemory;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
@@ -21,6 +22,7 @@ class IndustryActivityProductRepository extends ServiceEntityRepository
     public function __construct(
         ManagerRegistry $registry,
         private readonly LoggerInterface $logger,
+        private readonly ReadScopeMemory $memory,
     ) {
         parent::__construct($registry, IndustryActivityProduct::class);
     }
@@ -239,6 +241,15 @@ class IndustryActivityProductRepository extends ServiceEntityRepository
     }
 
     public function findBlueprintForProduct(int $productTypeId, int $activityId = 1): ?IndustryActivityProduct
+    {
+        return $this->memory->remember(
+            self::class,
+            $productTypeId.':'.$activityId,
+            fn (): ?IndustryActivityProduct => $this->readBlueprintForProduct($productTypeId, $activityId),
+        );
+    }
+
+    private function readBlueprintForProduct(int $productTypeId, int $activityId): ?IndustryActivityProduct
     {
         $results = $this->findBy(
             ['productTypeId' => $productTypeId, 'activityId' => $activityId],

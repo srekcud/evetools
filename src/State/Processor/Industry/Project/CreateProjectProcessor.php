@@ -9,6 +9,7 @@ use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\Project\IndustryProjectResource;
 use App\ApiResource\Input\Industry\Project\CreateProjectInput;
 use App\ApiResource\Input\Industry\Project\ProjectFees;
+use App\Industry\Application\InventionCatalog;
 use App\Entity\IndustryProjectTemplate;
 use App\Entity\User;
 use App\Enum\ParticipantRole;
@@ -17,6 +18,7 @@ use App\Repository\IndustryProjectTemplateRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Memory\ReadScopeMemory;
 use App\Service\Industry\Project\CreateProjectData;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\PastedEfficiencyInventionDecryptor;
@@ -47,6 +49,8 @@ class CreateProjectProcessor implements ProcessorInterface
         private readonly IndustryProjectTemplateRepository $templateRepository,
         private readonly ProjectSellStructures $sellStructures,
         private readonly PastedEfficiencyInventionDecryptor $pastedEfficiencyDecryptor,
+        private readonly InventionCatalog $inventions,
+        private readonly ReadScopeMemory $memory,
     ) {
     }
 
@@ -56,12 +60,18 @@ class CreateProjectProcessor implements ProcessorInterface
 
         assert($data instanceof CreateProjectInput);
 
+        return $this->memory->within(fn (): IndustryProjectResource => $this->create($user, $data));
+    }
+
+    private function create(User $user, CreateProjectInput $data): IndustryProjectResource
+    {
         if (empty($data->items)) {
             throw new BadRequestHttpException('At least one item is required');
         }
 
         // Resolve items with missing typeId (from bulk paste) by looking up the name in SDE
         $data->items = $this->resolveItemTypeIds($data->items);
+        $this->inventions->preload(array_values(array_unique(array_column($data->items, 'typeId'))));
 
         $resolvedGroupIds = array_values(array_unique([
             ...IndustryBlacklistService::resolveGroupIds($data->blacklistGroupIds, $data->blacklistCategoryKeys),
