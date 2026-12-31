@@ -50,7 +50,7 @@ function sellForecast(): SellForecast {
     projectId: PROJECT_ID,
     sellStructure: { id: 1_035_466_543_993, name: STRUCTURE_NAME },
     products: [{ ...HAMMERHEAD, quantity: 12, structure: { name: STRUCTURE_NAME, ...market }, jita: { name: JITA_MARKET_NAME, ...market, netUnitPrice: 701_000 } }],
-    totals: { structureNetRevenue: null, jitaNetRevenue: null, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: null, remainingCostUnknownLineCount: 0, structureProfit: null, jitaProfit: null },
+    totals: { structureNetRevenue: null, jitaNetRevenue: null, structureUnknownProductCount: 0, jitaUnknownProductCount: 0, remainingCost: null, remainingCostUnknownLineCount: 0, undeclaredConsumptionValue: 0, undeclaredConsumption: [], structureProfit: null, jitaProfit: null },
   }
 }
 

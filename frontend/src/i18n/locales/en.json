@@ -5747,6 +5747,8 @@
       "profitBasis": "Margin on what is left to sell = net revenue left to sell minus the cost of the remaining materials; excludes job installation and costs already incurred. The forecast profit of the whole project is in the Financial Summary.",
       "remainingCost": "Cost of what is left to produce",
       "remainingCostUnknownLines": "{count} material line(s) without a price",
+      "undeclaredConsumption": "Undeclared consumption",
+      "undeclaredConsumptionHint": "Materials of jobs that are all delivered, still short in the plan: declare them or ignore them, they are not counted in the cost left.",
       "plannedProfit": "Margin on what is left to sell",
       "nothingToSell": "Nothing left to sell.",
       "loadError": "Could not load the sell forecast."

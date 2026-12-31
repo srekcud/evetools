@@ -90907,7 +90907,9 @@
                             "remainingCost",
                             "remainingCostUnknownLineCount",
                             "structureProfit",
-                            "jitaProfit"
+                            "jitaProfit",
+                            "undeclaredConsumptionValue",
+                            "undeclaredConsumption"
                         ],
                         "properties": {
                             "structureNetRevenue": {
@@ -90948,6 +90950,41 @@
                                     "number",
                                     "null"
                                 ]
+                            },
+                            "undeclaredConsumptionValue": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "undeclaredConsumption": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "typeId",
+                                        "typeName",
+                                        "quantity",
+                                        "value"
+                                    ],
+                                    "properties": {
+                                        "typeId": {
+                                            "type": "integer"
+                                        },
+                                        "typeName": {
+                                            "type": "string"
+                                        },
+                                        "quantity": {
+                                            "type": "integer"
+                                        },
+                                        "value": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -91131,7 +91168,9 @@
                                     "remainingCost",
                                     "remainingCostUnknownLineCount",
                                     "structureProfit",
-                                    "jitaProfit"
+                                    "jitaProfit",
+                                    "undeclaredConsumptionValue",
+                                    "undeclaredConsumption"
                                 ],
                                 "properties": {
                                     "structureNetRevenue": {
@@ -91172,6 +91211,41 @@
                                             "number",
                                             "null"
                                         ]
+                                    },
+                                    "undeclaredConsumptionValue": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "undeclaredConsumption": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "typeId",
+                                                "typeName",
+                                                "quantity",
+                                                "value"
+                                            ],
+                                            "properties": {
+                                                "typeId": {
+                                                    "type": "integer"
+                                                },
+                                                "typeName": {
+                                                    "type": "string"
+                                                },
+                                                "quantity": {
+                                                    "type": "integer"
+                                                },
+                                                "value": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }

@@ -19220,6 +19220,13 @@ export type components = {
                 structureNetRevenue: number | null;
                 structureProfit: number | null;
                 structureUnknownProductCount: number;
+                undeclaredConsumption: {
+                    quantity: number;
+                    typeId: number;
+                    typeName: string;
+                    value: number | null;
+                }[];
+                undeclaredConsumptionValue: number | null;
             };
         };
         /** @description Net revenue forecast of what an industry project still has to sell */
@@ -19261,6 +19268,13 @@ export type components = {
                 structureNetRevenue: number | null;
                 structureProfit: number | null;
                 structureUnknownProductCount: number;
+                undeclaredConsumption: {
+                    quantity: number;
+                    typeId: number;
+                    typeName: string;
+                    value: number | null;
+                }[];
+                undeclaredConsumptionValue: number | null;
             };
         };
         /** @description Sell orders of the connected pilot for the products of an industry project, compared to the best price */

@@ -205,6 +205,8 @@ final class ProjectLedgerOpenApiSchemaTest extends KernelTestCase
         self::assertSame($product['properties']['jita']['required'], $product['properties']['structure']['required']);
         self::assertContains('daysToSell', $product['properties']['jita']['required']);
         self::assertContains('remainingCostUnknownLineCount', $properties['totals']['required']);
+        self::assertContains('undeclaredConsumption', $properties['totals']['required']);
+        self::assertContains('undeclaredConsumptionValue', $properties['totals']['required']);
     }
 
     public function testTheDistributionDocumentsItsProductsSalesStockLinesAndMembers(): void
