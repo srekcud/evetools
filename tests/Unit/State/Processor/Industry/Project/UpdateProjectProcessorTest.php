@@ -1250,7 +1250,14 @@ class UpdateProjectProcessorTest extends TestCase
         $this->projectService->method('buildBom')->willThrowException(new \RuntimeException('Too many BOM lines.'));
         $this->entityManager->expects($this->never())->method('flush');
 
-        $this->assertUpdateIsRefused($input);
+        $refusal = null;
+        try {
+            $this->update($input);
+        } catch (BadRequestHttpException $e) {
+            $refusal = $e;
+        }
+
+        self::assertSame('Too many BOM lines.', $refusal?->getMessage());
         self::assertFalse($this->project->isFixedRuns());
     }
 
@@ -1261,8 +1268,10 @@ class UpdateProjectProcessorTest extends TestCase
         $input = new UpdateProjectInput();
         $input->fixedRuns = true;
         $this->projectService->expects($this->never())->method('buildBom');
+        $this->entityManager->expects($this->never())->method('flush');
 
-        $this->assertUpdateIsRefused($input);
+        $this->expectException(BadRequestHttpException::class);
+        $this->update($input);
     }
 
     #[DataProvider('statusesWhereTheTypesCanBeSwitched')]
