@@ -2243,6 +2243,26 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/industry/projects/{projectId}/recalculate-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recalculate the stored plan of the project
+         * @description Owner only. Rebuilds the stored BOM lines with the current planner, keeping every line that carries a linked job, a purchase or a contribution, then runs the job matching pass. Answers 400 with the reason when the rebuild would drop one of those lines, or when the project is completed or its plan is being computed.
+         */
+        post: operations["api_industryprojects_projectIdrecalculate-plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/industry/projects/{projectId}/research": {
         parameters: {
             query?: never;
@@ -18904,6 +18924,18 @@ export type components = {
                 }[];
             } | null;
         };
+        /** @description Rebuild of the stored plan of a project with the current planner, then match of the jobs to its lines */
+        ProjectPlanRecalculation: {
+            bomLineCount: number;
+            projectId: string;
+        };
+        /** @description Rebuild of the stored plan of a project with the current planner, then match of the jobs to its lines */
+        "ProjectPlanRecalculation.EmptyInput": Record<string, never>;
+        /** @description Rebuild of the stored plan of a project with the current planner, then match of the jobs to its lines */
+        "ProjectPlanRecalculation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            bomLineCount: number;
+            projectId: string;
+        };
         /** @description Purchase linked to a line of the project BOM */
         ProjectPurchase: {
             bomLineId: string;
@@ -29173,6 +29205,69 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                     "application/ld+json": components["schemas"]["Error.jsonld"];
                     "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "api_industryprojects_projectIdrecalculate-plan_post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description IndustryProjectResource identifier */
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        /** @description The new ProjectPlanRecalculation resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectPlanRecalculation.EmptyInput"];
+                "application/ld+json": components["schemas"]["ProjectPlanRecalculation.EmptyInput"];
+            };
+        };
+        responses: {
+            /** @description ProjectPlanRecalculation resource created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectPlanRecalculation"];
+                    "application/ld+json": components["schemas"]["ProjectPlanRecalculation.jsonld"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
                 };
             };
         };

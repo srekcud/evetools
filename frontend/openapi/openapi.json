@@ -10158,6 +10158,127 @@
                 }
             }
         },
+        "/api/industry/projects/{projectId}/recalculate-plan": {
+            "post": {
+                "operationId": "api_industryprojects_projectIdrecalculate-plan_post",
+                "tags": [
+                    "Group Industry - Plan"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ProjectPlanRecalculation resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectPlanRecalculation.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProjectPlanRecalculation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Recalculate the stored plan of the project",
+                "description": "Owner only. Rebuilds the stored BOM lines with the current planner, keeping every line that carries a linked job, a purchase or a contribution, then runs the job matching pass. Answers 400 with the reason when the rebuild would drop one of those lines, or when the project is completed or its plan is being computed.",
+                "parameters": [
+                    {
+                        "name": "projectId",
+                        "in": "path",
+                        "description": "IndustryProjectResource identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new ProjectPlanRecalculation resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProjectPlanRecalculation.EmptyInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProjectPlanRecalculation.EmptyInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/industry/projects/{projectId}/planning": {
             "get": {
                 "operationId": "api_industryprojects_projectIdplanning_get",
@@ -88515,6 +88636,49 @@
                 ],
                 "description": "Several reads of the plan of a project, answered together"
             },
+            "ProjectPlanRecalculation": {
+                "type": "object",
+                "description": "Rebuild of the stored plan of a project with the current planner, then match of the jobs to its lines",
+                "required": [
+                    "projectId",
+                    "bomLineCount"
+                ],
+                "properties": {
+                    "projectId": {
+                        "type": "string"
+                    },
+                    "bomLineCount": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "ProjectPlanRecalculation.EmptyInput": {
+                "type": "object",
+                "description": "Rebuild of the stored plan of a project with the current planner, then match of the jobs to its lines"
+            },
+            "ProjectPlanRecalculation.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "projectId",
+                            "bomLineCount"
+                        ],
+                        "properties": {
+                            "projectId": {
+                                "type": "string"
+                            },
+                            "bomLineCount": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                ],
+                "description": "Rebuild of the stored plan of a project with the current planner, then match of the jobs to its lines"
+            },
             "ProjectPlanning": {
                 "type": "object",
                 "description": "Earliest planning of the jobs of an industry project against the linked ESI jobs, one lane per character",
@@ -105601,6 +105765,10 @@
         {
             "name": "Group Industry - Structures",
             "description": "Station comparison for each type of work of the plan of the project"
+        },
+        {
+            "name": "Group Industry - Plan",
+            "description": "Rebuild of the stored plan of a project with the current planner, then match of the jobs to its lines"
         },
         {
             "name": "Group Industry - Planning",
