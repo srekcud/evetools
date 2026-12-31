@@ -112,7 +112,9 @@ final readonly class Options
             if (!preg_match('/^--([a-z-]+)(?:=(.*))?$/', $argument, $matches)) {
                 throw new InvalidArgumentException(sprintf('Unreadable argument "%s", expected --name=value', $argument));
             }
-            $values[$matches[1]] = $matches[2] ?? '1';
+            $values[$matches[1]] = 'project' === $matches[1] && isset($values['project'])
+                ? $values['project'].','.($matches[2] ?? '1')
+                : ($matches[2] ?? '1');
         }
 
         $reads = self::splitList($values['reads'] ?? implode(',', DEFAULT_READS));
