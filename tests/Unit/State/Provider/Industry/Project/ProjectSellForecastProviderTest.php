@@ -6,9 +6,19 @@ namespace App\Tests\Unit\State\Provider\Industry\Project;
 
 use ApiPlatform\Metadata\Get;
 use App\ApiResource\Industry\Project\ProjectSellForecastResource;
+use App\Entity\CachedIndustryJob;
 use App\Entity\IndustryProjectBomLine;
+use App\Entity\IndustryProjectJobMatch;
 use App\Entity\IndustryProjectSale;
 use App\Entity\User;
+use App\Industry\Application\PlannedProduction;
+use App\Industry\Domain\ActivityKind;
+use App\Industry\Domain\Job;
+use App\Industry\Domain\MaterialEfficiency;
+use App\Industry\Domain\Plan;
+use App\Industry\Domain\Quantity;
+use App\Industry\Domain\Runs;
+use App\Industry\Domain\TimeEfficiency;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectAccessChecker;
@@ -43,6 +53,7 @@ final class ProjectSellForecastProviderTest extends TestCase
     private const int HAMMERHEAD_TYPE_ID = 2185;
     private const int SABRE_TYPE_ID = 22456;
     private const int TRITANIUM_TYPE_ID = 34;
+    private const int PYERITE_TYPE_ID = 35;
     private const int SELL_STRUCTURE_ID = 1_040_000_000_001;
     private const string SELL_STRUCTURE_NAME = 'Ishtar Citadel';
     private const string JITA_NAME = 'Jita IV - Moon 4';
@@ -262,6 +273,38 @@ final class ProjectSellForecastProviderTest extends TestCase
         return $this->outcomeOf(fn () => $this->provider()->provide(new Get(), ['projectId' => $projectId]));
     }
 
+    #[Group('issue-2161')]
+    public function testUndeclaredConsumptionOfDeliveredJobsIsMappedLineByLine(): void
+    {
+        $this->createSabreBatch();
+        $this->sabreBatchOwner->method('getId')->willReturn(Uuid::fromString('01970000-0000-7000-8000-000000000001'));
+        $this->security->method('getUser')->willReturn($this->sabreBatchOwner);
+        $pyerite = $this->materialLine(self::PYERITE_TYPE_ID, 40, 0, 1.0)->setTypeName('Pyerite')->setEstimatedPrice(null);
+        $sabre = $this->finalJobLine(self::SABRE_TYPE_ID, 'Sabre', 3)->setActivityType('manufacturing')->setMeLevel(10)->setTeLevel(20)
+            ->addJobMatch((new IndustryProjectJobMatch())->setStatus(CachedIndustryJob::STATUS_DELIVERED)->setRuns(3));
+        (new \ReflectionProperty(IndustryProjectBomLine::class, 'id'))->setValue($sabre, Uuid::fromString('01970000-0000-7000-8000-000000002161'));
+        $this->sabreBatch->addBomLine($sabre);
+        $this->sabreBatch->addBomLine($this->materialLine(self::TRITANIUM_TYPE_ID, 1_000, 400, 5.5));
+        $this->sabreBatch->addBomLine($pyerite);
+        $this->sabreBatch->recordSale($this->sale(self::SABRE_TYPE_ID, 3));
+        $service = $this->createStub(IndustryProjectService::class);
+        $service->method('planOf')->willReturn(new PlannedProduction(new Plan([
+            new Job(self::SABRE_TYPE_ID, ActivityKind::Manufacturing, new Runs(3), new MaterialEfficiency(10), new TimeEfficiency(20), [self::TRITANIUM_TYPE_ID => new Quantity(600), self::PYERITE_TYPE_ID => new Quantity(40)]),
+        ], [], []), []));
+
+        $forecast = $this->provider(new ProjectJobMaterialNeedsLoader($service, new ReadScopeMemory(), $this->launchedJobNeeds()))->provide(new Get(), ['projectId' => $this->sabreBatch->getId()->toRfc4122()]);
+
+        self::assertSame(0.0, $forecast->totals['remainingCost']);
+        self::assertNull($forecast->totals['undeclaredConsumptionValue']);
+        self::assertSame(
+            [
+                ['typeId' => self::TRITANIUM_TYPE_ID, 'typeName' => 'Tritanium', 'quantity' => 600, 'value' => 3_300.0],
+                ['typeId' => self::PYERITE_TYPE_ID, 'typeName' => 'Pyerite', 'quantity' => 40, 'value' => null],
+            ],
+            $forecast->totals['undeclaredConsumption'],
+        );
+    }
+
     private function unknownPlanNeedsLoader(): ProjectJobMaterialNeedsLoader
     {
         $service = $this->createStub(IndustryProjectService::class);
@@ -270,13 +313,13 @@ final class ProjectSellForecastProviderTest extends TestCase
         return new ProjectJobMaterialNeedsLoader($service, new ReadScopeMemory(), $this->launchedJobNeeds());
     }
 
-    private function provider(): ProjectSellForecastProvider
+    private function provider(?ProjectJobMaterialNeedsLoader $needsLoader = null): ProjectSellForecastProvider
     {
         return new ProjectSellForecastProvider(
             new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             new ProjectAccessChecker($this->sabreBatchMemberRepository()),
-            new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost(), $this->unknownPlanNeedsLoader()),
+            new ProjectSellForecast($this->comparison, new UnsoldProductsOfProject(), new RemainingBomCost(), $needsLoader ?? $this->unknownPlanNeedsLoader()),
             $this->clock);
     }
 
