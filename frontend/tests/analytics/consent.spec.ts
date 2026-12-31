@@ -118,7 +118,7 @@ describe('With a PostHog key and no choice yet', () => {
     localStorage.getItem = getItem
   })
 
-  it('initialises on the EU host and identifies with the internal id only after Accept', async () => {
+  it('initialises through the ingestion path of our own domain and identifies with the internal id only after Accept', async () => {
     startAnalytics()
     const banner = mountBanner()
     await signIn()
@@ -127,7 +127,8 @@ describe('With a PostHog key and no choice yet', () => {
     await settle()
 
     expect(client().init).toHaveBeenCalledWith(PROJECT_KEY, expect.objectContaining({
-      api_host: 'https://eu.i.posthog.com',
+      api_host: '/ingest',
+      ui_host: 'https://eu.posthog.com',
       person_profiles: 'identified_only',
       autocapture: false,
       capture_pageview: false,

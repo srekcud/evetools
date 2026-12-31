@@ -169,6 +169,10 @@ puis ouvrir `http://localhost:9180/_profiler/<token>` (le jeton est dans `X-Debu
 
 Le proxy (`proxy/Caddyfile`, bloc de repli du front) pose `Cache-Control` : `public, max-age=31536000, immutable` sur `/assets/*` (noms hachés par Vite, seulement si le fichier existe), `public, max-age=2592000` sur `/fonts/*` (noms non hachés), `no-cache` sur tout le reste, `index.html`, ses replis SPA, `/auth/eve/callback` et `sw-notifications.js` compris. Un chunk disparu après un déploiement retombe sur `index.html` en `no-cache`, jamais en `immutable`. Vérification locale de l'image du proxy : `tests/infra/verify-proxy-cache-headers.sh` (`PROXY_IMAGE=<image>` pour réutiliser une image déjà construite), le conteneur jetable et ses volumes sont supprimés (#1887).
 
+## Relais PostHog
+
+Le proxy relaie l'ingestion PostHog sous le domaine de l'application pour que les bloqueurs de publicités ne l'écartent pas (#2138) : `/ingest/static/*` vers `eu-assets.i.posthog.com`, `/ingest/*` vers `eu.i.posthog.com`, préfixe `/ingest` retiré, en-tête `Host` de la cible, dans `proxy/Caddyfile` et `proxy/Caddyfile.dev`, avant le repli du front. L'image du proxy construit le front avec `VITE_POSTHOG_HOST=/ingest` par défaut (`proxy/Dockerfile`). Caddy transmet l'adresse IP du visiteur dans `X-Forwarded-For` : la localisation approximative annoncée dans la politique de confidentialité reste celle du visiteur.
+
 ## Worker des syncs à la demande
 
 Deux workers consomment les messages Messenger :

@@ -45,6 +45,20 @@
         reverse_proxy app:80
     }
 
+    handle /ingest/static/* {
+        uri strip_prefix /ingest
+        reverse_proxy https://eu-assets.i.posthog.com {
+            header_up Host eu-assets.i.posthog.com
+        }
+    }
+
+    handle /ingest/* {
+        uri strip_prefix /ingest
+        reverse_proxy https://eu.i.posthog.com {
+            header_up Host eu.i.posthog.com
+        }
+    }
+
     # Frontend dev server (fallback)
     handle {
         reverse_proxy frontend:80
