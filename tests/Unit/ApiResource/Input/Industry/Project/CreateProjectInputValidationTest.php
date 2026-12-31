@@ -123,6 +123,22 @@ final class CreateProjectInputValidationTest extends TestCase
     }
 
     #[Group('issue-2182')]
+    public function testAnUnreadableItemIsNotCountedAsAProduct(): void
+    {
+        $items = array_map(fn (int $index): array => $this->fenrirItem(['typeId' => 1 + $index]), range(1, 100));
+
+        self::assertSame(['items[100]'], $this->violatedPathsOfTheInputWithItems([...$items, null]));
+    }
+
+    #[Group('issue-2182')]
+    public function testItemsPastedByNameAreToldApartByTheirEfficienciesToo(): void
+    {
+        $items = array_map(fn (int $index): array => $this->fenrirItem(['typeId' => 0, 'meLevel' => $index % 11, 'teLevel' => intdiv($index, 11)]), range(0, 100));
+
+        self::assertSame(['items'], $this->violatedPathsOfTheInputWithItems($items));
+    }
+
+    #[Group('issue-2182')]
     public function testOneHundredDistinctProductsOrEfficienciesAreAcceptedAndOneMoreIsRejected(): void
     {
         $products = fn (int $count): array => array_map(fn (int $index): array => $this->fenrirItem(['typeId' => 1 + $index]), range(1, $count));
