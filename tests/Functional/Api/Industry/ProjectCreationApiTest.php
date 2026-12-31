@@ -101,6 +101,30 @@ final class ProjectCreationApiTest extends WebTestCase
         self::assertTrue($read['personalUse']);
     }
 
+    #[Group('issue-2186')]
+    public function testTheFixedRunsAreOffByDefaultSetAtCreationAndSwitchedByPatch(): void
+    {
+        $line = ['typeId' => self::ALPHA_HULL, 'typeName' => 'Fixture Alpha Hull', 'meLevel' => 10, 'teLevel' => 20, 'runs' => 5];
+        $this->actAs($this->owner);
+        $this->request('POST', '/api/industry/projects', ['name' => 'Merged', 'items' => [$line, $line]]);
+        self::assertResponseStatusCodeSame(201);
+        $merged = $this->responseJson();
+
+        $this->actAs($this->owner);
+        $this->request('POST', '/api/industry/projects', ['name' => 'Fixed', 'items' => [$line, $line], 'fixedRuns' => true]);
+        self::assertResponseStatusCodeSame(201);
+        $fixed = $this->responseJson();
+
+        $this->actAs($this->owner);
+        $this->request('PATCH', '/api/industry/projects/'.$fixed['id'], ['fixedRuns' => false]);
+        self::assertResponseStatusCodeSame(200);
+
+        self::assertSame(
+            [false, true, false],
+            [$merged['fixedRuns'], $fixed['fixedRuns'], $this->responseJson()['fixedRuns']],
+        );
+    }
+
     #[Group('issue-2183')]
     public function testTheMaximumJobDurationIsSetAtCreationChangedByPatchAndClearedBackToTheUserSetting(): void
     {

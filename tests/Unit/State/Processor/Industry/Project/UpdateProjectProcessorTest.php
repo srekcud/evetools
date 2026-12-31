@@ -1227,6 +1227,54 @@ class UpdateProjectProcessorTest extends TestCase
     }
 
     #[DataProvider('statusesWhereTheTypesCanBeSwitched')]
+    #[Group('issue-2186')]
+    public function testSwitchingTheFixedRunsAfterTheDraftRebuildsTheBomRefusingToDropWorkedLines(ProjectStatus $status): void
+    {
+        $this->project->changeLifecycle(ProjectLifecycle::reaching($status));
+        $input = new UpdateProjectInput();
+        $input->fixedRuns = true;
+
+        $this->projectService->expects($this->once())->method('buildBom')->with($this->project, $this->owner, true);
+
+        $resource = $this->update($input);
+
+        self::assertTrue($resource->fixedRuns);
+        self::assertTrue($this->project->isFixedRuns());
+    }
+
+    #[Group('issue-2186')]
+    public function testABomThatCannotBeRebuiltWithTheFixedRunsIsABadRequestAndTheFormerValueIsRestored(): void
+    {
+        $input = new UpdateProjectInput();
+        $input->fixedRuns = true;
+        $this->projectService->method('buildBom')->willThrowException(new \RuntimeException('Too many BOM lines.'));
+        $this->entityManager->expects($this->never())->method('flush');
+
+        $refusal = null;
+        try {
+            $this->update($input);
+        } catch (BadRequestHttpException $e) {
+            $refusal = $e;
+        }
+
+        self::assertSame('Too many BOM lines.', $refusal?->getMessage());
+        self::assertFalse($this->project->isFixedRuns());
+    }
+
+    #[Group('issue-2186')]
+    public function testTheFixedRunsOfACompletedProjectAreRefused(): void
+    {
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
+        $input = new UpdateProjectInput();
+        $input->fixedRuns = true;
+        $this->projectService->expects($this->never())->method('buildBom');
+        $this->entityManager->expects($this->never())->method('flush');
+
+        $this->expectException(BadRequestHttpException::class);
+        $this->update($input);
+    }
+
+    #[DataProvider('statusesWhereTheTypesCanBeSwitched')]
     #[Group('issue-343')]
     public function testTheBlacklistTypesOfAProjectThatIsNotADraftNorCompletedAreSavedAndTheBomIsRebuiltRefusingToDropWorkedLines(ProjectStatus $status): void
     {

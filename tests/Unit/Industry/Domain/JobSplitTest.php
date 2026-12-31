@@ -97,4 +97,12 @@ final class JobSplitTest extends TestCase
             $groups,
         );
     }
+
+    #[Group('issue-2186')]
+    public function testRunsNotSpreadOverTheFreeSlotsStayOneJobForTheBusiestFreeCharacter(): void
+    {
+        $groups = JobSplit::of(new Runs(196), new Runs(self::FORMULA_MAX_RUNS), ['Alpha' => 9], spreadsOverFreeSlots: false);
+
+        self::assertEquals([new LaunchJobGroup('Alpha', 196, 1)], $groups);
+    }
 }

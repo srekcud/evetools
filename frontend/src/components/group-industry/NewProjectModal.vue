@@ -14,6 +14,7 @@ import BaseModal from '@/components/common/BaseModal.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ProjectTemplatesPanel from '@/components/group-industry/ProjectTemplatesPanel.vue'
 import MaxJobDurationField from '@/components/group-industry/MaxJobDurationField.vue'
+import ProjectFixedRunsField from '@/components/group-industry/ProjectFixedRunsField.vue'
 import ProducerCharactersSelect from '@/components/group-industry/ProducerCharactersSelect.vue'
 import SellStructureSelect from '@/components/group-industry/SellStructureSelect.vue'
 import NewProjectAddItemForm from '@/components/group-industry/new-project/NewProjectAddItemForm.vue'
@@ -61,6 +62,7 @@ const sellStructureId = ref<number | null>(null)
 const selectableSellStructureIds = ref<number[]>([])
 const producerCharacterIds = ref<number[] | null>(null)
 const maxJobDurationDays = ref<number | null>(null)
+const fixedRuns = ref(false)
 const acceptsOutsideFavoriteSystem = ref(false)
 const excludesInvention = ref(false)
 const excludesInventionChosen = ref(false)
@@ -147,6 +149,7 @@ function resetForm() {
   isPersonalUse.value = false
   producerCharacterIds.value = null
   maxJobDurationDays.value = null
+  fixedRuns.value = false
   acceptsOutsideFavoriteSystem.value = false
   excludesInvention.value = false
   excludesInventionChosen.value = false
@@ -212,6 +215,7 @@ async function handleCreate() {
     minimumOutsideSaving: minimumOutsideSaving.value,
     producerCharacterIds: producerCharacterIds.value ?? undefined,
     maxJobDurationDays: maxJobDurationDays.value ?? undefined,
+    fixedRuns: fixedRuns.value,
     templateId: usedTemplateId.value ?? undefined,
     sellStructureId: sellStructureId.value ?? undefined,
   }
@@ -336,6 +340,8 @@ function handleClose() {
       <ProducerCharactersSelect v-model="producerCharacterIds" />
 
       <MaxJobDurationField v-model="maxJobDurationDays" />
+
+      <ProjectFixedRunsField v-model="fixedRuns" />
 
       <p data-testid="new-project-advanced-hint" class="text-xs text-slate-500">{{ t('groupIndustry.modals.newProject.advancedSettingsHint') }}</p>
       <p v-if="blacklistDefaultsUnavailable" role="alert" class="text-xs text-amber-400">

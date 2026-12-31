@@ -56,6 +56,7 @@ const SABRE_BATCH_WITHOUT_SELLER_FEES: GroupProject = {
   excludesInvention: false,
   minimumOutsideSaving: 5,
   maxJobDurationDays: null,
+  fixedRuns: false,
   sellStructureId: null,
   sellStructureName: null,
   planStatus: 'ready',

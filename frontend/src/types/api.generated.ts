@@ -10969,6 +10969,8 @@ export type components = {
             createdAt: string;
             /** @default false */
             excludesInvention: boolean;
+            /** @default false */
+            fixedRuns: boolean;
             /** @default 0 */
             fulfillmentPercent: number;
             id: string;
@@ -11029,6 +11031,8 @@ export type components = {
             brokerFeePercent?: number | null;
             containerNames?: string[];
             excludesInvention?: boolean | null;
+            /** @default false */
+            fixedRuns: boolean;
             items: {
                 inventionDecryptorTypeId?: number | null;
                 inventionSourceTypeId?: number | null;
@@ -11072,6 +11076,8 @@ export type components = {
             createdAt: string;
             /** @default false */
             excludesInvention: boolean;
+            /** @default false */
+            fixedRuns: boolean;
             /** @default 0 */
             fulfillmentPercent: number;
             id: string;
@@ -11131,6 +11137,7 @@ export type components = {
             brokerFeePercent?: number | null;
             containerNames?: string[] | null;
             excludesInvention?: boolean | null;
+            fixedRuns?: boolean | null;
             inventionDecryptors?: (number | null)[] | null;
             /** Format: uuid */
             inventionInventorCharacterId?: string | null;

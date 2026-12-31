@@ -6050,6 +6050,10 @@
       "hint": "Planned jobs are only assigned to the ticked characters. At least one must stay ticked.",
       "loadFailed": "Your characters could not be loaded: all of them will be used"
     },
+    "fixedRuns": {
+      "label": "Fixed runs",
+      "hint": "Each project line is one job with its own runs: identical lines are not added up, and the max job duration does not split them."
+    },
     "maxJobDuration": {
       "useDefault": "Use my default",
       "defaultHint": "Your industry settings value. Jobs longer than this are split.",

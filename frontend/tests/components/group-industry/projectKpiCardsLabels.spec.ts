@@ -34,6 +34,7 @@ function groupProject(status: GroupProjectStatus, totalBomValue: number | null =
     excludesInvention: false,
     minimumOutsideSaving: 5,
     maxJobDurationDays: null,
+    fixedRuns: false,
     sellStructureId: null,
     sellStructureName: null,
     planStatus: 'ready',

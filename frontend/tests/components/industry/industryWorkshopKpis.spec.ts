@@ -36,6 +36,7 @@ function groupProject(id: string, status: GroupProjectStatus): GroupProject {
     excludesInvention: false,
     minimumOutsideSaving: 500000,
     maxJobDurationDays: null,
+    fixedRuns: false,
     sellStructureId: null,
     sellStructureName: null,
     notes: null,

@@ -21,6 +21,7 @@ function mountWith(row: WorkStationRow, locale: 'fr' | 'en' = 'en'): VueWrapper 
       acceptsOutsideFavoriteSystem: false,
       minimumOutsideSaving: 5,
       maxJobDurationDays: null,
+      fixedRuns: false,
     },
     global: { plugins: [createI18n({ legacy: false, locale, messages: { en, fr } })], stubs: { RouterLink: RouterLinkStub } },
   })

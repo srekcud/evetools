@@ -96,6 +96,7 @@ function sabreProject(status: GroupProjectStatus, myRole: GroupMemberRole): Grou
     excludesInvention: false,
     minimumOutsideSaving: 5,
     maxJobDurationDays: null,
+    fixedRuns: false,
     sellStructureId: null,
     sellStructureName: null,
     planStatus: 'ready',

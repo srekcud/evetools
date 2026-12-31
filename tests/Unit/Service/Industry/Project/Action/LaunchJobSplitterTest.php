@@ -48,6 +48,39 @@ final class LaunchJobSplitterTest extends TestCase
         self::assertEquals([$reaction => [new LaunchJobGroup('Alpha', 34, 1), new LaunchJobGroup(null, 33, 2)]], $splits);
     }
 
+    #[Group('issue-2186')]
+    public function testFinalLineOfAFixedRunsProjectIsOneJobWhateverTheFreeSlotsAndTheDurationCap(): void
+    {
+        [$project, $owner, $line] = $this->fixedRunsProjectWithOneLine('final');
+        $splitter = new LaunchJobSplitter($this->blueprints([self::ALLOY => 544]), new InMemoryFreeJobSlots([], ['Alpha' => 9]), new InMemoryJobRunCaps([$line => 48]));
+
+        $splits = $splitter->splitsOf($project, $owner, [$line => 196]);
+
+        self::assertEquals([$line => [new LaunchJobGroup('Alpha', 196, 1)]], $splits);
+    }
+
+    #[Group('issue-2186')]
+    public function testFinalLineOfAFixedRunsProjectIsStillSplitUnderTheRunLimitOfItsBlueprint(): void
+    {
+        [$project, $owner, $line] = $this->fixedRunsProjectWithOneLine('final');
+        $splitter = new LaunchJobSplitter($this->blueprints([self::ALLOY => 100]), new InMemoryFreeJobSlots([], ['Alpha' => 9]));
+
+        $splits = $splitter->splitsOf($project, $owner, [$line => 196]);
+
+        self::assertEquals([$line => [new LaunchJobGroup('Alpha', 98, 2)]], $splits);
+    }
+
+    #[Group('issue-2186')]
+    public function testIntermediateLineOfAFixedRunsProjectIsStillSpreadOverTheFreeSlots(): void
+    {
+        [$project, $owner, $line] = $this->fixedRunsProjectWithOneLine('component');
+        $splitter = new LaunchJobSplitter($this->blueprints([self::ALLOY => 544]), new InMemoryFreeJobSlots([], ['Alpha' => 2]));
+
+        $splits = $splitter->splitsOf($project, $owner, [$line => 196]);
+
+        self::assertEquals([$line => [new LaunchJobGroup('Alpha', 98, 2)]], $splits);
+    }
+
     public function testLineWithoutKnownRunLimitHasNoSplit(): void
     {
         [$project, $owner, $reaction] = $this->projectWithOneReactionLine();
@@ -90,6 +123,19 @@ final class LaunchJobSplitterTest extends TestCase
         $owner = $this->pilot();
         $project = $this->workshopProject('Reactions', ProjectStatus::InProgress, $owner);
         $line = $this->jobOf($project, self::ALLOY, 'Crystallite Alloy', 'component', 693, 693, 0)->setActivityType('reaction');
+
+        return [$project, $owner, $line->getId()->toRfc4122()];
+    }
+
+    /**
+     * @return array{IndustryProject, User, string}
+     */
+    private function fixedRunsProjectWithOneLine(string $jobGroup): array
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Precise reactions', ProjectStatus::InProgress, $owner);
+        $project->changeProductionSettings($project->getProductionSettings()->withFixedRuns(true));
+        $line = $this->jobOf($project, self::ALLOY, 'Crystallite Alloy', $jobGroup, 196, 196, 0)->setActivityType('reaction');
 
         return [$project, $owner, $line->getId()->toRfc4122()];
     }

@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ProductionPlanning::class)]
+#[CoversClass(ProductionPlanRequest::class)]
 #[Group('issue-1348')]
 final class ProductionPlanningOwnedCopyRunsTest extends TestCase
 {
@@ -61,6 +62,29 @@ final class ProductionPlanningOwnedCopyRunsTest extends TestCase
 
         self::assertSame([2, 2, 2, 2], self::jobRunsOf($plan, self::HOBGOBLIN));
         self::assertSame([3, 3, 3, 3], self::jobRunsOf($plan, self::WASP));
+    }
+
+    #[Group('issue-2186')]
+    public function testKeptTargetsOfAnOwnedCopyAreNeitherAddedUpNorCappedByTheSmallestOfThem(): void
+    {
+        $plan = $this->planOf(
+            [self::target(self::HOBGOBLIN, 2), self::target(self::HOBGOBLIN, 4)],
+            [self::HOBGOBLIN => self::ownedCopy()],
+            keepsEveryTarget: true,
+        );
+
+        self::assertSame([2, 4], self::jobRunsOf($plan, self::HOBGOBLIN));
+    }
+
+    #[Group('issue-2186')]
+    public function testTargetsOfAnOwnedBlueprintAreAddedUpByDefault(): void
+    {
+        $plan = $this->planOf(
+            [self::target(self::HOBGOBLIN, 2), self::target(self::HOBGOBLIN, 3)],
+            [self::HOBGOBLIN => self::ownedOriginal()],
+        );
+
+        self::assertSame([5], self::jobRunsOf($plan, self::HOBGOBLIN));
     }
 
     public function testLargerOwnedCopyTargetRunsComingFirstDoNotRaiseTheCap(): void
@@ -135,11 +159,13 @@ final class ProductionPlanningOwnedCopyRunsTest extends TestCase
      * @param list<PlanTarget>              $targets
      * @param array<int, OwnedBlueprintUse> $ownedBlueprints
      */
-    private function planOf(array $targets, array $ownedBlueprints): Plan
+    private function planOf(array $targets, array $ownedBlueprints, ?bool $keepsEveryTarget = null): Plan
     {
         $planning = new ProductionPlanning(self::catalog(), InMemorySystemCostIndices::none(), new InMemoryRigCategories());
 
-        return $planning->planOf(new ProductionPlanRequest($targets, [], FavoriteSystems::none(), ownedBlueprints: $ownedBlueprints));
+        $options = null === $keepsEveryTarget ? [] : ['keepsEveryTarget' => $keepsEveryTarget];
+
+        return $planning->planOf(new ProductionPlanRequest($targets, [], FavoriteSystems::none(), ...[...$options, 'ownedBlueprints' => $ownedBlueprints]));
     }
 
     /**

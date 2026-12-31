@@ -90,6 +90,8 @@ class CreateProjectInput
     #[Assert\LessThanOrEqual(IndustryUserSettings::MAXIMUM_MAX_JOB_DURATION_DAYS)]
     public ?float $maxJobDurationDays = null;
 
+    public bool $fixedRuns = false;
+
     #[Assert\Uuid]
     public ?string $templateId = null;
 

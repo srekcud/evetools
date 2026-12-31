@@ -439,10 +439,7 @@ class ProjectBomBuilder
                 ->setSurplusQuantity(0);
         }
 
-        foreach ($this->projectPlanning->identicalProductGroupsOf($project) as $group) {
-            if (0 !== $this->projectPlanning->runsLeftAfterStock($group, $stockByTypeId)) {
-                continue;
-            }
+        foreach ($this->coveredTargetGroupsOf($project, $stockByTypeId) as $group) {
             $efficiency = !$this->projectPlanning->isReaction($group->typeId) && isset($ownedBlueprints[$group->typeId])
                 ? $ownedBlueprints[$group->typeId]->efficiency
                 : $group->efficiency;
@@ -450,6 +447,32 @@ class ProjectBomBuilder
         }
 
         return $lines;
+    }
+
+    /**
+     * @param array<int, int> $stockByTypeId
+     * @return list<IdenticalProductGroup>
+     */
+    private function coveredTargetGroupsOf(IndustryProject $project, array $stockByTypeId): array
+    {
+        $groups = $this->projectPlanning->targetGroupsOf($project);
+        $runsLeft = $this->projectPlanning->runsLeftByGroup($project, $groups, $stockByTypeId);
+
+        if (!$project->isFixedRuns()) {
+            return array_values(array_filter($groups, static fn (int $index): bool => 0 === $runsLeft[$index], \ARRAY_FILTER_USE_KEY));
+        }
+
+        $coveredByTypeId = [];
+        $unfinishedTypeIds = [];
+        foreach ($groups as $index => $group) {
+            if (0 === $runsLeft[$index]) {
+                $coveredByTypeId[$group->typeId] ??= $group;
+            } else {
+                $unfinishedTypeIds[$group->typeId] = true;
+            }
+        }
+
+        return array_values(array_diff_key($coveredByTypeId, $unfinishedTypeIds));
     }
 
     private function coveredLineOf(int $typeId, string $typeName, string $jobGroup, BlueprintEfficiency $efficiency, int $consumedStock): IndustryProjectBomLine

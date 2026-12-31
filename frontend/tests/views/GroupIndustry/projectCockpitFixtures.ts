@@ -97,6 +97,7 @@ export function nyxProject(status: GroupProjectStatus, myRole: GroupMemberRole =
     excludesInvention: false,
     minimumOutsideSaving: 5,
     maxJobDurationDays: null,
+    fixedRuns: false,
     sellStructureId: null,
     sellStructureName: null,
     planStatus: 'ready',

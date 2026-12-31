@@ -166,6 +166,9 @@ class IndustryProjectResource
     public ?float $maxJobDurationDays = null;
 
     #[ApiProperty(required: true)]
+    public bool $fixedRuns = false;
+
+    #[ApiProperty(required: true)]
     public ?string $notes = null;
 
     #[ApiProperty(required: true)]

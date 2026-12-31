@@ -72,6 +72,7 @@ const SABRE_PROJECT = {
   excludesInvention: false,
   minimumOutsideSaving: 5,
   maxJobDurationDays: null,
+  fixedRuns: false,
   sellStructureId: null,
   sellStructureName: null,
   planStatus: 'ready',

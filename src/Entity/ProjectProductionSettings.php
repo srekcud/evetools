@@ -35,12 +35,14 @@ final class ProjectProductionSettings
         private ?array $lineRentalRatesOverride,
         #[ORM\Column(type: 'float', nullable: true)]
         private ?float $maxJobDurationDays,
+        #[ORM\Column(type: 'boolean', options: ['default' => false])]
+        private bool $fixedRuns,
     ) {
     }
 
     public static function defaults(): self
     {
-        return new self(null, false, IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING, false, null, [], [], null, null);
+        return new self(null, false, IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING, false, null, [], [], null, null, false);
     }
 
     /**
@@ -144,6 +146,19 @@ final class ProjectProductionSettings
         $changed->maxJobDurationDays = $maxJobDurationDays;
 
         return $changed;
+    }
+
+    public function withFixedRuns(bool $fixedRuns): self
+    {
+        $changed = clone $this;
+        $changed->fixedRuns = $fixedRuns;
+
+        return $changed;
+    }
+
+    public function isFixedRuns(): bool
+    {
+        return $this->fixedRuns;
     }
 
     public function getMaxJobDurationDays(): ?float

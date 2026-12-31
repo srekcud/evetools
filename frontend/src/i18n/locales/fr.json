@@ -6050,6 +6050,10 @@
       "hint": "Les jobs prévus ne sont attribués qu'aux personnages cochés. Au moins un doit rester coché.",
       "loadFailed": "Vos personnages n'ont pas pu être chargés : tous seront utilisés"
     },
+    "fixedRuns": {
+      "label": "Runs fixes",
+      "hint": "Chaque ligne du projet est un job avec ses propres runs : les lignes identiques ne sont pas additionnées, et la durée max des jobs ne les découpe pas."
+    },
     "maxJobDuration": {
       "useDefault": "Reprendre ma valeur par défaut",
       "defaultHint": "Valeur de vos réglages industrie. Les jobs plus longs sont découpés.",
