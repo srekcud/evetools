@@ -79,61 +79,6 @@ class BatchProfitScannerService
 
     private const RIG_GROUP_IDS = [773, 774, 775, 776, 777, 778, 786, 787];
 
-    /**
-     * Standard packaged volumes for ships by group ID.
-     * Ships in EVE have much smaller packaged volumes than assembled volumes.
-     * The SDE only stores assembled volume, so we need this lookup.
-     *
-     * @var array<int, int>
-     */
-    private const SHIP_PACKAGED_VOLUMES = [
-        // Frigates & variants (2,500 m3)
-        25 => 2_500,     // Frigate
-        324 => 2_500,    // Assault Frigate
-        830 => 2_500,    // Covert Ops
-        831 => 2_500,    // Interceptor
-        834 => 2_500,    // Stealth Bomber
-        893 => 2_500,    // Electronic Attack Ship
-        1527 => 2_500,   // Logistics Frigate
-        // Destroyers & variants (5,000 m3)
-        420 => 5_000,    // Destroyer
-        541 => 5_000,    // Interdictor
-        1305 => 5_000,   // Tactical Destroyer
-        1534 => 5_000,   // Command Destroyer
-        // Cruisers & variants (10,000 m3)
-        26 => 10_000,    // Cruiser
-        358 => 10_000,   // Heavy Assault Cruiser
-        832 => 10_000,   // Force Recon Ship
-        833 => 10_000,   // Combat Recon Ship
-        894 => 10_000,   // Heavy Interdiction Cruiser
-        906 => 10_000,   // Combat Battlecruiser
-        963 => 10_000,   // Strategic Cruiser
-        1972 => 10_000,  // Flag Cruiser
-        // Battlecruisers & variants (15,000 m3)
-        419 => 15_000,   // Combat Battlecruiser
-        540 => 15_000,   // Command Ship
-        // Battleships & variants (50,000 m3)
-        27 => 50_000,    // Battleship
-        898 => 50_000,   // Black Ops
-        900 => 50_000,   // Marauder
-        // Industrials (20,000 m3)
-        28 => 20_000,    // Industrial
-        380 => 20_000,   // Transport Ship
-        1202 => 20_000,  // Blockade Runner
-        // Mining ships
-        463 => 3_750,    // Mining Barge
-        543 => 50_000,   // Exhumer
-        // Capitals
-        485 => 1_300_000,   // Dreadnought
-        547 => 1_300_000,   // Carrier
-        1538 => 1_300_000,  // Force Auxiliary
-        883 => 1_000_000,   // Capital Industrial Ship
-        513 => 1_000_000,   // Freighter
-        902 => 1_000_000,   // Jump Freighter
-        659 => 1_300_000,   // Supercarrier
-        30 => 10_000_000,   // Titan
-    ];
-
     private const string VENUE_CONTRACTS = 'contracts';
     private const int ASSUMED_RUNS = 1;
     private const int ASSUMED_T1_MATERIAL_EFFICIENCY = 10;
@@ -763,8 +708,11 @@ class BatchProfitScannerService
         }
 
         // Ships (category 6): use packaged volume from lookup table
-        if ($meta['categoryId'] === 6 && isset(self::SHIP_PACKAGED_VOLUMES[$meta['groupId']])) {
-            return (float) self::SHIP_PACKAGED_VOLUMES[$meta['groupId']];
+        if ($meta['categoryId'] === 6) {
+            $shipVolume = ShipPackagedVolumes::ofGroup($meta['groupId']);
+            if (null !== $shipVolume) {
+                return $shipVolume;
+            }
         }
 
         return $meta['volume'];
