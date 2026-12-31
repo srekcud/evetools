@@ -1,3 +1,4 @@
+import { trackEvent, type SaleRecordingSource } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { computed, ref, type Ref } from 'vue'
 import { apiRequest } from '@/services/api'
@@ -124,7 +125,7 @@ export const useGroupDistributionStore = defineStore('group-distribution', () =>
     return fetchForProject(projectId, 'sales', holdSales, [], loadingSales, salesError, 'Failed to fetch sales')
   }
 
-  async function postSale(projectId: string, resource: string, input: RecordSaleInput | RecordSaleFromWalletTransactionInput): Promise<GroupSale> {
+  async function postSale(projectId: string, resource: string, source: SaleRecordingSource, input: RecordSaleInput | RecordSaleFromWalletTransactionInput): Promise<GroupSale> {
     const sale = await apiRequest<GroupSale>(
       `/industry/projects/${projectId}/${resource}`,
       {
@@ -133,13 +134,14 @@ export const useGroupDistributionStore = defineStore('group-distribution', () =>
       },
     )
     sales.value.unshift(sale)
+    trackEvent('industry_sale_recorded', { source })
     return sale
   }
 
   async function recordSale(projectId: string, input: RecordSaleInput): Promise<GroupSale> {
     error.value = null
     try {
-      return await postSale(projectId, 'sales', input)
+      return await postSale(projectId, 'sales', 'manual', input)
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to record sale'
       throw e
@@ -147,7 +149,7 @@ export const useGroupDistributionStore = defineStore('group-distribution', () =>
   }
 
   function recordSaleFromWalletTransaction(projectId: string, input: RecordSaleFromWalletTransactionInput): Promise<GroupSale> {
-    return postSale(projectId, 'sales/from-wallet-transaction', input)
+    return postSale(projectId, 'sales/from-wallet-transaction', 'wallet_transaction', input)
   }
 
   async function recordSalesFromWalletTransactions(projectId: string, inputs: RecordSaleFromWalletTransactionInput[]): Promise<RecordedWalletSales> {
@@ -159,6 +161,7 @@ export const useGroupDistributionStore = defineStore('group-distribution', () =>
       },
     )
     sales.value = [...[...batch.recorded].reverse(), ...sales.value]
+    if (batch.recorded.length > 0) trackEvent('industry_sale_recorded', { source: 'wallet_transaction' })
     return { recorded: batch.recorded, failures: batch.failures }
   }
 

@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import type { SolarSystemRef } from '@/intel/intelReportParser'
@@ -212,6 +213,7 @@ export const useIntelMapStore = defineStore('intelMap', () => {
     if (query.avoidSolarSystemIds.length > 0) parameters.set('avoid', query.avoidSolarSystemIds.join(','))
     await track('route', () => apiRequest<IntelRouteData>(`/intel/route?${parameters.toString()}`), value => {
       route.value = value
+      trackEvent('intel_route_computed', {})
     })
   }
 

@@ -355,6 +355,7 @@ export const useGroupProjectStore = defineStore('group-project', () => {
       method: 'POST',
       body: JSON.stringify(input),
     })
+    trackEvent('industry_purchase_recorded', {})
     await fetchBom(projectId)
   }
 

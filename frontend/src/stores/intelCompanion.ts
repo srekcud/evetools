@@ -1,3 +1,4 @@
+import { trackEvent } from '@/analytics/trackEvent'
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import type { IntelMapRange } from '@/types/intel'
@@ -56,6 +57,7 @@ export const useIntelCompanionStore = defineStore('intelCompanion', () => {
 
   function open(): void {
     isOpen.value = true
+    trackEvent('intel_companion_opened', {})
   }
 
   function close(): void {
