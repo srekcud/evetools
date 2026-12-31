@@ -25,7 +25,7 @@ function side(overrides: Partial<JobLocation>): JobLocation {
   }
 }
 
-function jobMatch(id: string, characterName: string, locations: JobLocations | null): JobMatch {
+function jobMatch(id: string, characterName: string, locations: Omit<JobLocations, 'blueprintConsumed'> | null): JobMatch {
   return {
     ...JOB_MATCH_DEFAULTS,
     id,
@@ -40,7 +40,7 @@ function jobMatch(id: string, characterName: string, locations: JobLocations | n
     facilityId: null,
     facilityName: null,
     manual: false,
-    locations,
+    locations: locations === null ? null : { ...locations, blueprintConsumed: true },
   }
 }
 

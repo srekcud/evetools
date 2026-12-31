@@ -16,5 +16,5 @@ export function jobLocationUnknownReasons(locations: JobLocations): string[] {
 }
 
 export function jobInputOutside(locations: JobLocations): boolean {
-  return locations.blueprint.status === 'outside'
+  return locations.blueprintConsumed && locations.blueprint.status === 'outside'
 }

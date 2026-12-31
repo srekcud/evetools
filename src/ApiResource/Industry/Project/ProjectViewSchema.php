@@ -90,10 +90,11 @@ final class ProjectViewSchema
 
     public const array JOB_LOCATIONS = [
         'type' => ['object', 'null'],
-        'required' => ['blueprint', 'output'],
+        'required' => ['blueprint', 'output', 'blueprintConsumed'],
         'properties' => [
             'blueprint' => self::JOB_LOCATION,
             'output' => self::JOB_LOCATION,
+            'blueprintConsumed' => ['type' => 'boolean'],
         ],
     ];
 

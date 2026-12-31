@@ -10,6 +10,7 @@ use App\Entity\CachedIndustryJob;
 use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectJobMatch;
+use App\Enum\IndustryActivityType;
 use App\Industry\Application\FacilityNames;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CachedIndustryJobRepository;
@@ -23,6 +24,12 @@ class ProjectJobLocationResolver
     private const string STATUS_INSIDE = 'inside';
     private const string STATUS_OUTSIDE = 'outside';
     private const string STATUS_UNKNOWN = 'unknown';
+
+    private const array ACTIVITIES_KEEPING_THEIR_BLUEPRINT = [
+        IndustryActivityType::Copying->value,
+        IndustryActivityType::ResearchMaterial->value,
+        IndustryActivityType::ResearchTime->value,
+    ];
 
     private const string REASON_LOCATION_MISSING = 'location_missing';
     private const string REASON_ASSETS_NOT_SYNCED = 'assets_not_synced';
@@ -42,7 +49,7 @@ class ProjectJobLocationResolver
     /**
      * @param list<IndustryProjectJobMatch> $matches
      *
-     * @return array<int, array{blueprint: array<string, mixed>, output: array<string, mixed>}> indexed by ESI job id, absent when the cached job is gone
+     * @return array<int, array{blueprint: array<string, mixed>, output: array<string, mixed>, blueprintConsumed: bool}> indexed by ESI job id, absent when the cached job is gone
      */
     public function locationsOf(IndustryProject $project, array $matches): array
     {
@@ -79,6 +86,7 @@ class ProjectJobLocationResolver
             $locations[$jobId] = [
                 'blueprint' => $this->sideOf($job->getBlueprintLocationId(), $job, $resolution, $resolution['sharesHiddenDivisions']),
                 'output' => $this->sideOf($job->getOutputLocationId(), $job, $resolution, false),
+                'blueprintConsumed' => !\in_array($job->getActivityId(), self::ACTIVITIES_KEEPING_THEIR_BLUEPRINT, true),
             ];
         }
 

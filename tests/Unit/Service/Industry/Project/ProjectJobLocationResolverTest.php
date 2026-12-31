@@ -11,6 +11,7 @@ use App\Entity\CorpAssetVisibility;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectJobMatch;
 use App\Entity\User;
+use App\Enum\IndustryActivityType;
 use App\Industry\Application\FacilityNames;
 use App\Repository\CachedAssetRepository;
 use App\Repository\CachedIndustryJobRepository;
@@ -19,6 +20,7 @@ use App\Service\Industry\Project\ProjectContainerScope;
 use App\Service\Industry\Project\ProjectContainerService;
 use App\Service\Industry\Project\ProjectJobLocationResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
@@ -507,6 +509,45 @@ final class ProjectJobLocationResolverTest extends TestCase
         self::assertSame(1, $this->officeLookups);
     }
 
+    #[Group('issue-2144')]
+    #[DataProvider('activitiesThatKeepTheirBlueprint')]
+    public function testCopyAndResearchJobsDoNotConsumeTheirBlueprint(IndustryActivityType $activity): void
+    {
+        $this->givenJob(self::PERSONAL_CONTAINER, self::PROJECT_CONTAINER, $activity);
+
+        self::assertFalse($this->blueprintConsumedOf());
+        self::assertSame(
+            [
+                'blueprint' => [self::PERSONAL_CONTAINER, 'container', 'Perso', null, 'outside', null],
+                'output' => [self::PROJECT_CONTAINER, 'container', 'ISHTAR-319', 'Corporation Hangar 2', 'inside', null],
+            ],
+            $this->sidesOf(),
+        );
+    }
+
+    #[Group('issue-2144')]
+    #[DataProvider('activitiesThatConsumeTheirBlueprint')]
+    public function testManufacturingReactionAndInventionJobsConsumeTheirBlueprint(IndustryActivityType $activity): void
+    {
+        $this->givenJob(self::PERSONAL_CONTAINER, self::PROJECT_CONTAINER, $activity);
+
+        self::assertTrue($this->blueprintConsumedOf());
+    }
+
+    public static function activitiesThatKeepTheirBlueprint(): iterable
+    {
+        yield 'copy' => [IndustryActivityType::Copying];
+        yield 'material efficiency research' => [IndustryActivityType::ResearchMaterial];
+        yield 'time efficiency research' => [IndustryActivityType::ResearchTime];
+    }
+
+    public static function activitiesThatConsumeTheirBlueprint(): iterable
+    {
+        yield 'manufacturing' => [IndustryActivityType::Manufacturing];
+        yield 'reaction' => [IndustryActivityType::Reaction];
+        yield 'invention' => [IndustryActivityType::Invention];
+    }
+
     public function testLinkWhoseCachedJobIsGoneHasNoLocations(): void
     {
         $this->cachedJobs = [];
@@ -521,9 +562,9 @@ final class ProjectJobLocationResolverTest extends TestCase
             ->setShareBlueprintsOfHiddenDivisions($sharesBlueprintsOfHiddenDivisions);
     }
 
-    private function givenJob(?int $blueprintLocationId, ?int $outputLocationId): void
+    private function givenJob(?int $blueprintLocationId, ?int $outputLocationId, IndustryActivityType $activity = IndustryActivityType::Manufacturing): void
     {
-        $this->cachedJobs = [self::JOB_ID => $this->jobOf(self::JOB_ID, $this->pilot, $blueprintLocationId, $outputLocationId)];
+        $this->cachedJobs = [self::JOB_ID => $this->jobOf(self::JOB_ID, $this->pilot, $blueprintLocationId, $outputLocationId, $activity)];
     }
 
     private function givenCorporationContainerOutOfTheVisibleScope(): void
@@ -534,10 +575,11 @@ final class ProjectJobLocationResolverTest extends TestCase
         $this->corporationAssets[self::CORPORATION_CONTAINER_OUT_OF_SCOPE] = $this->corporationContainer(self::CORPORATION_CONTAINER_OUT_OF_SCOPE, 'CorpSAG3', self::CORPORATION_ID);
     }
 
-    private function jobOf(int $jobId, Character $pilot, ?int $blueprintLocationId, ?int $outputLocationId): CachedIndustryJob
+    private function jobOf(int $jobId, Character $pilot, ?int $blueprintLocationId, ?int $outputLocationId, IndustryActivityType $activity = IndustryActivityType::Manufacturing): CachedIndustryJob
     {
         return (new CachedIndustryJob())
             ->setCharacter($pilot)
+            ->setActivityId($activity->value)
             ->setJobId($jobId)
             ->setBlueprintLocationId($blueprintLocationId)
             ->setOutputLocationId($outputLocationId);
@@ -564,8 +606,13 @@ final class ProjectJobLocationResolverTest extends TestCase
 
         return array_map(
             static fn (array $side): array => [$side['locationId'], $side['kind'], $side['name'], $side['divisionName'], $side['status'], $side['unknownReason']],
-            $locations[self::JOB_ID],
+            array_intersect_key($locations[self::JOB_ID], ['blueprint' => true, 'output' => true]),
         );
+    }
+
+    private function blueprintConsumedOf(): bool
+    {
+        return $this->resolver->locationsOf($this->projectOf($this->ownerCorporationId), [$this->matchOf(self::JOB_ID)])[self::JOB_ID]['blueprintConsumed'];
     }
 
     private function matchOf(int $jobId): IndustryProjectJobMatch

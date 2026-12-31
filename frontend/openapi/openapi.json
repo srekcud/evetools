@@ -77690,7 +77690,8 @@
                                     ],
                                     "required": [
                                         "blueprint",
-                                        "output"
+                                        "output",
+                                        "blueprintConsumed"
                                     ],
                                     "properties": {
                                         "blueprint": {
@@ -77804,6 +77805,9 @@
                                                     ]
                                                 }
                                             }
+                                        },
+                                        "blueprintConsumed": {
+                                            "type": "boolean"
                                         }
                                     }
                                 }
@@ -78294,7 +78298,8 @@
                                             ],
                                             "required": [
                                                 "blueprint",
-                                                "output"
+                                                "output",
+                                                "blueprintConsumed"
                                             ],
                                             "properties": {
                                                 "blueprint": {
@@ -78408,6 +78413,9 @@
                                                             ]
                                                         }
                                                     }
+                                                },
+                                                "blueprintConsumed": {
+                                                    "type": "boolean"
                                                 }
                                             }
                                         }
@@ -78953,7 +78961,8 @@
                                                 ],
                                                 "required": [
                                                     "blueprint",
-                                                    "output"
+                                                    "output",
+                                                    "blueprintConsumed"
                                                 ],
                                                 "properties": {
                                                     "blueprint": {
@@ -79067,6 +79076,9 @@
                                                                 ]
                                                             }
                                                         }
+                                                    },
+                                                    "blueprintConsumed": {
+                                                        "type": "boolean"
                                                     }
                                                 }
                                             }
@@ -79473,7 +79485,8 @@
                                                         ],
                                                         "required": [
                                                             "blueprint",
-                                                            "output"
+                                                            "output",
+                                                            "blueprintConsumed"
                                                         ],
                                                         "properties": {
                                                             "blueprint": {
@@ -79587,6 +79600,9 @@
                                                                         ]
                                                                     }
                                                                 }
+                                                            },
+                                                            "blueprintConsumed": {
+                                                                "type": "boolean"
                                                             }
                                                         }
                                                     }
@@ -83000,7 +83016,8 @@
                         ],
                         "required": [
                             "blueprint",
-                            "output"
+                            "output",
+                            "blueprintConsumed"
                         ],
                         "properties": {
                             "blueprint": {
@@ -83114,6 +83131,9 @@
                                         ]
                                     }
                                 }
+                            },
+                            "blueprintConsumed": {
+                                "type": "boolean"
                             }
                         }
                     }
@@ -83273,7 +83293,8 @@
                                 ],
                                 "required": [
                                     "blueprint",
-                                    "output"
+                                    "output",
+                                    "blueprintConsumed"
                                 ],
                                 "properties": {
                                     "blueprint": {
@@ -83387,6 +83408,9 @@
                                                 ]
                                             }
                                         }
+                                    },
+                                    "blueprintConsumed": {
+                                        "type": "boolean"
                                     }
                                 }
                             }
