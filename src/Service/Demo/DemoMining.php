@@ -17,7 +17,10 @@ use App\Entity\MoonObserverRecord;
 use App\Entity\MoonRefineryFollow;
 use App\Entity\MoonTaxRefinerySetting;
 use App\Entity\MoonTaxSyncState;
+use App\Entity\ReprocessingProfile;
+use App\Entity\Sde\MapSolarSystem;
 use App\Entity\User;
+use App\Entity\UserLedgerSettings;
 use App\Enum\MiningOperationMemberRole;
 use App\Enum\MiningOperationMemberStatus;
 use App\Enum\MiningOperationRecurrenceKind;
@@ -25,6 +28,8 @@ use App\Enum\MiningOperationStatus;
 use App\Enum\MiningOperationVisibility;
 use App\Enum\MiningSplitMode;
 use App\Enum\MoonTaxPeriodKind;
+use App\Enum\ReprocessingLocation;
+use App\Service\Mining\ReprocessingYieldCalculator;
 use App\Service\MoonTax\MoonTaxStatementCloser;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -44,6 +49,10 @@ final readonly class DemoMining
     ];
     private const int WALLET_DIVISION = 1;
     private const array TAX_RATES_PERCENT = ['r4' => 5.0, 'r8' => 7.0, 'r16' => 10.0, 'r32' => 12.0, 'r64' => 15.0];
+    private const int REPROCESSING_SKILL_LEVEL = 5;
+    private const int REPROCESSING_IMPLANT_PERCENT = 0;
+    private const string RUNNING_OPERATION_LABEL = 'Veldspar run in Perimeter';
+    private const string RUNNING_OPERATION_START = '-2 hours';
     private const string OPERATION_LABEL = 'Saturday moon mining with the newcomers';
     private const string NEXT_OPERATION = 'next saturday 19:00 UTC';
     private const string LAST_MONTH = 'first day of last month 12:00 UTC';
@@ -51,6 +60,7 @@ final readonly class DemoMining
     public function __construct(
         private EntityManagerInterface $entityManager,
         private MoonTaxStatementCloser $statementCloser,
+        private ReprocessingYieldCalculator $yieldCalculator,
         private DemoReference $reference,
     ) {
     }
@@ -58,7 +68,9 @@ final readonly class DemoMining
     public function seed(DemoWorld $world): void
     {
         $this->seedLedger($world);
+        $this->seedReprocessing($world);
         $this->seedOperation($world);
+        $this->seedRunningOperation($world);
         $this->seedRefineries($world->owner);
         $this->seedMoonTax($world);
         $this->entityManager->flush();
@@ -85,6 +97,56 @@ final readonly class DemoMining
                     ->setSyncedAt(new \DateTimeImmutable());
                 $this->entityManager->persist($entry);
             }
+        }
+    }
+
+    private function seedReprocessing(DemoWorld $world): void
+    {
+        $this->entityManager->persist((new UserLedgerSettings())
+            ->setUser($world->owner)
+            ->setLastMiningSyncAt(new \DateTimeImmutable()));
+
+        $skillTypeId = $this->reference->oreProcessingSkillTypeId(self::LEDGER_ORE_TYPE_IDS[0]);
+        $this->entityManager->persist((new ReprocessingProfile())
+            ->setUser($world->owner)
+            ->setCharacter($world->ownerCharacters[0])
+            ->setOreProcessingSkillTypeId($skillTypeId)
+            ->setLocation(ReprocessingLocation::NpcStation)
+            ->setImplantPercent(self::REPROCESSING_IMPLANT_PERCENT)
+            ->setReprocessingLevel(self::REPROCESSING_SKILL_LEVEL)
+            ->setReprocessingEfficiencyLevel(self::REPROCESSING_SKILL_LEVEL)
+            ->setOreProcessingLevel(self::REPROCESSING_SKILL_LEVEL)
+            ->setOreProcessingLevels([$skillTypeId => self::REPROCESSING_SKILL_LEVEL])
+            ->setReprocessYield($this->yieldCalculator->calculate(
+                self::REPROCESSING_SKILL_LEVEL,
+                self::REPROCESSING_SKILL_LEVEL,
+                self::REPROCESSING_SKILL_LEVEL,
+                ReprocessingLocation::NpcStation,
+                null,
+                null,
+                self::REPROCESSING_IMPLANT_PERCENT,
+            ))
+            ->setComputedAt(new \DateTimeImmutable()));
+    }
+
+    private function seedRunningOperation(DemoWorld $world): void
+    {
+        $operation = (new MiningOperation())
+            ->setOwner($world->owner)
+            ->setLabel(self::RUNNING_OPERATION_LABEL)
+            ->setPlannedStartAt(new \DateTimeImmutable(self::RUNNING_OPERATION_START))
+            ->setVisibility(MiningOperationVisibility::Corporation)
+            ->setSplitMode(MiningSplitMode::ValueProrata)
+            ->setCorporationId(DemoCast::CORPORATION_ID);
+        $operation->start(
+            new \DateTimeImmutable(self::RUNNING_OPERATION_START),
+            $this->entityManager->find(MapSolarSystem::class, DemoCast::SOLAR_SYSTEM_ID),
+        );
+        $this->entityManager->persist($operation);
+
+        $this->enrol($operation, $world->owner, MiningOperationMemberRole::Owner);
+        foreach ($world->participants as $participant) {
+            $this->enrol($operation, $participant, MiningOperationMemberRole::Member);
         }
     }
 
