@@ -94,7 +94,10 @@ class ProjectContainerLocator
         $nameKeysByLocationId = [];
         foreach ($visibleAssets as $asset) {
             $itemName = $asset->getItemName();
-            $locationId = null === $itemName ? null : $assetStations->of($asset);
+            if (null === $itemName) {
+                continue;
+            }
+            $locationId = $assetStations->of($asset);
             if (null !== $locationId) {
                 $nameKeysByLocationId[$locationId][IndustryProjectContainer::keyOf($itemName)] = true;
             }

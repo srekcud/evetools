@@ -1636,7 +1636,7 @@ export type paths = {
         };
         /**
          * List the stations of the plan with their project container
-         * @description Returns one entry per station of the plan: its project container, or the name proposed for one
+         * @description Returns one entry per station of the plan: its project container, or the names proposed for one
          */
         get: operations["api_industryprojects_projectIdcontainer-stations_get_collection"];
         put?: never;
@@ -17661,7 +17661,7 @@ export type components = {
             status: "known" | "unknown";
             unknownReason: string | null;
         };
-        /** @description Station of the plan of a project with its project container or the name proposed for one, and whether it awaits one */
+        /** @description Station of the plan of a project with its project container or the names proposed for one, and whether it awaits one */
         ProjectContainerStation: {
             /** @default false */
             awaitsContainer: boolean;
@@ -17677,7 +17677,7 @@ export type components = {
             /** @default  */
             structureName: string;
         };
-        /** @description Station of the plan of a project with its project container or the name proposed for one, and whether it awaits one */
+        /** @description Station of the plan of a project with its project container or the names proposed for one, and whether it awaits one */
         "ProjectContainerStation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             /** @default false */
             awaitsContainer: boolean;
@@ -17693,7 +17693,7 @@ export type components = {
             /** @default  */
             structureName: string;
         };
-        /** @description Station of the plan of a project with its project container or the name proposed for one, and whether it awaits one */
+        /** @description Station of the plan of a project with its project container or the names proposed for one, and whether it awaits one */
         "ProjectContainerStation.PlaceProjectContainerInput": {
             locationId: unknown;
             name?: string | null;
