@@ -66,6 +66,16 @@ final readonly class LaunchedJobNeeds
     }
 
     /**
+     * @param list<Runs> $jobRuns
+     *
+     * @return array<int, int>|null
+     */
+    public function ofJobs(IndustryProject $project, IndustryProjectBomLine $line, array $jobRuns): ?array
+    {
+        return null;
+    }
+
+    /**
      * @param array<string, ProductionStructure> $structuresById
      *
      * @return array<int, int>|null

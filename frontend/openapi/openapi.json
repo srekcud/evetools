@@ -74899,7 +74899,8 @@
                     "here",
                     "access",
                     "reservedByOthers",
-                    "jobs"
+                    "jobs",
+                    "splitOverhead"
                 ],
                 "properties": {
                     "id": {
@@ -75068,6 +75069,54 @@
                                 }
                             }
                         }
+                    },
+                    "splitOverhead": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "required": [
+                            "jobCount",
+                            "bomJobCount",
+                            "materials"
+                        ],
+                        "properties": {
+                            "jobCount": {
+                                "type": "integer"
+                            },
+                            "bomJobCount": {
+                                "type": "integer"
+                            },
+                            "materials": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "typeId",
+                                        "typeName",
+                                        "extraQuantity",
+                                        "bomQuantity"
+                                    ],
+                                    "properties": {
+                                        "typeId": {
+                                            "type": "integer"
+                                        },
+                                        "typeName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "extraQuantity": {
+                                            "type": "integer"
+                                        },
+                                        "bomQuantity": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             },
@@ -75092,7 +75141,8 @@
                             "here",
                             "access",
                             "reservedByOthers",
-                            "jobs"
+                            "jobs",
+                            "splitOverhead"
                         ],
                         "properties": {
                             "id": {
@@ -75258,6 +75308,54 @@
                                         },
                                         "count": {
                                             "type": "integer"
+                                        }
+                                    }
+                                }
+                            },
+                            "splitOverhead": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "required": [
+                                    "jobCount",
+                                    "bomJobCount",
+                                    "materials"
+                                ],
+                                "properties": {
+                                    "jobCount": {
+                                        "type": "integer"
+                                    },
+                                    "bomJobCount": {
+                                        "type": "integer"
+                                    },
+                                    "materials": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "typeId",
+                                                "typeName",
+                                                "extraQuantity",
+                                                "bomQuantity"
+                                            ],
+                                            "properties": {
+                                                "typeId": {
+                                                    "type": "integer"
+                                                },
+                                                "typeName": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "extraQuantity": {
+                                                    "type": "integer"
+                                                },
+                                                "bomQuantity": {
+                                                    "type": "integer"
+                                                }
+                                            }
                                         }
                                     }
                                 }

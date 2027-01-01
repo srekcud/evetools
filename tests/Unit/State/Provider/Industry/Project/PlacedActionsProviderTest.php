@@ -20,6 +20,7 @@ use App\Service\ESI\CharacterLocationReader;
 use App\Service\ESI\EsiClient;
 use App\Service\Industry\Project\Action\ActionPlace;
 use App\Service\Industry\Project\Action\CharacterPositions;
+use App\Service\Industry\Project\Action\LaunchSplitOverhead;
 use App\Service\Industry\Project\Action\PlacedAction;
 use App\Service\Industry\Project\Action\PlacedActionCode;
 use App\Service\Industry\Project\Action\PlacedActionSorter;
@@ -61,6 +62,7 @@ final class PlacedActionsProviderTest extends TestCase
     private array $readProjectNames = [];
     private array $reservedByOthers = [];
     private ?string $activityType = null;
+    private ?LaunchSplitOverhead $splitOverhead = null;
 
     protected function setUp(): void
     {
@@ -181,6 +183,17 @@ final class PlacedActionsProviderTest extends TestCase
         self::assertNull($resources[1]->activityType);
     }
 
+    #[Group('issue-2214')]
+    public function testSplitOverheadOfTheActionIsCopiedOnTheResourceAndStaysNullWhenTheActionHasNone(): void
+    {
+        $this->splitOverhead = new LaunchSplitOverhead(10, 1, [['typeId' => 34, 'typeName' => 'Tritanium', 'extraQuantity' => 3, 'bomQuantity' => 27]]);
+
+        $resources = $this->provider($this->reader)->provide(new GetCollection(uriTemplate: self::PROJECTS_URI));
+
+        self::assertSame(['jobCount' => 10, 'bomJobCount' => 1, 'materials' => [['typeId' => 34, 'typeName' => 'Tritanium', 'extraQuantity' => 3, 'bomQuantity' => 27]]], $resources[0]->splitOverhead);
+        self::assertNull($resources[1]->splitOverhead);
+    }
+
     public function testReservedByOthersOfTheActionIsCopiedOnTheResource(): void
     {
         $this->reservedByOthers = [new ReservationHeldByOther('Mira Kessel', 3), new ReservationHeldByOther(null, 2)];
@@ -218,7 +231,7 @@ final class PlacedActionsProviderTest extends TestCase
         $this->readProjectNames[] = $project->getName();
         $projectId = $project->getId()->toRfc4122();
         if ($project === $this->hecateBatch) {
-            return [new PlacedAction($projectId, 'Hecate batch', PlacedActionCode::LaunchJob, 'line-ram', self::RAM_TYPE_ID, 'R.A.M.- Starship Tech', 5, ActionPlace::station(self::AZBEL_ID, 'Azbel', self::PERIMETER_SYSTEM_ID, 'Perimeter'), null, $this->reservedByOthers, [], $this->activityType)];
+            return [new PlacedAction($projectId, 'Hecate batch', PlacedActionCode::LaunchJob, 'line-ram', self::RAM_TYPE_ID, 'R.A.M.- Starship Tech', 5, ActionPlace::station(self::AZBEL_ID, 'Azbel', self::PERIMETER_SYSTEM_ID, 'Perimeter'), null, $this->reservedByOthers, [], $this->activityType, $this->splitOverhead)];
         }
 
         return [new PlacedAction($projectId, 'Ishtar batch', PlacedActionCode::ReviewJoinRequests, null, null, null, 2, ActionPlace::anywhere())];
