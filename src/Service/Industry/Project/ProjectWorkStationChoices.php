@@ -57,9 +57,6 @@ final readonly class ProjectWorkStationChoices
             if (($previous[$workType->value]['structureId'] ?? null) === $structureId) {
                 continue;
             }
-            if (null !== $this->workStations->lockOf($project, $workType, $planned)) {
-                throw new \InvalidArgumentException(\sprintf('The station of the %s work cannot change once a job is launched or a purchase is made.', $workType->value));
-            }
             if (null === $structureId) {
                 unset($updated[$workType->value]);
 

@@ -89,7 +89,6 @@ final readonly class ProjectWorkStationsProvider implements ProviderInterface
         $resource->workTypes = array_map(
             fn (WorkTypeAdvice $advice): array => WorkStationPresenter::of(
                 $advice,
-                $this->workStations->lockOf($project, $advice->workType, $planned),
                 $storedWorkStations[$advice->workType->value]['recommendedStructureId'] ?? null,
                 $structureLabels,
                 $solarSystemNames,

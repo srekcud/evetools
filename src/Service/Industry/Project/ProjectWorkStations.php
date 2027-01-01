@@ -47,32 +47,6 @@ final readonly class ProjectWorkStations
         );
     }
 
-    public function lockOf(IndustryProject $project, WorkType $workType, PlannedProduction $planned): ?ProjectWorkStationLock
-    {
-        $targetProductTypeIds = $this->targetProductTypeIdsOf($project);
-        $bomLines = $project->getBomItems()->toArray();
-
-        $hasLinkedJob = array_any(
-            $bomLines,
-            fn (IndustryProjectBomLine $line): bool => $line->isJob()
-                && $this->workTypeOf($line, $targetProductTypeIds) === $workType
-                && !$line->getJobMatches()->isEmpty(),
-        );
-        if ($hasLinkedJob) {
-            return ProjectWorkStationLock::JobLaunched;
-        }
-
-        $consumedTypeIds = $this->consumedMaterialTypeIdsOf($planned, $workType, $targetProductTypeIds);
-        $hasPurchase = array_any(
-            $bomLines,
-            static fn (IndustryProjectBomLine $line): bool => !$line->isJob()
-                && isset($consumedTypeIds[$line->getTypeId()])
-                && !$line->getPurchases()->isEmpty(),
-        );
-
-        return $hasPurchase ? ProjectWorkStationLock::PurchaseMade : null;
-    }
-
     /**
      * @param list<int> $targetProductTypeIds
      */
@@ -85,23 +59,6 @@ final readonly class ProjectWorkStations
         $activity = self::REACTION_ACTIVITY_TYPE === $line->getActivityType() ? ActivityKind::Reaction : ActivityKind::Manufacturing;
 
         return $this->classifier->classify($line->getTypeId(), $activity, $targetProductTypeIds);
-    }
-
-    /**
-     * @param list<int> $targetProductTypeIds
-     *
-     * @return array<int, true> by material typeId
-     */
-    private function consumedMaterialTypeIdsOf(PlannedProduction $planned, WorkType $workType, array $targetProductTypeIds): array
-    {
-        $consumed = [];
-        foreach ($planned->plan->jobs as $job) {
-            if ($this->classifier->classify($job->productTypeId, $job->activity, $targetProductTypeIds) === $workType) {
-                $consumed += array_fill_keys(array_keys($job->materials), true);
-            }
-        }
-
-        return $consumed;
     }
 
     private function hasBlueprintLines(IndustryProject $project): bool

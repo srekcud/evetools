@@ -88728,8 +88728,6 @@
                                         "storedRecommendedStructureId",
                                         "choiceStale",
                                         "savingIfRecommended",
-                                        "locked",
-                                        "lockReason",
                                         "costsCompared",
                                         "rows"
                                     ],
@@ -88783,20 +88781,6 @@
                                             "type": [
                                                 "number",
                                                 "null"
-                                            ]
-                                        },
-                                        "locked": {
-                                            "type": "boolean"
-                                        },
-                                        "lockReason": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ],
-                                            "enum": [
-                                                "job_launched",
-                                                "purchase_made",
-                                                null
                                             ]
                                         },
                                         "costsCompared": {
@@ -90011,8 +89995,6 @@
                                                 "storedRecommendedStructureId",
                                                 "choiceStale",
                                                 "savingIfRecommended",
-                                                "locked",
-                                                "lockReason",
                                                 "costsCompared",
                                                 "rows"
                                             ],
@@ -90066,20 +90048,6 @@
                                                     "type": [
                                                         "number",
                                                         "null"
-                                                    ]
-                                                },
-                                                "locked": {
-                                                    "type": "boolean"
-                                                },
-                                                "lockReason": {
-                                                    "type": [
-                                                        "string",
-                                                        "null"
-                                                    ],
-                                                    "enum": [
-                                                        "job_launched",
-                                                        "purchase_made",
-                                                        null
                                                     ]
                                                 },
                                                 "costsCompared": {
@@ -97631,8 +97599,6 @@
                                 "storedRecommendedStructureId",
                                 "choiceStale",
                                 "savingIfRecommended",
-                                "locked",
-                                "lockReason",
                                 "costsCompared",
                                 "rows"
                             ],
@@ -97686,20 +97652,6 @@
                                     "type": [
                                         "number",
                                         "null"
-                                    ]
-                                },
-                                "locked": {
-                                    "type": "boolean"
-                                },
-                                "lockReason": {
-                                    "type": [
-                                        "string",
-                                        "null"
-                                    ],
-                                    "enum": [
-                                        "job_launched",
-                                        "purchase_made",
-                                        null
                                     ]
                                 },
                                 "costsCompared": {
@@ -97993,8 +97945,6 @@
                                         "storedRecommendedStructureId",
                                         "choiceStale",
                                         "savingIfRecommended",
-                                        "locked",
-                                        "lockReason",
                                         "costsCompared",
                                         "rows"
                                     ],
@@ -98048,20 +97998,6 @@
                                             "type": [
                                                 "number",
                                                 "null"
-                                            ]
-                                        },
-                                        "locked": {
-                                            "type": "boolean"
-                                        },
-                                        "lockReason": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ],
-                                            "enum": [
-                                                "job_launched",
-                                                "purchase_made",
-                                                null
                                             ]
                                         },
                                         "costsCompared": {

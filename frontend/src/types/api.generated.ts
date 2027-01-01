@@ -19144,9 +19144,6 @@ export type components = {
                     chosenStructureId: string | null;
                     costsCompared: boolean;
                     jobs: number;
-                    locked: boolean;
-                    /** @enum {string|null} */
-                    lockReason: "job_launched" | "purchase_made" | null;
                     recommendedStructureId: string | null;
                     rows: {
                         delta: number | null;
@@ -19368,9 +19365,6 @@ export type components = {
                     chosenStructureId: string | null;
                     costsCompared: boolean;
                     jobs: number;
-                    locked: boolean;
-                    /** @enum {string|null} */
-                    lockReason: "job_launched" | "purchase_made" | null;
                     recommendedStructureId: string | null;
                     rows: {
                         delta: number | null;
@@ -20525,9 +20519,6 @@ export type components = {
                 chosenStructureId: string | null;
                 costsCompared: boolean;
                 jobs: number;
-                locked: boolean;
-                /** @enum {string|null} */
-                lockReason: "job_launched" | "purchase_made" | null;
                 recommendedStructureId: string | null;
                 rows: {
                     delta: number | null;
@@ -20590,9 +20581,6 @@ export type components = {
                 chosenStructureId: string | null;
                 costsCompared: boolean;
                 jobs: number;
-                locked: boolean;
-                /** @enum {string|null} */
-                lockReason: "job_launched" | "purchase_made" | null;
                 recommendedStructureId: string | null;
                 rows: {
                     delta: number | null;
