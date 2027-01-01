@@ -9,7 +9,7 @@ final class EftReader
     private const int MAXIMUM_LINE_LENGTH = 255;
     private const string HEADER_PATTERN = '/^\[([^,\]]+),(.+)\]$/';
     private const string EMPTY_SLOT_PATTERN = '/^\[Empty .+ slot\]$/i';
-    private const string OFFLINE_SUFFIX_PATTERN = '/\s*\/OFFLINE$/i';
+    private const string OFFLINE_SUFFIX_PATTERN = '/^(.*?)\s*\/OFFLINE$/i';
     private const string QUANTITY_PATTERN = '/^(.+?)\s+x\d+$/';
 
     /**
@@ -79,7 +79,9 @@ final class EftReader
             return [];
         }
 
-        $line = (string) preg_replace(self::OFFLINE_SUFFIX_PATTERN, '', $line);
+        if (1 === preg_match(self::OFFLINE_SUFFIX_PATTERN, $line, $offline)) {
+            $line = $offline[1];
+        }
         if (1 === preg_match(self::QUANTITY_PATTERN, $line, $quantity)) {
             return [new EftLine(self::normalised($quantity[1]), EftLineKind::Quantity)];
         }

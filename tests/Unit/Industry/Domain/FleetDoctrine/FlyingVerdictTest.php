@@ -78,6 +78,11 @@ final class FlyingVerdictTest extends TestCase
         self::assertSame(['can_fly', 'unknown', 'cannot_fly'], array_column(FlyingVerdict::cases(), 'value'));
     }
 
+    public function testRankValuesAreZeroOneAndTwo(): void
+    {
+        self::assertSame([0, 1, 2], [FlyingVerdict::CanFly->rank(), FlyingVerdict::Unknown->rank(), FlyingVerdict::CannotFly->rank()]);
+    }
+
     public function testRankSortsCanFlyThenUnknownThenCannotFly(): void
     {
         $verdicts = [FlyingVerdict::CannotFly, FlyingVerdict::CanFly, FlyingVerdict::Unknown];

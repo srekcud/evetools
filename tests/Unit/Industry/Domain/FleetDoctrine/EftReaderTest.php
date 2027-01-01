@@ -105,6 +105,48 @@ final class EftReaderTest extends TestCase
         );
     }
 
+    public function testBlankLinesAndIndentedHeaderBeforeTheFirstFitAreTolerated(): void
+    {
+        $fits = EftReader::read("  \n\n  [Rifter, Fit A]  \nDamage Control II");
+
+        self::assertCount(1, $fits);
+        self::assertSame(['Rifter', 'Fit A'], [$fits[0]->hullName, $fits[0]->name]);
+    }
+
+    public function testTrailingSpacesOfALineAreNotKeptInTheStoredText(): void
+    {
+        $fits = EftReader::read("[Rifter, Fit A]\nDamage Control II   \nWarrior I x5");
+
+        self::assertSame("[Rifter, Fit A]\nDamage Control II\nWarrior I x5", $fits[0]->text);
+    }
+
+    public function testIndentedEmptySlotMarkerIsIgnored(): void
+    {
+        $fits = EftReader::read("[Rifter, Fit A]\n   [Empty High slot]\nDamage Control II");
+
+        self::assertEquals([new EftLine('Damage Control II', EftLineKind::Module)], $fits[0]->lines);
+    }
+
+    public function testChargeIsReadWhenNoSpaceFollowsTheComma(): void
+    {
+        $fits = EftReader::read("[Rifter, Fit A]\n200mm AutoCannon I,EMP S");
+
+        self::assertEquals(
+            [new EftLine('200mm AutoCannon I', EftLineKind::Module), new EftLine('EMP S', EftLineKind::Charge)],
+            $fits[0]->lines,
+        );
+    }
+
+    public function testCommaWithoutAModuleOrWithoutAChargeKeepsTheWholeLineAsOneModule(): void
+    {
+        $fits = EftReader::read("[Rifter, Fit A]\nDamage Control II,\n,EMP S");
+
+        self::assertEquals(
+            [new EftLine('Damage Control II,', EftLineKind::Module), new EftLine(',EMP S', EftLineKind::Module)],
+            $fits[0]->lines,
+        );
+    }
+
     public function testEmptySlotMarkerIsNotAFitHeader(): void
     {
         $fits = EftReader::read("[Rifter, Fit A]\n[Empty High slot]\nDamage Control II");
