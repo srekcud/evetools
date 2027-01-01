@@ -87,6 +87,8 @@ final class DeliveredSourcingPresenter
                 'missingData' => [],
                 'perUnitIfSurplusReused' => null,
                 'coveragePercent' => null,
+                'slotHours' => null,
+                'slotCost' => null,
             ];
         }
 
@@ -105,6 +107,8 @@ final class DeliveredSourcingPresenter
             'missingData' => MissingDataPresenter::of($option->total),
             'perUnitIfSurplusReused' => null === $perUnitIfSurplusReused ? null : self::rounded($perUnitIfSurplusReused),
             'coveragePercent' => SourcingChoice::Jita === $option->kind ? PartialPricePresenter::coveragePercentOf($option->price, $line->typeId) : null,
+            'slotHours' => null === $option->slotHours ? null : round($option->slotHours * $share, self::DISPLAYED_DECIMALS),
+            'slotCost' => self::roundedIsk($option->slotCost, $share),
         ];
     }
 

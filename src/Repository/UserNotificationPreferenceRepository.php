@@ -24,6 +24,11 @@ class UserNotificationPreferenceRepository extends ServiceEntityRepository
         Notification::CATEGORY_MINING_OPERATION,
         Notification::CATEGORY_MOON_CHUNK,
         Notification::CATEGORY_DONATION,
+        Notification::CATEGORY_INTEL,
+    ];
+
+    private const OFF_BY_DEFAULT_CATEGORIES = [
+        Notification::CATEGORY_INTEL,
     ];
 
     private const DEFAULT_THRESHOLDS = [
@@ -78,7 +83,7 @@ class UserNotificationPreferenceRepository extends ServiceEntityRepository
                 $pref = new UserNotificationPreference();
                 $pref->setUser($user);
                 $pref->setCategory($category);
-                $pref->setEnabled(true);
+                $pref->setEnabled(!in_array($category, self::OFF_BY_DEFAULT_CATEGORIES, true));
                 $pref->setPushEnabled(false);
 
                 if (isset(self::DEFAULT_THRESHOLDS[$category])) {

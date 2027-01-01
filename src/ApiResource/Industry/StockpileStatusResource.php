@@ -35,7 +35,7 @@ class StockpileStatusResource
     #[ApiProperty(required: true)]
     public int $assetsStaleAfterHours;
 
-    /** @var array<string, array{items: list<array{id: string, typeId: int, typeName: string, targetQuantity: int, remainingTargetQuantity: int, stock: int, percent: float, status: string, unitPrice: float|null, stockValue: float|null, deficit: int, deficitCost: float|null, stage: string, sourceProductTypeId: int|null, locations: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>, suggestedProjectRuns: int|null, priceSources: array{stock: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null, deficit: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null}}>, totalValue: float|null, healthPercent: float}> */
+    /** @var array<string, array{items: list<array{id: string, typeId: int, typeName: string, targetQuantity: int, remainingTargetQuantity: int, stock: int, percent: float, status: string, unitPrice: float|null, stockValue: float|null, deficit: int, deficitCost: float|null, stage: string, sourceProductTypeId: int|null, inProduction: int, onSale: int, locations: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>, suggestedProjectRuns: int|null, priceSources: array{stock: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null, deficit: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null}}>, totalValue: float|null, healthPercent: float}> */
     #[ApiProperty(required: true, schema: StockpileSchema::STAGES_BY_NAME)]
     public array $stages = [];
 
@@ -62,4 +62,8 @@ class StockpileStatusResource
     /** @var array{stockValue: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null, deficitCost: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null}|array{} */
     #[ApiProperty(schema: PriceSourceSchema::STOCKPILE_STATUS)]
     public array $priceSources = [];
+
+    /** @var array{runningJobs: bool, sellOrders: bool, charactersToReconnect: list<string>, jobsWithUnknownOutput: int} */
+    #[ApiProperty(required: true, schema: StockpileSchema::INCOMING_SOURCES)]
+    public array $incomingSources = ['runningJobs' => false, 'sellOrders' => false, 'charactersToReconnect' => [], 'jobsWithUnknownOutput' => 0];
 }

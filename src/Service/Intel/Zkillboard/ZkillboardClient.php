@@ -14,9 +14,18 @@ final readonly class ZkillboardClient
 {
     public const string USER_AGENT = 'evetools (https://github.com/srekcud/evetools)';
     public const int DEFAULT_RETRY_AFTER_SECONDS = 60;
+    public const int MAXIMUM_RETRY_AFTER_SECONDS = 3600;
 
     private const string STATS_PATH = '/api/stats/characterID/%d/kills/';
+    private const string SYSTEM_KILLMAILS_PATH = '/api/solarSystemID/%d/pastSeconds/3600/';
+    private const string KILLS_PATH = '/api/kills/characterID/%d/';
+    private const string LOSSES_PATH = '/api/losses/characterID/%d/';
     private const string CACHE_KEY_PREFIX = 'intel_zkill_';
+    private const string SYSTEM_CACHE_KEY_PREFIX = 'intel_zkill_system_';
+    private const string KILLS_CACHE_KEY_PREFIX = 'intel_zkill_kills_v2_';
+    private const string LOSSES_CACHE_KEY_PREFIX = 'intel_zkill_losses_v2_';
+    private const int FIRST_HIGH_SLOT_FLAG = 27;
+    private const int LAST_HIGH_SLOT_FLAG = 34;
     private const string BLOCKED_UNTIL_CACHE_KEY = 'intel_zkill_blocked_until';
     private const int CACHE_LIFETIME_SECONDS = 3600;
     private const int REQUEST_TIMEOUT_SECONDS = 5;
@@ -40,6 +49,45 @@ final readonly class ZkillboardClient
         return $this->cache->getItem(self::cacheKey($characterId))->isHit();
     }
 
+    public function isSystemCached(int $solarSystemId): bool
+    {
+        return $this->cache->getItem(self::SYSTEM_CACHE_KEY_PREFIX.$solarSystemId)->isHit();
+    }
+
+    public function fetchSystemKillmails(int $solarSystemId): SystemKillmails
+    {
+        $item = $this->cache->getItem(self::SYSTEM_CACHE_KEY_PREFIX.$solarSystemId);
+        if ($item->isHit()) {
+            return $item->get()['killmails'];
+        }
+
+        $this->assertNotBlocked();
+        $killmails = new SystemKillmails(
+            $this->clock->now()->getTimestamp(),
+            $this->parseSystemKillmails($this->download($this->baseUrl.\sprintf(self::SYSTEM_KILLMAILS_PATH, $solarSystemId))),
+        );
+        $item->set(['killmails' => $killmails])->expiresAfter(self::CACHE_LIFETIME_SECONDS);
+        $this->cache->save($item);
+
+        return $killmails;
+    }
+
+    /**
+     * @return list<PilotKillmail>
+     */
+    public function fetchKills(int $characterId): array
+    {
+        return $this->fetchPilotKillmails(self::KILLS_CACHE_KEY_PREFIX, self::KILLS_PATH, $characterId, false);
+    }
+
+    /**
+     * @return list<PilotKillmail>
+     */
+    public function fetchLosses(int $characterId): array
+    {
+        return $this->fetchPilotKillmails(self::LOSSES_CACHE_KEY_PREFIX, self::LOSSES_PATH, $characterId, true);
+    }
+
     public function fetchStats(int $characterId): ?PilotKillboardStats
     {
         $item = $this->cache->getItem(self::cacheKey($characterId));
@@ -48,11 +96,29 @@ final readonly class ZkillboardClient
         }
 
         $this->assertNotBlocked();
-        $stats = $this->parse($this->download($characterId));
+        $stats = $this->parse($this->download($this->baseUrl.\sprintf(self::STATS_PATH, $characterId)));
         $item->set(['stats' => $stats])->expiresAfter(self::CACHE_LIFETIME_SECONDS);
         $this->cache->save($item);
 
         return $stats;
+    }
+
+    /**
+     * @return list<PilotKillmail>
+     */
+    private function fetchPilotKillmails(string $cacheKeyPrefix, string $path, int $characterId, bool $pilotIsVictim): array
+    {
+        $item = $this->cache->getItem($cacheKeyPrefix.$characterId);
+        if ($item->isHit()) {
+            return $item->get()['killmails'];
+        }
+
+        $this->assertNotBlocked();
+        $killmails = $this->parsePilotKillmails($this->download($this->baseUrl.\sprintf($path, $characterId)), $characterId, $pilotIsVictim);
+        $item->set(['killmails' => $killmails])->expiresAfter(self::CACHE_LIFETIME_SECONDS);
+        $this->cache->save($item);
+
+        return $killmails;
     }
 
     private function assertNotBlocked(): void
@@ -76,10 +142,8 @@ final readonly class ZkillboardClient
     /**
      * @return array<mixed>
      */
-    private function download(int $characterId): array
+    private function download(string $url): array
     {
-        $url = $this->baseUrl.\sprintf(self::STATS_PATH, $characterId);
-
         try {
             $response = $this->httpClient->request('GET', $url, ['headers' => ['User-Agent' => self::USER_AGENT], 'max_redirects' => 0, 'timeout' => self::REQUEST_TIMEOUT_SECONDS]);
             $statusCode = $response->getStatusCode();
@@ -113,7 +177,7 @@ final readonly class ZkillboardClient
     {
         $header = $response->getHeaders(false)['retry-after'][0] ?? null;
 
-        return null !== $header && ctype_digit($header) ? (int) $header : self::DEFAULT_RETRY_AFTER_SECONDS;
+        return null !== $header && ctype_digit($header) ? min(self::MAXIMUM_RETRY_AFTER_SECONDS, (int) $header) : self::DEFAULT_RETRY_AFTER_SECONDS;
     }
 
     private function blockFor(int $retryAfterSeconds): void
@@ -121,6 +185,157 @@ final readonly class ZkillboardClient
         $item = $this->cache->getItem(self::BLOCKED_UNTIL_CACHE_KEY);
         $item->set($this->clock->now()->getTimestamp() + $retryAfterSeconds)->expiresAfter($retryAfterSeconds);
         $this->cache->save($item);
+    }
+
+    /**
+     * @param array<mixed> $payload
+     *
+     * @return list<SystemKillmail>
+     */
+    private function parseSystemKillmails(array $payload): array
+    {
+        if (!array_is_list($payload)) {
+            throw new \UnexpectedValueException('zKillboard returned system killmails that are not a list');
+        }
+
+        $killmails = [];
+        foreach ($payload as $entry) {
+            if (!\is_array($entry)) {
+                throw new \UnexpectedValueException('zKillboard returned a killmail that is not an object');
+            }
+            $killmails[] = new SystemKillmail(
+                $this->killedAt($entry['killmail_time'] ?? null),
+                $this->locationId($entry['zkb'] ?? null),
+                $this->attackers($entry['attackers'] ?? null),
+            );
+        }
+
+        return $killmails;
+    }
+
+    /**
+     * @param array<mixed> $payload
+     *
+     * @return list<PilotKillmail>
+     */
+    private function parsePilotKillmails(array $payload, int $characterId, bool $pilotIsVictim): array
+    {
+        if (!array_is_list($payload)) {
+            throw new \UnexpectedValueException('zKillboard returned pilot killmails that are not a list');
+        }
+
+        $killmails = [];
+        foreach ($payload as $entry) {
+            if (!\is_array($entry)) {
+                throw new \UnexpectedValueException('zKillboard returned a killmail that is not an object');
+            }
+            $attackers = $this->attackers($entry['attackers'] ?? null);
+            $victim = $entry['victim'] ?? null;
+            if (!\is_array($victim)) {
+                throw new \UnexpectedValueException('zKillboard returned a killmail without a "victim" object');
+            }
+            $killmails[] = new PilotKillmail(
+                $this->killedAt($entry['killmail_time'] ?? null),
+                \count($attackers),
+                $pilotIsVictim ? self::integer($victim['ship_type_id'] ?? null, 'victim.ship_type_id') : $this->attackerShipTypeId($entry['attackers'], $characterId),
+                $pilotIsVictim ? $this->highSlotTypeIds($victim['items'] ?? []) : [],
+                $this->solo($entry['zkb'] ?? null),
+                self::integer($entry['solar_system_id'] ?? null, 'solar_system_id'),
+            );
+        }
+
+        return $killmails;
+    }
+
+    private function attackerShipTypeId(mixed $attackers, int $characterId): ?int
+    {
+        foreach ($attackers as $attacker) {
+            if (($attacker['character_id'] ?? null) === $characterId && \array_key_exists('ship_type_id', $attacker)) {
+                return self::integer($attacker['ship_type_id'], 'ship_type_id');
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function highSlotTypeIds(mixed $items): array
+    {
+        if (!\is_array($items) || !array_is_list($items)) {
+            throw new \UnexpectedValueException('zKillboard returned a victim "items" that is not a list');
+        }
+
+        $typeIds = [];
+        foreach ($items as $item) {
+            if (!\is_array($item)) {
+                throw new \UnexpectedValueException('zKillboard returned an item that is not an object');
+            }
+            $flag = self::integer($item['flag'] ?? null, 'item.flag');
+            $typeId = self::integer($item['item_type_id'] ?? null, 'item_type_id');
+            if (self::FIRST_HIGH_SLOT_FLAG <= $flag && $flag <= self::LAST_HIGH_SLOT_FLAG) {
+                $typeIds[$typeId] = $typeId;
+            }
+        }
+
+        return array_values($typeIds);
+    }
+
+    private function killedAt(mixed $killmailTime): int
+    {
+        if (!\is_string($killmailTime)) {
+            throw new \UnexpectedValueException('zKillboard returned a killmail without a "killmail_time"');
+        }
+        try {
+            return (new \DateTimeImmutable($killmailTime))->getTimestamp();
+        } catch (\DateMalformedStringException $exception) {
+            throw new \UnexpectedValueException('zKillboard returned a "killmail_time" that is not a date', 0, $exception);
+        }
+    }
+
+    private function solo(mixed $zkb): bool
+    {
+        if (!\is_array($zkb) || !\is_bool($zkb['solo'] ?? null)) {
+            throw new \UnexpectedValueException('zKillboard returned a killmail without a boolean "zkb.solo"');
+        }
+
+        return $zkb['solo'];
+    }
+
+    private function locationId(mixed $zkb): ?int
+    {
+        if (!\is_array($zkb)) {
+            throw new \UnexpectedValueException('zKillboard returned a killmail without a "zkb" object');
+        }
+        if (!\array_key_exists('locationID', $zkb)) {
+            return null;
+        }
+
+        return self::integer($zkb['locationID'], 'zkb.locationID');
+    }
+
+    /**
+     * @return list<array{shipTypeId: ?int, weaponTypeId: ?int}>
+     */
+    private function attackers(mixed $attackers): array
+    {
+        if (!\is_array($attackers) || !array_is_list($attackers)) {
+            throw new \UnexpectedValueException('zKillboard returned a killmail without an "attackers" list');
+        }
+
+        $parsed = [];
+        foreach ($attackers as $attacker) {
+            if (!\is_array($attacker)) {
+                throw new \UnexpectedValueException('zKillboard returned an attacker that is not an object');
+            }
+            $parsed[] = [
+                'shipTypeId' => \array_key_exists('ship_type_id', $attacker) ? self::integer($attacker['ship_type_id'], 'ship_type_id') : null,
+                'weaponTypeId' => \array_key_exists('weapon_type_id', $attacker) ? self::integer($attacker['weapon_type_id'], 'weapon_type_id') : null,
+            ];
+        }
+
+        return $parsed;
     }
 
     /**

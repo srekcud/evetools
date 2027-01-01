@@ -37,6 +37,7 @@ final readonly class ProductionOpportunities
         private CachedCharacterSkillRepository $characterSkills,
         private TypeNameResolver $typeNames,
         private ProductionOpportunityRanker $ranker,
+        private OwnMarketPresenceReader $ownPresenceReader,
     ) {
     }
 
@@ -72,7 +73,8 @@ final readonly class ProductionOpportunities
         }
 
         $freeSlots = $this->freeSlotsOf($user);
-        $ranking = $this->ranker->rank($scanRowsByMarket, $this->contextFor($user, $scanRowsByMarket, $freeSlots, $capitalCap), $sort);
+        $ownPresence = $this->ownPresenceReader->of($user, $capitalStructure);
+        $ranking = $this->ranker->rank($scanRowsByMarket, $this->contextFor($user, $scanRowsByMarket, $freeSlots, $capitalCap, $ownPresence), $sort);
 
         return new ProductionOpportunitiesResult(
             $capitalCap,
@@ -81,6 +83,7 @@ final readonly class ProductionOpportunities
             null !== $salesFees,
             $ranking->unknownProductCount,
             $ranking->rows,
+            $ownPresence->charactersToReconnect,
         );
     }
 
@@ -112,7 +115,7 @@ final readonly class ProductionOpportunities
     /**
      * @param array<string, list<array<string, mixed>>> $scanRowsByMarket
      */
-    private function contextFor(User $user, array $scanRowsByMarket, ?FreeSlots $freeSlots, ?int $capitalCap): OpportunityContext
+    private function contextFor(User $user, array $scanRowsByMarket, ?FreeSlots $freeSlots, ?int $capitalCap, OwnMarketPresence $ownPresence): OpportunityContext
     {
         $manufacturingBlueprintIds = [];
         $reactionBlueprintIds = [];
@@ -137,6 +140,7 @@ final readonly class ProductionOpportunities
             $this->baseTimesOf($manufacturingBlueprintIds, $reactionBlueprintIds),
             $freeSlots,
             $capitalCap,
+            $ownPresence,
         );
     }
 

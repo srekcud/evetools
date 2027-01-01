@@ -12981,7 +12981,7 @@
                     }
                 },
                 "summary": "Decide buy or build for each intermediate of the project, from the base materials up",
-                "description": "Returns one row per base material and per intermediate with the build, Jita plus import and capital market options at their delivered cost, the recommended and the chosen option, and the totals of the recalculated plan. The optional buy and build query parameters (comma separated type ids) replace the stored choices for this reading only.",
+                "description": "Returns one row per base material and per intermediate with the build, Jita plus import and capital market options at their delivered cost, the recommended and the chosen option, and the totals of the recalculated plan. The optional buy and build query parameters (comma separated type ids) replace the stored choices for this reading only. The optional slotHourValue query parameter (ISK per slot hour, or realized for the reader's own ISK per hour of the last 30 days) adds the value of the slot hours of a build to its cost in the comparison; it is off by default and changes no plan.",
                 "parameters": [
                     {
                         "name": "projectId",
@@ -19958,6 +19958,114 @@
                 }
             }
         },
+        "/api/intel/alerts": {
+            "post": {
+                "operationId": "api_intelalerts_post",
+                "tags": [
+                    "Intel"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "IntelAlert resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IntelAlert.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IntelAlert"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Send a hostile intel report through the Web push and Discord channels of the pilot",
+                "description": "Send a hostile intel report through the Web push and Discord channels of the pilot",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new IntelAlert resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IntelAlert.IntelAlertInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IntelAlert.IntelAlertInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/intel/bridges": {
             "get": {
                 "operationId": "api_intelbridges_get",
@@ -20207,8 +20315,8 @@
                         "links": {}
                     }
                 },
-                "summary": "Identity, standing and zKillboard statistics of one pilot",
-                "description": "Identity, standing and zKillboard statistics of one pilot",
+                "summary": "Identity, standing, public character profile and zKillboard statistics of one pilot",
+                "description": "Identity, standing, public character profile and zKillboard statistics of one pilot",
                 "parameters": [
                     {
                         "name": "characterId",
@@ -20702,10 +20810,111 @@
                         "explode": true
                     },
                     {
+                        "name": "preference",
+                        "in": "query",
+                        "description": "Route kept beside the plain shortest one: shortest, safer (fewest low sec and null sec systems) or avoidHighSec",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "shortest",
+                                "safer",
+                                "avoidHighSec"
+                            ],
+                            "default": "shortest"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
                         "name": "avoid",
                         "in": "query",
                         "description": "Comma separated solar system ids, at most 50",
                         "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
+        "/api/intel/route-danger": {
+            "get": {
+                "operationId": "api_intelroute-danger_get",
+                "tags": [
+                    "Intel"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "IntelRouteDanger resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IntelRouteDanger.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IntelRouteDanger"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Gate camp hints read from the last hour of zKillboard killmails of solar systems",
+                "description": "Gate camp hints read from the last hour of zKillboard killmails of solar systems",
+                "parameters": [
+                    {
+                        "name": "ids",
+                        "in": "query",
+                        "description": "Comma separated solar system ids, at most 20",
+                        "required": true,
                         "deprecated": false,
                         "schema": {
                             "type": "string"
@@ -52235,6 +52444,7 @@
                     "sellShareOfDailyVolume",
                     "salesFeesKnown",
                     "unknownProductCount",
+                    "charactersToReconnect",
                     "rows"
                 ],
                 "properties": {
@@ -52280,6 +52490,12 @@
                         "default": 0,
                         "type": "integer"
                     },
+                    "charactersToReconnect": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
                     "rows": {
                         "type": "array",
                         "items": {
@@ -52299,7 +52515,9 @@
                                 "weeklyProfit",
                                 "iskPerSlotHour",
                                 "missingSkills",
-                                "groupHint"
+                                "groupHint",
+                                "ownOnSale",
+                                "ownPlannedUnsold"
                             ],
                             "properties": {
                                 "typeId": {
@@ -52396,6 +52614,12 @@
                                 },
                                 "groupHint": {
                                     "type": "boolean"
+                                },
+                                "ownOnSale": {
+                                    "type": "integer"
+                                },
+                                "ownPlannedUnsold": {
+                                    "type": "integer"
                                 }
                             }
                         }
@@ -52416,6 +52640,7 @@
                             "sellShareOfDailyVolume",
                             "salesFeesKnown",
                             "unknownProductCount",
+                            "charactersToReconnect",
                             "rows"
                         ],
                         "properties": {
@@ -52461,6 +52686,12 @@
                                 "default": 0,
                                 "type": "integer"
                             },
+                            "charactersToReconnect": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
                             "rows": {
                                 "type": "array",
                                 "items": {
@@ -52480,7 +52711,9 @@
                                         "weeklyProfit",
                                         "iskPerSlotHour",
                                         "missingSkills",
-                                        "groupHint"
+                                        "groupHint",
+                                        "ownOnSale",
+                                        "ownPlannedUnsold"
                                     ],
                                     "properties": {
                                         "typeId": {
@@ -52577,6 +52810,12 @@
                                         },
                                         "groupHint": {
                                             "type": "boolean"
+                                        },
+                                        "ownOnSale": {
+                                            "type": "integer"
+                                        },
+                                        "ownPlannedUnsold": {
+                                            "type": "integer"
                                         }
                                     }
                                 }
@@ -60739,6 +60978,57 @@
                 ],
                 "description": "Team, lifecycle phases, profit and engaged capital of each industry project of the connected pilot"
             },
+            "IntelAlert": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "default": "intel-alert",
+                        "type": "string"
+                    },
+                    "sent": {
+                        "default": false,
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "sent"
+                ]
+            },
+            "IntelAlert.IntelAlertInput": {
+                "type": "object",
+                "required": [
+                    "solarSystemId",
+                    "channel"
+                ],
+                "properties": {
+                    "solarSystemId": {},
+                    "hostileCount": {},
+                    "channel": {}
+                }
+            },
+            "IntelAlert.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "default": "intel-alert",
+                                "type": "string"
+                            },
+                            "sent": {
+                                "default": false,
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "sent"
+                        ]
+                    }
+                ]
+            },
             "IntelBridge": {
                 "type": "object",
                 "properties": {
@@ -61199,6 +61489,34 @@
                             }
                         }
                     },
+                    "profile": {
+                        "type": "object",
+                        "required": [
+                            "ageDays",
+                            "securityStatus",
+                            "recentCorporationCount"
+                        ],
+                        "properties": {
+                            "ageDays": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "securityStatus": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "recentCorporationCount": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    },
                     "zkillboard": {
                         "type": "object",
                         "required": [
@@ -61211,6 +61529,8 @@
                             "recentKills",
                             "topShips",
                             "hints",
+                            "hotdrop",
+                            "combat",
                             "url"
                         ],
                         "properties": {
@@ -61285,6 +61605,136 @@
                                     "type": "string"
                                 }
                             },
+                            "hotdrop": {
+                                "type": "object",
+                                "required": [
+                                    "state",
+                                    "retryAfterSeconds",
+                                    "hints",
+                                    "unknownHints"
+                                ],
+                                "properties": {
+                                    "state": {
+                                        "type": "string"
+                                    },
+                                    "retryAfterSeconds": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "hints": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "unknownHints": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "combat": {
+                                "type": "object",
+                                "required": [
+                                    "state",
+                                    "retryAfterSeconds",
+                                    "killCount",
+                                    "soloPercentage",
+                                    "averageGangSize",
+                                    "hourlyKills",
+                                    "systems",
+                                    "ships"
+                                ],
+                                "properties": {
+                                    "state": {
+                                        "type": "string"
+                                    },
+                                    "retryAfterSeconds": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "killCount": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "soloPercentage": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "averageGangSize": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "hourlyKills": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "systems": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "solarSystemId",
+                                                "solarSystemName",
+                                                "kills"
+                                            ],
+                                            "properties": {
+                                                "solarSystemId": {
+                                                    "type": "integer"
+                                                },
+                                                "solarSystemName": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "kills": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "ships": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "shipTypeId",
+                                                "shipName",
+                                                "kills"
+                                            ],
+                                            "properties": {
+                                                "shipTypeId": {
+                                                    "type": "integer"
+                                                },
+                                                "shipName": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "kills": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            },
                             "url": {
                                 "type": "string"
                             }
@@ -61295,6 +61745,7 @@
                     "corporation",
                     "alliance",
                     "standing",
+                    "profile",
                     "zkillboard"
                 ]
             },
@@ -61381,6 +61832,34 @@
                                     }
                                 }
                             },
+                            "profile": {
+                                "type": "object",
+                                "required": [
+                                    "ageDays",
+                                    "securityStatus",
+                                    "recentCorporationCount"
+                                ],
+                                "properties": {
+                                    "ageDays": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "securityStatus": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "recentCorporationCount": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            },
                             "zkillboard": {
                                 "type": "object",
                                 "required": [
@@ -61393,6 +61872,8 @@
                                     "recentKills",
                                     "topShips",
                                     "hints",
+                                    "hotdrop",
+                                    "combat",
                                     "url"
                                 ],
                                 "properties": {
@@ -61467,6 +61948,136 @@
                                             "type": "string"
                                         }
                                     },
+                                    "hotdrop": {
+                                        "type": "object",
+                                        "required": [
+                                            "state",
+                                            "retryAfterSeconds",
+                                            "hints",
+                                            "unknownHints"
+                                        ],
+                                        "properties": {
+                                            "state": {
+                                                "type": "string"
+                                            },
+                                            "retryAfterSeconds": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "hints": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "unknownHints": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "combat": {
+                                        "type": "object",
+                                        "required": [
+                                            "state",
+                                            "retryAfterSeconds",
+                                            "killCount",
+                                            "soloPercentage",
+                                            "averageGangSize",
+                                            "hourlyKills",
+                                            "systems",
+                                            "ships"
+                                        ],
+                                        "properties": {
+                                            "state": {
+                                                "type": "string"
+                                            },
+                                            "retryAfterSeconds": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "killCount": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "soloPercentage": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "averageGangSize": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
+                                            "hourlyKills": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "systems": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "solarSystemId",
+                                                        "solarSystemName",
+                                                        "kills"
+                                                    ],
+                                                    "properties": {
+                                                        "solarSystemId": {
+                                                            "type": "integer"
+                                                        },
+                                                        "solarSystemName": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "kills": {
+                                                            "type": "integer"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "ships": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "shipTypeId",
+                                                        "shipName",
+                                                        "kills"
+                                                    ],
+                                                    "properties": {
+                                                        "shipTypeId": {
+                                                            "type": "integer"
+                                                        },
+                                                        "shipName": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "kills": {
+                                                            "type": "integer"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
                                     "url": {
                                         "type": "string"
                                     }
@@ -61477,6 +62088,7 @@
                             "corporation",
                             "alliance",
                             "standing",
+                            "profile",
                             "zkillboard"
                         ]
                     }
@@ -62092,6 +62704,169 @@
                         "required": [
                             "shortest",
                             "retained"
+                        ]
+                    }
+                ]
+            },
+            "IntelRouteDanger": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "default": "route-danger",
+                        "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "systems": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "solarSystemId",
+                                "state",
+                                "hints",
+                                "killCount",
+                                "lastKillAt",
+                                "readAt"
+                            ],
+                            "properties": {
+                                "solarSystemId": {
+                                    "type": "integer"
+                                },
+                                "state": {
+                                    "type": "string",
+                                    "enum": [
+                                        "ready",
+                                        "pending",
+                                        "unknown"
+                                    ]
+                                },
+                                "hints": {
+                                    "type": [
+                                        "array",
+                                        "null"
+                                    ],
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "interdictor",
+                                            "smartbomb",
+                                            "gate_kill"
+                                        ]
+                                    }
+                                },
+                                "killCount": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "lastKillAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "readAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "retryAfterSeconds",
+                    "systems"
+                ]
+            },
+            "IntelRouteDanger.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "default": "route-danger",
+                                "type": "string"
+                            },
+                            "retryAfterSeconds": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "systems": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "solarSystemId",
+                                        "state",
+                                        "hints",
+                                        "killCount",
+                                        "lastKillAt",
+                                        "readAt"
+                                    ],
+                                    "properties": {
+                                        "solarSystemId": {
+                                            "type": "integer"
+                                        },
+                                        "state": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ready",
+                                                "pending",
+                                                "unknown"
+                                            ]
+                                        },
+                                        "hints": {
+                                            "type": [
+                                                "array",
+                                                "null"
+                                            ],
+                                            "items": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "interdictor",
+                                                    "smartbomb",
+                                                    "gate_kill"
+                                                ]
+                                            }
+                                        },
+                                        "killCount": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "lastKillAt": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "readAt": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "required": [
+                            "retryAfterSeconds",
+                            "systems"
                         ]
                     }
                 ]
@@ -86662,7 +87437,9 @@
                             "id",
                             "rows",
                             "totals",
-                            "boughtTypeIds"
+                            "boughtTypeIds",
+                            "slotHourValue",
+                            "slotHourUnavailableReason"
                         ],
                         "properties": {
                             "id": {
@@ -86753,7 +87530,9 @@
                                                         "structureId",
                                                         "missingData",
                                                         "perUnitIfSurplusReused",
-                                                        "coveragePercent"
+                                                        "coveragePercent",
+                                                        "slotHours",
+                                                        "slotCost"
                                                     ],
                                                     "properties": {
                                                         "total": {
@@ -86829,6 +87608,18 @@
                                                             ]
                                                         },
                                                         "coveragePercent": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotHours": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotCost": {
                                                             "type": [
                                                                 "number",
                                                                 "null"
@@ -86849,7 +87640,9 @@
                                                         "structureId",
                                                         "missingData",
                                                         "perUnitIfSurplusReused",
-                                                        "coveragePercent"
+                                                        "coveragePercent",
+                                                        "slotHours",
+                                                        "slotCost"
                                                     ],
                                                     "properties": {
                                                         "total": {
@@ -86925,6 +87718,18 @@
                                                             ]
                                                         },
                                                         "coveragePercent": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotHours": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotCost": {
                                                             "type": [
                                                                 "number",
                                                                 "null"
@@ -86945,7 +87750,9 @@
                                                         "structureId",
                                                         "missingData",
                                                         "perUnitIfSurplusReused",
-                                                        "coveragePercent"
+                                                        "coveragePercent",
+                                                        "slotHours",
+                                                        "slotCost"
                                                     ],
                                                     "properties": {
                                                         "total": {
@@ -87021,6 +87828,18 @@
                                                             ]
                                                         },
                                                         "coveragePercent": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotHours": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotCost": {
                                                             "type": [
                                                                 "number",
                                                                 "null"
@@ -87137,6 +87956,23 @@
                                 "items": {
                                     "type": "integer"
                                 }
+                            },
+                            "slotHourValue": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "slotHourUnavailableReason": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "isk_per_hour_unknown",
+                                    "isk_per_hour_not_positive",
+                                    null
+                                ]
                             }
                         }
                     },
@@ -87884,7 +88720,9 @@
                                     "id",
                                     "rows",
                                     "totals",
-                                    "boughtTypeIds"
+                                    "boughtTypeIds",
+                                    "slotHourValue",
+                                    "slotHourUnavailableReason"
                                 ],
                                 "properties": {
                                     "id": {
@@ -87975,7 +88813,9 @@
                                                                 "structureId",
                                                                 "missingData",
                                                                 "perUnitIfSurplusReused",
-                                                                "coveragePercent"
+                                                                "coveragePercent",
+                                                                "slotHours",
+                                                                "slotCost"
                                                             ],
                                                             "properties": {
                                                                 "total": {
@@ -88051,6 +88891,18 @@
                                                                     ]
                                                                 },
                                                                 "coveragePercent": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "slotHours": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "slotCost": {
                                                                     "type": [
                                                                         "number",
                                                                         "null"
@@ -88071,7 +88923,9 @@
                                                                 "structureId",
                                                                 "missingData",
                                                                 "perUnitIfSurplusReused",
-                                                                "coveragePercent"
+                                                                "coveragePercent",
+                                                                "slotHours",
+                                                                "slotCost"
                                                             ],
                                                             "properties": {
                                                                 "total": {
@@ -88147,6 +89001,18 @@
                                                                     ]
                                                                 },
                                                                 "coveragePercent": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "slotHours": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "slotCost": {
                                                                     "type": [
                                                                         "number",
                                                                         "null"
@@ -88167,7 +89033,9 @@
                                                                 "structureId",
                                                                 "missingData",
                                                                 "perUnitIfSurplusReused",
-                                                                "coveragePercent"
+                                                                "coveragePercent",
+                                                                "slotHours",
+                                                                "slotCost"
                                                             ],
                                                             "properties": {
                                                                 "total": {
@@ -88243,6 +89111,18 @@
                                                                     ]
                                                                 },
                                                                 "coveragePercent": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "slotHours": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "slotCost": {
                                                                     "type": [
                                                                         "number",
                                                                         "null"
@@ -88359,6 +89239,23 @@
                                         "items": {
                                             "type": "integer"
                                         }
+                                    },
+                                    "slotHourValue": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "slotHourUnavailableReason": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "isk_per_hour_unknown",
+                                            "isk_per_hour_not_positive",
+                                            null
+                                        ]
                                     }
                                 }
                             },
@@ -91936,7 +92833,9 @@
                     "id",
                     "rows",
                     "totals",
-                    "boughtTypeIds"
+                    "boughtTypeIds",
+                    "slotHourValue",
+                    "slotHourUnavailableReason"
                 ],
                 "properties": {
                     "id": {
@@ -92027,7 +92926,9 @@
                                                 "structureId",
                                                 "missingData",
                                                 "perUnitIfSurplusReused",
-                                                "coveragePercent"
+                                                "coveragePercent",
+                                                "slotHours",
+                                                "slotCost"
                                             ],
                                             "properties": {
                                                 "total": {
@@ -92103,6 +93004,18 @@
                                                     ]
                                                 },
                                                 "coveragePercent": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slotHours": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slotCost": {
                                                     "type": [
                                                         "number",
                                                         "null"
@@ -92123,7 +93036,9 @@
                                                 "structureId",
                                                 "missingData",
                                                 "perUnitIfSurplusReused",
-                                                "coveragePercent"
+                                                "coveragePercent",
+                                                "slotHours",
+                                                "slotCost"
                                             ],
                                             "properties": {
                                                 "total": {
@@ -92199,6 +93114,18 @@
                                                     ]
                                                 },
                                                 "coveragePercent": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slotHours": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slotCost": {
                                                     "type": [
                                                         "number",
                                                         "null"
@@ -92219,7 +93146,9 @@
                                                 "structureId",
                                                 "missingData",
                                                 "perUnitIfSurplusReused",
-                                                "coveragePercent"
+                                                "coveragePercent",
+                                                "slotHours",
+                                                "slotCost"
                                             ],
                                             "properties": {
                                                 "total": {
@@ -92295,6 +93224,18 @@
                                                     ]
                                                 },
                                                 "coveragePercent": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slotHours": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slotCost": {
                                                     "type": [
                                                         "number",
                                                         "null"
@@ -92411,6 +93352,23 @@
                         "items": {
                             "type": "integer"
                         }
+                    },
+                    "slotHourValue": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "slotHourUnavailableReason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "isk_per_hour_unknown",
+                            "isk_per_hour_not_positive",
+                            null
+                        ]
                     }
                 }
             },
@@ -92425,7 +93383,9 @@
                             "id",
                             "rows",
                             "totals",
-                            "boughtTypeIds"
+                            "boughtTypeIds",
+                            "slotHourValue",
+                            "slotHourUnavailableReason"
                         ],
                         "properties": {
                             "id": {
@@ -92516,7 +93476,9 @@
                                                         "structureId",
                                                         "missingData",
                                                         "perUnitIfSurplusReused",
-                                                        "coveragePercent"
+                                                        "coveragePercent",
+                                                        "slotHours",
+                                                        "slotCost"
                                                     ],
                                                     "properties": {
                                                         "total": {
@@ -92592,6 +93554,18 @@
                                                             ]
                                                         },
                                                         "coveragePercent": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotHours": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotCost": {
                                                             "type": [
                                                                 "number",
                                                                 "null"
@@ -92612,7 +93586,9 @@
                                                         "structureId",
                                                         "missingData",
                                                         "perUnitIfSurplusReused",
-                                                        "coveragePercent"
+                                                        "coveragePercent",
+                                                        "slotHours",
+                                                        "slotCost"
                                                     ],
                                                     "properties": {
                                                         "total": {
@@ -92688,6 +93664,18 @@
                                                             ]
                                                         },
                                                         "coveragePercent": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotHours": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotCost": {
                                                             "type": [
                                                                 "number",
                                                                 "null"
@@ -92708,7 +93696,9 @@
                                                         "structureId",
                                                         "missingData",
                                                         "perUnitIfSurplusReused",
-                                                        "coveragePercent"
+                                                        "coveragePercent",
+                                                        "slotHours",
+                                                        "slotCost"
                                                     ],
                                                     "properties": {
                                                         "total": {
@@ -92784,6 +93774,18 @@
                                                             ]
                                                         },
                                                         "coveragePercent": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotHours": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotCost": {
                                                             "type": [
                                                                 "number",
                                                                 "null"
@@ -92900,6 +93902,23 @@
                                 "items": {
                                     "type": "integer"
                                 }
+                            },
+                            "slotHourValue": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "slotHourUnavailableReason": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "isk_per_hour_unknown",
+                                    "isk_per_hour_not_positive",
+                                    null
+                                ]
                             }
                         }
                     }
@@ -101663,7 +102682,8 @@
                     "shoppingList",
                     "importsWithoutPlan",
                     "failedProducts",
-                    "missingPriceTypeIds"
+                    "missingPriceTypeIds",
+                    "incomingSources"
                 ],
                 "properties": {
                     "targetCount": {
@@ -101721,6 +102741,8 @@
                                                 "deficitCost",
                                                 "stage",
                                                 "sourceProductTypeId",
+                                                "inProduction",
+                                                "onSale",
                                                 "locations",
                                                 "suggestedProjectRuns",
                                                 "priceSources"
@@ -101790,6 +102812,12 @@
                                                         "integer",
                                                         "null"
                                                     ]
+                                                },
+                                                "inProduction": {
+                                                    "type": "integer"
+                                                },
+                                                "onSale": {
+                                                    "type": "integer"
                                                 },
                                                 "locations": {
                                                     "type": "array",
@@ -101972,6 +103000,8 @@
                                                 "deficitCost",
                                                 "stage",
                                                 "sourceProductTypeId",
+                                                "inProduction",
+                                                "onSale",
                                                 "locations",
                                                 "suggestedProjectRuns",
                                                 "priceSources"
@@ -102041,6 +103071,12 @@
                                                         "integer",
                                                         "null"
                                                     ]
+                                                },
+                                                "inProduction": {
+                                                    "type": "integer"
+                                                },
+                                                "onSale": {
+                                                    "type": "integer"
                                                 },
                                                 "locations": {
                                                     "type": "array",
@@ -102223,6 +103259,8 @@
                                                 "deficitCost",
                                                 "stage",
                                                 "sourceProductTypeId",
+                                                "inProduction",
+                                                "onSale",
                                                 "locations",
                                                 "suggestedProjectRuns",
                                                 "priceSources"
@@ -102292,6 +103330,12 @@
                                                         "integer",
                                                         "null"
                                                     ]
+                                                },
+                                                "inProduction": {
+                                                    "type": "integer"
+                                                },
+                                                "onSale": {
+                                                    "type": "integer"
                                                 },
                                                 "locations": {
                                                     "type": "array",
@@ -102474,6 +103518,8 @@
                                                 "deficitCost",
                                                 "stage",
                                                 "sourceProductTypeId",
+                                                "inProduction",
+                                                "onSale",
                                                 "locations",
                                                 "suggestedProjectRuns",
                                                 "priceSources"
@@ -102543,6 +103589,12 @@
                                                         "integer",
                                                         "null"
                                                     ]
+                                                },
+                                                "inProduction": {
+                                                    "type": "integer"
+                                                },
+                                                "onSale": {
+                                                    "type": "integer"
                                                 },
                                                 "locations": {
                                                     "type": "array",
@@ -102787,6 +103839,8 @@
                                 "deficitCost",
                                 "stage",
                                 "sourceProductTypeId",
+                                "inProduction",
+                                "onSale",
                                 "locations",
                                 "suggestedProjectRuns",
                                 "priceSources"
@@ -102856,6 +103910,12 @@
                                         "integer",
                                         "null"
                                     ]
+                                },
+                                "inProduction": {
+                                    "type": "integer"
+                                },
+                                "onSale": {
+                                    "type": "integer"
                                 },
                                 "locations": {
                                     "type": "array",
@@ -103131,6 +104191,32 @@
                                 }
                             }
                         }
+                    },
+                    "incomingSources": {
+                        "type": "object",
+                        "required": [
+                            "runningJobs",
+                            "sellOrders",
+                            "charactersToReconnect",
+                            "jobsWithUnknownOutput"
+                        ],
+                        "properties": {
+                            "runningJobs": {
+                                "type": "boolean"
+                            },
+                            "sellOrders": {
+                                "type": "boolean"
+                            },
+                            "charactersToReconnect": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "jobsWithUnknownOutput": {
+                                "type": "integer"
+                            }
+                        }
                     }
                 }
             },
@@ -103150,7 +104236,8 @@
                             "shoppingList",
                             "importsWithoutPlan",
                             "failedProducts",
-                            "missingPriceTypeIds"
+                            "missingPriceTypeIds",
+                            "incomingSources"
                         ],
                         "properties": {
                             "targetCount": {
@@ -103208,6 +104295,8 @@
                                                         "deficitCost",
                                                         "stage",
                                                         "sourceProductTypeId",
+                                                        "inProduction",
+                                                        "onSale",
                                                         "locations",
                                                         "suggestedProjectRuns",
                                                         "priceSources"
@@ -103277,6 +104366,12 @@
                                                                 "integer",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "inProduction": {
+                                                            "type": "integer"
+                                                        },
+                                                        "onSale": {
+                                                            "type": "integer"
                                                         },
                                                         "locations": {
                                                             "type": "array",
@@ -103459,6 +104554,8 @@
                                                         "deficitCost",
                                                         "stage",
                                                         "sourceProductTypeId",
+                                                        "inProduction",
+                                                        "onSale",
                                                         "locations",
                                                         "suggestedProjectRuns",
                                                         "priceSources"
@@ -103528,6 +104625,12 @@
                                                                 "integer",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "inProduction": {
+                                                            "type": "integer"
+                                                        },
+                                                        "onSale": {
+                                                            "type": "integer"
                                                         },
                                                         "locations": {
                                                             "type": "array",
@@ -103710,6 +104813,8 @@
                                                         "deficitCost",
                                                         "stage",
                                                         "sourceProductTypeId",
+                                                        "inProduction",
+                                                        "onSale",
                                                         "locations",
                                                         "suggestedProjectRuns",
                                                         "priceSources"
@@ -103779,6 +104884,12 @@
                                                                 "integer",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "inProduction": {
+                                                            "type": "integer"
+                                                        },
+                                                        "onSale": {
+                                                            "type": "integer"
                                                         },
                                                         "locations": {
                                                             "type": "array",
@@ -103961,6 +105072,8 @@
                                                         "deficitCost",
                                                         "stage",
                                                         "sourceProductTypeId",
+                                                        "inProduction",
+                                                        "onSale",
                                                         "locations",
                                                         "suggestedProjectRuns",
                                                         "priceSources"
@@ -104030,6 +105143,12 @@
                                                                 "integer",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "inProduction": {
+                                                            "type": "integer"
+                                                        },
+                                                        "onSale": {
+                                                            "type": "integer"
                                                         },
                                                         "locations": {
                                                             "type": "array",
@@ -104274,6 +105393,8 @@
                                         "deficitCost",
                                         "stage",
                                         "sourceProductTypeId",
+                                        "inProduction",
+                                        "onSale",
                                         "locations",
                                         "suggestedProjectRuns",
                                         "priceSources"
@@ -104343,6 +105464,12 @@
                                                 "integer",
                                                 "null"
                                             ]
+                                        },
+                                        "inProduction": {
+                                            "type": "integer"
+                                        },
+                                        "onSale": {
+                                            "type": "integer"
                                         },
                                         "locations": {
                                             "type": "array",
@@ -104616,6 +105743,32 @@
                                                 "type": "number"
                                             }
                                         }
+                                    }
+                                }
+                            },
+                            "incomingSources": {
+                                "type": "object",
+                                "required": [
+                                    "runningJobs",
+                                    "sellOrders",
+                                    "charactersToReconnect",
+                                    "jobsWithUnknownOutput"
+                                ],
+                                "properties": {
+                                    "runningJobs": {
+                                        "type": "boolean"
+                                    },
+                                    "sellOrders": {
+                                        "type": "boolean"
+                                    },
+                                    "charactersToReconnect": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "jobsWithUnknownOutput": {
+                                        "type": "integer"
                                     }
                                 }
                             }

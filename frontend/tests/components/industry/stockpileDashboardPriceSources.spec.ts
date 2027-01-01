@@ -29,7 +29,7 @@ const MEXALLON_TARGET: StockpileItemStatus = {
   stockValue: 200,
   deficit: 6,
   deficitCost: 300,
-  sourceProductTypeId: null,
+  sourceProductTypeId: null, inProduction: 0, onSale: 0,
   locations: [],
   suggestedProjectRuns: null,
 }
@@ -51,11 +51,12 @@ const PRICED_STOCKPILE: StockpileStatus = {
     estOutput: { ready: 0, total: 0, readyNames: [] },
   },
   shoppingList: [
-    { typeId: MEXALLON_TYPE_ID, typeName: 'Mexallon', stage: 'raw_material', stock: 4, id: 'item-1', remainingTargetQuantity: 10, status: 'critical', unitPrice: null, stockValue: null, sourceProductTypeId: null, locations: [], suggestedProjectRuns: null, priceSources: { stock: null, deficit: null }, targetQuantity: 10, deficit: 6, deficitCost: 300, percent: 40 },
+    { typeId: MEXALLON_TYPE_ID, typeName: 'Mexallon', stage: 'raw_material', stock: 4, id: 'item-1', remainingTargetQuantity: 10, status: 'critical', unitPrice: null, stockValue: null, sourceProductTypeId: null, inProduction: 0, onSale: 0, locations: [], suggestedProjectRuns: null, priceSources: { stock: null, deficit: null }, targetQuantity: 10, deficit: 6, deficitCost: 300, percent: 40 },
   ],
   importsWithoutPlan: [],
   failedProducts: [],
   missingPriceTypeIds: [],
+  incomingSources: { runningJobs: false, sellOrders: false, charactersToReconnect: [], jobsWithUnknownOutput: 0 },
 }
 
 const PARTIAL_DEFICIT_PRICE_SOURCES: StockpilePriceSources = {
@@ -78,6 +79,7 @@ const STOCKPILE_WITH_UNKNOWN_AMOUNTS: StockpileStatus = {
   kpis: { ...PRICED_STOCKPILE.kpis, totalInvested: null },
   shoppingList: [{ ...present(PRICED_STOCKPILE.shoppingList[0]), deficitCost: null }],
   missingPriceTypeIds: [MEXALLON_TYPE_ID],
+  incomingSources: { runningJobs: false, sellOrders: false, charactersToReconnect: [], jobsWithUnknownOutput: 0 },
 }
 
 async function mountDashboard(status: StockpileStatus) {

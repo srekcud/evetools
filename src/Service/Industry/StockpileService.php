@@ -17,6 +17,7 @@ use App\Repository\IndustryStockpileImportRepository;
 use App\Repository\IndustryStockpileTargetRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Service\Industry\Stock\AssetsReadState;
+use App\Service\Industry\Stock\IncomingStock;
 use App\Service\Industry\Stock\PersonalStockReader;
 use App\Service\JitaMarketService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -147,10 +148,11 @@ class StockpileService
     /**
      * Compute the full stockpile status with KPIs for a user.
      *
-     * @return array{targetCount: int, assetsReadState: AssetsReadState|null, stages: array<string, array{items: list<array{id: string, typeId: int, typeName: string, targetQuantity: int, remainingTargetQuantity: int, stock: int, percent: float, status: string, unitPrice: float|null, stockValue: float|null, deficit: int, deficitCost: float|null, stage: string, sourceProductTypeId: int|null, locations: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>, suggestedProjectRuns: int|null, priceSources: array{stock: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null, deficit: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null}}>, totalValue: float|null, healthPercent: float}>, kpis: array{pipelineHealth: float, totalInvested: float|null, bottleneck: array<string, mixed>|null, estOutput: array{ready: int, total: int, readyNames: list<string>}}, shoppingList: list<array<string, mixed>>, importsWithoutPlan: list<int>, failedProducts: list<array{typeId: int, reason: string}>, missingPriceTypeIds: list<int>, priceSources: array{stockValue: array{market: string, side: string, method: string, coveragePercent: ?float}|null, deficitCost: array{market: string, side: string, method: string, coveragePercent: ?float}|null}}
+     * @return array{targetCount: int, assetsReadState: AssetsReadState|null, stages: array<string, array{items: list<array{id: string, typeId: int, typeName: string, targetQuantity: int, remainingTargetQuantity: int, stock: int, percent: float, status: string, unitPrice: float|null, stockValue: float|null, deficit: int, deficitCost: float|null, stage: string, sourceProductTypeId: int|null, inProduction: int, onSale: int, locations: list<array{locationId: int, locationName: string, systemName: string|null, quantity: int}>, suggestedProjectRuns: int|null, priceSources: array{stock: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null, deficit: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null}}>, totalValue: float|null, healthPercent: float}>, kpis: array{pipelineHealth: float, totalInvested: float|null, bottleneck: array<string, mixed>|null, estOutput: array{ready: int, total: int, readyNames: list<string>}}, shoppingList: list<array<string, mixed>>, importsWithoutPlan: list<int>, failedProducts: list<array{typeId: int, reason: string}>, missingPriceTypeIds: list<int>, priceSources: array{stockValue: array{market: string, side: string, method: string, coveragePercent: ?float}|null, deficitCost: array{market: string, side: string, method: string, coveragePercent: ?float}|null}}
      */
-    public function getStockpileStatus(User $user): array
+    public function getStockpileStatus(User $user, ?IncomingStock $incoming = null): array
     {
+        $incoming ??= IncomingStock::none();
         $targets = $this->targetRepository->findByUser($user);
 
         if (empty($targets)) {
@@ -174,12 +176,15 @@ class StockpileService
 
         $personalStock = $this->personalStock->of($user);
         $stockData = $personalStock->locationsByTypeId;
-        $assetQuantities = array_map(fn (array $data) => $data['total'], $stockData);
-        $startingStockReduction = $this->reduceTargetsByStartingStock($user, $targets, $assetQuantities);
+        $countedQuantities = array_map(fn (array $data) => $data['total'], $stockData);
+        foreach ($incoming->typeIds() as $incomingTypeId) {
+            $countedQuantities[$incomingTypeId] = ($countedQuantities[$incomingTypeId] ?? 0) + $incoming->unitsOf($incomingTypeId);
+        }
+        $startingStockReduction = $this->reduceTargetsByStartingStock($user, $targets, $countedQuantities);
         $remainingTargetQuantities = $startingStockReduction['remainingTargetQuantities'];
         $quotes = WeightedSellQuotes::read(
             $this->jitaMarketService,
-            $this->statusQuoteRequests($targets, $assetQuantities, $remainingTargetQuantities),
+            $this->statusQuoteRequests($targets, $countedQuantities, $remainingTargetQuantities),
         );
 
         // Build computed items grouped by stage
@@ -195,7 +200,7 @@ class StockpileService
 
         foreach ($targets as $target) {
             $tid = $target->getTypeId();
-            $stock = $assetQuantities[$tid] ?? 0;
+            $stock = $countedQuantities[$tid] ?? 0;
             $remainingTargetQty = $remainingTargetQuantities[$tid];
             $percent = $remainingTargetQty > 0
                 ? min(self::FULL_PERMILLE, intdiv($stock * self::FULL_PERMILLE, $remainingTargetQty)) / self::PERMILLE_PER_PERCENT
@@ -240,6 +245,8 @@ class StockpileService
                 'deficitCost' => $deficitCost === null ? null : round($deficitCost, 2),
                 'stage' => $target->getStage(),
                 'sourceProductTypeId' => $target->getSourceProductTypeId(),
+                'inProduction' => $incoming->inProductionOf($tid),
+                'onSale' => $incoming->onSaleOf($tid),
                 'locations' => $stockData[$tid]['locations'] ?? [],
                 'suggestedProjectRuns' => $percent < self::LOW_TARGET_PERCENT ? $this->runsCoveringDeficit($tid, $deficit) : null,
                 'priceSources' => ['stock' => $stockSource, 'deficit' => $deficitSource],
@@ -298,7 +305,7 @@ class StockpileService
         }
 
         // KPI: estimated output
-        $estOutput = $this->computeEstOutput($targets, $assetQuantities, $remainingTargetQuantities);
+        $estOutput = $this->computeEstOutput($targets, $countedQuantities, $remainingTargetQuantities);
 
         $sortedMissingPriceTypeIds = array_values($missingPriceTypeIds);
         sort($sortedMissingPriceTypeIds);
@@ -359,16 +366,16 @@ class StockpileService
 
     /**
      * @param IndustryStockpileTarget[] $targets
-     * @param array<int, int> $assetQuantities
+     * @param array<int, int> $countedQuantities
      * @param array<int, int> $remainingTargetQuantities
      * @return list<array{typeId: int, quantity: int}>
      */
-    private function statusQuoteRequests(array $targets, array $assetQuantities, array $remainingTargetQuantities): array
+    private function statusQuoteRequests(array $targets, array $countedQuantities, array $remainingTargetQuantities): array
     {
         $requests = [];
         foreach ($targets as $target) {
             $typeId = $target->getTypeId();
-            $stock = $assetQuantities[$typeId] ?? 0;
+            $stock = $countedQuantities[$typeId] ?? 0;
             $deficit = max(0, $remainingTargetQuantities[$typeId] - $stock);
             foreach ([$stock, $deficit] as $quantity) {
                 if ($quantity > 0) {
@@ -413,10 +420,10 @@ class StockpileService
 
     /**
      * @param IndustryStockpileTarget[] $targets
-     * @param array<int, int> $assetQuantities
+     * @param array<int, int> $countedQuantities
      * @return array{remainingTargetQuantities: array<int, int>, importsWithoutPlan: list<int>, failedProducts: list<array{typeId: int, reason: string}>}
      */
-    private function reduceTargetsByStartingStock(User $user, array $targets, array $assetQuantities): array
+    private function reduceTargetsByStartingStock(User $user, array $targets, array $countedQuantities): array
     {
         $stockpileImports = $this->importRepository->findByUserInCreationOrder($user);
         $importedProductTypeIds = array_map(static fn (IndustryStockpileImport $i): int => $i->getProductTypeId(), $stockpileImports);
@@ -425,7 +432,7 @@ class StockpileService
             $stockpileImports,
             static fn (IndustryStockpileImport $i): bool => in_array($i->getProductTypeId(), $targetSourceProductTypeIds, true),
         ));
-        $reduction = $this->startingStockReducer->reduce($importsWithTargets, $assetQuantities, $user);
+        $reduction = $this->startingStockReducer->reduce($importsWithTargets, $countedQuantities, $user);
 
         $remainingTargetQuantities = [];
         $importsWithoutPlan = [];
@@ -530,11 +537,11 @@ class StockpileService
 
     /**
      * @param IndustryStockpileTarget[] $targets
-     * @param array<int, int> $assetQuantities
+     * @param array<int, int> $countedQuantities
      * @param array<int, int> $remainingTargetQuantities
      * @return array{ready: int, total: int, readyNames: list<string>}
      */
-    private function computeEstOutput(array $targets, array $assetQuantities, array $remainingTargetQuantities): array
+    private function computeEstOutput(array $targets, array $countedQuantities, array $remainingTargetQuantities): array
     {
         // Group targets by sourceProductTypeId
         $bySource = [];
@@ -558,13 +565,13 @@ class StockpileService
         foreach ($finalProducts as [$finalProduct, $source]) {
             $upstreamMet = true;
             foreach ($bySource[$source] as $target) {
-                if ($target !== $finalProduct && !$this->isRemainingTargetMet($target, $assetQuantities, $remainingTargetQuantities)) {
+                if ($target !== $finalProduct && !$this->isRemainingTargetMet($target, $countedQuantities, $remainingTargetQuantities)) {
                     $upstreamMet = false;
                     break;
                 }
             }
 
-            if ($upstreamMet || $this->isRemainingTargetMet($finalProduct, $assetQuantities, $remainingTargetQuantities)) {
+            if ($upstreamMet || $this->isRemainingTargetMet($finalProduct, $countedQuantities, $remainingTargetQuantities)) {
                 $ready++;
                 $readyNames[] = $finalProduct->getTypeName();
             }
@@ -574,11 +581,11 @@ class StockpileService
     }
 
     /**
-     * @param array<int, int> $assetQuantities
+     * @param array<int, int> $countedQuantities
      * @param array<int, int> $remainingTargetQuantities
      */
-    private function isRemainingTargetMet(IndustryStockpileTarget $target, array $assetQuantities, array $remainingTargetQuantities): bool
+    private function isRemainingTargetMet(IndustryStockpileTarget $target, array $countedQuantities, array $remainingTargetQuantities): bool
     {
-        return ($assetQuantities[$target->getTypeId()] ?? 0) >= $remainingTargetQuantities[$target->getTypeId()];
+        return ($countedQuantities[$target->getTypeId()] ?? 0) >= $remainingTargetQuantities[$target->getTypeId()];
     }
 }

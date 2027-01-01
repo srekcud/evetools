@@ -175,6 +175,15 @@ function onDeleteTarget(targetId: string): void {
                   </template>
                 </HudTooltip>
               </div>
+              <span
+                v-if="item.inProduction > 0 || item.onSale > 0"
+                class="font-mono text-xs text-slate-500"
+                data-testid="stockpile-incoming-breakdown"
+              >
+                <template v-if="item.inProduction > 0">{{ t('industry.stockpile.incoming.inProduction', { count: formatNumber(item.inProduction, 0) }) }}</template>
+                <template v-if="item.inProduction > 0 && item.onSale > 0"> · </template>
+                <template v-if="item.onSale > 0">{{ t('industry.stockpile.incoming.onSale', { count: formatNumber(item.onSale, 0) }) }}</template>
+              </span>
               <!-- Final product status -->
               <span
                 v-if="isFinalProduct && item.percent >= 100"

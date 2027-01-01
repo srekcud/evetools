@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Functional\Api\Industry\Project;
 
 use App\Constant\EveConstants;
+use App\Entity\CachedCharacterSkill;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryStructureConfig;
 use App\Entity\IndustryUserSettings;
@@ -221,6 +222,97 @@ final class ProjectSourcingDecisionsApiTest extends WebTestCase
         $this->request('GET', $uri);
         self::assertResponseStatusCodeSame(200);
         self::assertSame(self::TRITANIUM_DEMAND_WITH_THE_RAISED_RECIPE, $this->rowOf(self::TRITANIUM_TYPE_ID)['quantity']);
+    }
+
+    #[Group('issue-2217')]
+    public function testAnEnteredSlotHourValueOutweighingTheSavingMakesTheRecommendationBuyAndShowsTheHoursAndTheirCost(): void
+    {
+        $this->cacheTheOwnerSkillsAtLevel(0);
+
+        $this->actAs($this->owner);
+        $this->request('GET', $this->sourcingDecisionsUri($this->ishtarBatch->getId()->toRfc4122()).'?slotHourValue=100000000');
+
+        self::assertResponseStatusCodeSame(200);
+        $body = $this->responseJson();
+        self::assertSame(100_000_000.0, (float) $body['slotHourValue']);
+        self::assertNull($body['slotHourUnavailableReason']);
+        $component = $this->rowOf(self::RAM_STARSHIP_TECH_TYPE_ID);
+        $build = $component['options']['build'];
+        self::assertGreaterThan(0.0, $build['slotHours']);
+        self::assertEqualsWithDelta($build['slotHours'] * 100_000_000.0, $build['slotCost'], 1_000.0);
+        self::assertSame('jita', $component['recommended']);
+        self::assertTrue($component['bought']);
+        self::assertSame([self::RAM_STARSHIP_TECH_TYPE_ID], $body['boughtTypeIds']);
+    }
+
+    #[Group('issue-2217')]
+    public function testWithoutTheSlotHourValueNothingChangesAndTheSlotFiguresAreNull(): void
+    {
+        $this->cacheTheOwnerSkillsAtLevel(0);
+
+        $this->actAs($this->owner);
+        $this->request('GET', $this->sourcingDecisionsUri($this->ishtarBatch->getId()->toRfc4122()));
+
+        self::assertResponseStatusCodeSame(200);
+        $body = $this->responseJson();
+        self::assertNull($body['slotHourValue']);
+        self::assertNull($body['slotHourUnavailableReason']);
+        $component = $this->rowOf(self::RAM_STARSHIP_TECH_TYPE_ID);
+        self::assertNull($component['options']['build']['slotHours']);
+        self::assertNull($component['options']['build']['slotCost']);
+        self::assertSame('build', $component['recommended']);
+    }
+
+    #[Group('issue-2217')]
+    public function testWithoutAnyCachedSkillTheHoursAreUnknownAndTheComparisonStaysInIsk(): void
+    {
+        $this->actAs($this->owner);
+        $this->request('GET', $this->sourcingDecisionsUri($this->ishtarBatch->getId()->toRfc4122()).'?slotHourValue=100000000');
+
+        self::assertResponseStatusCodeSame(200);
+        $component = $this->rowOf(self::RAM_STARSHIP_TECH_TYPE_ID);
+        self::assertNull($component['options']['build']['slotHours']);
+        self::assertNull($component['options']['build']['slotCost']);
+        self::assertSame('build', $component['recommended']);
+    }
+
+    #[Group('issue-2217')]
+    public function testARealizedValueWithoutAnyCompletedProjectIsUnavailableNeverZero(): void
+    {
+        $this->cacheTheOwnerSkillsAtLevel(0);
+
+        $this->actAs($this->owner);
+        $this->request('GET', $this->sourcingDecisionsUri($this->ishtarBatch->getId()->toRfc4122()).'?slotHourValue=realized');
+
+        self::assertResponseStatusCodeSame(200);
+        $body = $this->responseJson();
+        self::assertNull($body['slotHourValue']);
+        self::assertSame('isk_per_hour_unknown', $body['slotHourUnavailableReason']);
+        self::assertSame('build', $this->rowOf(self::RAM_STARSHIP_TECH_TYPE_ID)['recommended']);
+    }
+
+    #[Group('issue-2217')]
+    public function testASlotHourValueThatIsNotAPositiveNumberIsRefused(): void
+    {
+        $this->actAs($this->owner);
+        $this->request('GET', $this->sourcingDecisionsUri($this->ishtarBatch->getId()->toRfc4122()).'?slotHourValue=-5');
+
+        self::assertResponseStatusCodeSame(400);
+    }
+
+    private function cacheTheOwnerSkillsAtLevel(int $level): void
+    {
+        foreach ([CachedCharacterSkill::SKILL_INDUSTRY, CachedCharacterSkill::SKILL_ADVANCED_INDUSTRY] as $skillId) {
+            $this->em->persist(
+                (new CachedCharacterSkill())
+                    ->setCharacter($this->owner->getCharacters()->first())
+                    ->setSkillId($skillId)
+                    ->setLevel($level)
+                    ->setIsManual(false)
+                    ->setCachedAt(new \DateTimeImmutable()),
+            );
+        }
+        $this->em->flush();
     }
 
     private function assertTheComponentIsBoughtAndItsJobIsGone(): void

@@ -18,6 +18,7 @@ final readonly class DeliveredSourcingPlanner
         private StructureMarketPrices $structureMarketPrices,
         private ItemVolumes $itemVolumes,
         private WorkTypeClassifier $workTypeClassifier,
+        private ?BuildSlotHours $buildSlotHours = null,
     ) {
     }
 
@@ -36,9 +37,10 @@ final readonly class DeliveredSourcingPlanner
         array $targetProductTypeIds,
         array $buys = [],
         array $markets = [],
+        ?SlotHourPricing $slotHourPricing = null,
     ): DeliveredSourcing {
         $universe = SourcingUniverse::of($allBuiltPlan);
-        $valuation = $this->valuationOf($universe, $favoriteSystems, $marketStructureId, $marketStructureSolarSystemId, $buys, $markets);
+        $valuation = $this->valuationOf($universe, $favoriteSystems, $marketStructureId, $marketStructureSolarSystemId, $buys, $markets, $slotHourPricing);
 
         $boughtTypeIds = [];
         foreach ($universe->builtTypeIds as $typeId) {
@@ -64,7 +66,7 @@ final readonly class DeliveredSourcingPlanner
      * @param array<int, bool>         $buys
      * @param array<int, SourcingSide> $markets
      */
-    private function valuationOf(SourcingUniverse $universe, FavoriteSystems $favoriteSystems, ?int $marketStructureId, ?int $marketSolarSystemId, array $buys, array $markets): SourcingValuation
+    private function valuationOf(SourcingUniverse $universe, FavoriteSystems $favoriteSystems, ?int $marketStructureId, ?int $marketSolarSystemId, array $buys, array $markets, ?SlotHourPricing $slotHourPricing): SourcingValuation
     {
         $typeIds = $universe->consumedTypeIds();
         $demands = [];
@@ -87,6 +89,7 @@ final readonly class DeliveredSourcingPlanner
             $marketSolarSystemId,
             $buys,
             $markets,
+            null === $slotHourPricing || null === $this->buildSlotHours ? null : new SlotHourMeasure($slotHourPricing, $this->buildSlotHours, $this->blueprints),
         );
     }
 

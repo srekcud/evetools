@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import IntelLocalScanPanel from '@/components/intel/IntelLocalScanPanel.vue'
 import IntelModuleTabs from '@/components/intel/IntelModuleTabs.vue'
 import IntelPilotCard from '@/components/intel/IntelPilotCard.vue'
 import IntelPilotsTable from '@/components/intel/IntelPilotsTable.vue'
@@ -71,6 +72,9 @@ onMounted(() => void ensureStarted())
     <div>
       <IntelModuleTabs active="pilots" />
       <IntelReaderNotice />
+      <div class="mb-4">
+        <IntelLocalScanPanel />
+      </div>
       <div class="mb-3 flex flex-wrap items-center gap-2.5">
         <IntelSegmented v-model="period" :options="periodOptions" :aria-label="t('intel.pilots.period')" />
         <input v-model="query" type="search" :aria-label="t('intel.pilots.search')" :placeholder="t('intel.pilots.search')" :class="[FIELD_CLASS, 'w-60']" />

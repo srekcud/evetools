@@ -2662,6 +2662,15 @@
         "buildable": "constructibles"
       },
       "locationBreakdown": "Répartition par lieu",
+      "incoming": {
+        "title": "Compter comme stock",
+        "runningJobs": "Sortie des jobs en cours",
+        "sellOrders": "Ordres de vente ouverts",
+        "inProduction": "{count} en production",
+        "onSale": "{count} en vente",
+        "charactersToReconnect": "Les ordres de vente de {names} ne peuvent pas être lus : reconnectez-les pour compter leurs ordres.",
+        "jobsWithUnknownOutput": "{count} job(s) en cours produisent un objet absent des données du jeu et ne sont pas comptés."
+      },
       "assetsBanner": {
         "neverSynced": "Vos assets n'ont jamais été synchronisés : le stock ci-dessous est vide ou incomplet.",
         "stale": "Votre dernière synchronisation des assets date de plus de {hours} h : le stock ci-dessous peut être périmé.",
@@ -2782,9 +2791,12 @@
         "slots": "Slots inconnus"
       },
       "unknownCount": "{count} produits écartés : données manquantes",
+      "ownOnSale": "{count} déjà en vente",
+      "ownPlanned": "{count} prévues dans vos projets",
+      "ordersUnknown": "Les ordres de vente de {names} ne sont pas lisibles : reconnectez-les, les unités qu'ils vendent déjà ne sont pas déduites",
       "feesUnknown": "Frais du vendeur inconnus : synchronisez les compétences et standings de votre personnage principal",
       "empty": "Aucun produit rentable à produire pour le moment",
-      "footnote": "* Profit par semaine si tout est vendu au prix actuel, net des frais du vendeur. Quantité = la plus petite des limites : marché (10 % du volume quotidien × 7), capital (plafond ÷ coût unitaire), slots (slots libres × 168 h ÷ temps par unité)."
+      "footnote": "* Profit par semaine si tout est vendu au prix actuel, net des frais du vendeur. Quantité = la plus petite des limites : marché (10 % du volume quotidien × 7, moins les unités que vous vendez déjà ou prévoyez d'y vendre), capital (plafond ÷ coût unitaire), slots (slots libres × 168 h ÷ temps par unité)."
     },
     "sellMarkets": {
       "title": "Où vendre",
@@ -4047,11 +4059,12 @@
       "mining_operation": "Opérations de minage",
       "moon_chunk": "Chunks lunaires",
       "donation": "Dons reçus",
+      "intel": "Alertes Intel",
       "sde_build": "Build SDE"
     },
     "discord": {
       "title": "Discord",
-      "help": "L'URL du webhook est un secret : elle est chiffrée et ne s'affiche plus jamais. Seules les alertes d'industrie planétaire sont envoyées sur Discord.",
+      "help": "L'URL du webhook est un secret : elle est chiffrée et ne s'affiche plus jamais. Seules les alertes d'industrie planétaire et les alertes Intel sont envoyées sur Discord.",
       "urlLabel": "URL du webhook",
       "configured": "Configuré",
       "notConfigured": "Non configuré",
@@ -4376,6 +4389,19 @@
             "confirmToBuild": "{name} sera fabriqué au lieu d'être acheté. La BOM sera recalculée ; une ligne qui a un job lié, un achat ou un apport ne peut pas être retirée.",
             "confirm": "Confirmer",
             "error": "Le composant n'a pas pu être basculé"
+          },
+          "slotHour": {
+            "toggle": "Compter la valeur d'une heure de slot dans la comparaison",
+            "realized": "Mon ISK/h réalisé (30 jours)",
+            "entered": "Valeur saisie",
+            "inputLabel": "ISK par heure de slot",
+            "apply": "Appliquer",
+            "figure": "slot : {hours} h × {value}/h = {cost}",
+            "hoursUnknown": "heures de slot inconnues (compétences non synchronisées)",
+            "unavailable": {
+              "isk_per_hour_unknown": "Votre ISK/h réalisé est inconnu : la comparaison reste en ISK.",
+              "isk_per_hour_not_positive": "Votre ISK/h réalisé n'est pas positif : la comparaison reste en ISK."
+            }
           }
         },
         "fields": {
@@ -8239,6 +8265,12 @@
       "to": "Arrivée",
       "useBridges": "Utiliser les ponts",
       "avoidFlagged": "Éviter les systèmes signalés",
+      "preference": {
+        "label": "Préférence de route",
+        "shortest": "Plus court",
+        "safer": "Plus sûr",
+        "avoidHighSec": "Éviter la haute sécurité"
+      },
       "noDeparture": "Choisissez un système de départ ou localisez un de vos personnages.",
       "pickDestination": "Choisissez une arrivée.",
       "loading": "Calcul de l'itinéraire...",
@@ -8251,6 +8283,16 @@
       "includingBridges": "dont {count} pont | dont {count} pont | dont {count} ponts",
       "reason": "passe par {system} : {count} hostile il y a {minutes} min | passe par {system} : {count} hostile il y a {minutes} min | passe par {system} : {count} hostiles il y a {minutes} min",
       "reasonUnknownCount": "passe par {system} : hostiles il y a {minutes} min",
+      "traffic": "{system} : dernière heure, {ships} vaisseaux et {pods} capsules détruits, {jumps} sauts",
+      "trafficUnknown": "Les kills et les sauts de la dernière heure sont inconnus : l'API EVE n'a pas répondu.",
+      "camp": "{system} : camp possible ({hints}), dernier kill il y a {minutes} min, {kills} kills dans la dernière heure (zKillboard lu il y a {readMinutes} min, les kills de moins de 5 min sont retenus)",
+      "campsUnknown": "Les camps de portail sont inconnus pour {count} système de la route : zKillboard n'a pas répondu. | Les camps de portail sont inconnus pour {count} système de la route : zKillboard n'a pas répondu. | Les camps de portail sont inconnus pour {count} systèmes de la route : zKillboard n'a pas répondu.",
+      "campsUnchecked": "{count} système de plus sur la route n'est pas vérifié pour les camps de portail. | {count} système de plus sur la route n'est pas vérifié pour les camps de portail. | {count} systèmes de plus sur la route ne sont pas vérifiés pour les camps de portail.",
+      "campHint": {
+        "interdictor": "interdicteur",
+        "smartbomb": "smartbomb",
+        "gate_kill": "kill à une porte"
+      },
       "avoids": "évite {systems}",
       "post": "Poser la route en jeu",
       "reverse": "Inverser",
@@ -8292,6 +8334,29 @@
       "ago": "il y a {age}",
       "unnamedNote": "{count} pilotes non nommés dans les rapports : comptés sur la carte, absents de cette liste. | {count} pilote non nommé dans les rapports : compté sur la carte, absent de cette liste. | {count} pilotes non nommés dans les rapports : comptés sur la carte, absents de cette liste.",
       "resolveFailed": "Les noms des pilotes n'ont pas pu être résolus : {cause}",
+      "local": {
+        "title": "Scan du Local",
+        "label": "Liste des membres du canal Local",
+        "placeholder": "Un nom de pilote par ligne",
+        "hint": "Copiez la liste des membres de la fenêtre Local et collez-la ici. La liste n'est pas conservée.",
+        "rate": "Noter la liste",
+        "clear": "Effacer",
+        "resolving": "Reconnaissance des pilotes...",
+        "resolveFailed": "La liste collée n'a pas pu être résolue : {cause}",
+        "ignored": "{count} noms au-delà des {limit} premiers ont été laissés de côté. | {count} nom au-delà des {limit} premiers a été laissé de côté. | {count} noms au-delà des {limit} premiers ont été laissés de côté.",
+        "summary": "{count} pilotes collés · inconnus : {unknown} | {count} pilote collé · inconnus : {unknown} | {count} pilotes collés · inconnus : {unknown}",
+        "progress": "{rated} pilotes notés sur {total}",
+        "unknownNote": "Inconnu : nom non reconnu par l'API EVE, ou aucune fiche zKillboard lisible.",
+        "noRecord": "Personne de reconnu dans cette liste.",
+        "unresolvedTitle": "Non reconnus",
+        "columns": {
+          "group": "Alliance / corporation",
+          "standing": "Standing",
+          "pilots": "Pilotes",
+          "unknown": "Inconnus",
+          "danger": "Danger max"
+        }
+      },
       "card": {
         "title": "Fiche pilote",
         "pick": "Choisissez un pilote dans la liste.",
@@ -8307,6 +8372,32 @@
           "interdictor": "Interdicteur",
           "gate_camp": "Camp de porte"
         },
+        "profile": {
+          "title": "Profil public",
+          "age": "Âge du personnage",
+          "ageDays": "{count} jours | {count} jour | {count} jours",
+          "securityStatus": "Statut de sécurité",
+          "corporations": "Corporations, 90 derniers jours",
+          "note": "Faits publics de l'ESI, mis en cache 24 h, hors de la note de danger."
+        },
+        "hotdropLabel": "Repères de hotdrop",
+        "hotdropHints": {
+          "cyno": "Cyno",
+          "covert_cyno": "Cyno covert",
+          "black_ops": "Black Ops",
+          "capital": "Capital"
+        },
+        "hotdropUnknown": "Pas assez de données pour le dire : {hints}",
+        "combatTitle": "Profil de combat",
+        "combatSolo": "Part solo",
+        "combatGang": "Gang moyen",
+        "combatKills": "Kills lus",
+        "combatHours": "Heures d'activité (UTC)",
+        "combatHourKills": "{hour} h UTC : {count} kills | {hour} h UTC : {count} kill | {hour} h UTC : {count} kills",
+        "combatSystems": "Zones récentes",
+        "combatShips": "Vaisseaux récents",
+        "combatUnknown": "Profil de combat inconnu : il faut au moins {count} kills lus.",
+        "combatNote": "Calculé par evetools depuis les derniers kills du pilote sur zKillboard (200 au plus), mis en cache 1 h. Un pilote qui ne tue pas n'a pas d'heures.",
         "zkillboard": "zKillboard ↗",
         "sourceNote": "Statistiques zKillboard, mises en cache 1 h. Note de danger calculée par evetools."
       }

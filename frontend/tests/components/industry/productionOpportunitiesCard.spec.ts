@@ -34,6 +34,8 @@ const HAMMERHEAD_AT_JITA: ProductionOpportunity = {
   iskPerSlotHour: 138_819.92,
   missingSkills: [],
   groupHint: true,
+  ownOnSale: 0,
+  ownPlannedUnsold: 0,
 }
 
 const HOBGOBLIN_AT_CAPITAL: ProductionOpportunity = {
@@ -68,6 +70,7 @@ function opportunities(rows: ProductionOpportunity[], overrides: Partial<Product
     sellShareOfDailyVolume: 0.1,
     salesFeesKnown: true,
     unknownProductCount: 0,
+    charactersToReconnect: [],
     rows,
     ...overrides,
   }
@@ -182,6 +185,42 @@ describe('ProductionOpportunitiesCard', () => {
 
     expect(wrapper.get('[data-testid="opportunities-unknown-count"]').text()).toContain(t('industry.opportunities.unknownCount', { count: 37 }))
     expect(wrapper.get('[data-testid="opportunities-fees-unknown"]').text()).toContain(t('industry.opportunities.feesUnknown'))
+  })
+
+  it('shows the units already on sale as the cause of a reduced quantity', async () => {
+    const saturated = { ...HAMMERHEAD_AT_JITA, weeklyQuantity: 20, limitedBy: 'market' as const, ownOnSale: 50 }
+    const { wrapper, t } = await mountCard(opportunities([saturated]))
+
+    const cause = row(wrapper, HAMMERHEAD_TYPE_ID, 'jita').get('[data-testid="opportunity-own-units"]')
+    expect(cause.text()).toContain(t('industry.opportunities.ownOnSale', { count: 50 }))
+    expect(cause.text()).not.toContain(t('industry.opportunities.ownPlanned', { count: 0 }))
+  })
+
+  it('shows both the units on sale and the units planned by my projects when both deduct', async () => {
+    const saturated = { ...HAMMERHEAD_AT_JITA, weeklyQuantity: 30, limitedBy: 'market' as const, ownOnSale: 10, ownPlannedUnsold: 40 }
+    const { wrapper, t } = await mountCard(opportunities([saturated]))
+
+    const cause = row(wrapper, HAMMERHEAD_TYPE_ID, 'jita').get('[data-testid="opportunity-own-units"]')
+    expect(cause.text()).toContain(t('industry.opportunities.ownOnSale', { count: 10 }))
+    expect(cause.text()).toContain(t('industry.opportunities.ownPlanned', { count: 40 }))
+  })
+
+  it('shows no cause on a product I neither sell nor plan', async () => {
+    const { wrapper } = await mountCard(opportunities([HAMMERHEAD_AT_JITA]))
+
+    expect(row(wrapper, HAMMERHEAD_TYPE_ID, 'jita').find('[data-testid="opportunity-own-units"]').exists()).toBe(false)
+  })
+
+  it('names the characters whose sell orders cannot be read instead of assuming nothing is on sale', async () => {
+    const { wrapper, t } = await mountCard(opportunities([HAMMERHEAD_AT_JITA], { charactersToReconnect: ['Brann Holt', 'Aria Solberg'] }))
+
+    expect(wrapper.get('[data-testid="opportunities-orders-unknown"]').text()).toContain(t('industry.opportunities.ordersUnknown', { names: 'Brann Holt, Aria Solberg' }))
+  })
+
+  it('does not warn about unreadable orders when every character can be read', async () => {
+    const { wrapper } = await mountCard(opportunities([HAMMERHEAD_AT_JITA]))
+
+    expect(wrapper.find('[data-testid="opportunities-orders-unknown"]').exists()).toBe(false)
   })
 
   it('says nothing profitable is left to produce, with the left-out count, when no row remains', async () => {

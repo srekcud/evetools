@@ -41,6 +41,7 @@ final class SourcingValuation
         private readonly ?int $marketSolarSystemId,
         private readonly array $buys,
         private readonly array $markets,
+        private readonly ?SlotHourMeasure $slotHours = null,
     ) {
     }
 
@@ -120,7 +121,7 @@ final class SourcingValuation
             if (null === $option || !$option->eligible || !$option->total->isKnown()) {
                 continue;
             }
-            if (null === $best || !$options[$best->value]->total->amount()->isAtMost($option->total->amount())) {
+            if (null === $best || !$options[$best->value]->comparableAmount()->isAtMost($option->comparableAmount())) {
                 $best = $choice;
             }
         }
@@ -190,8 +191,20 @@ final class SourcingValuation
         }
         $transport = $this->transportOver($typeId, fn (int $quantity, ?ProductionStructure $station): Cost => $this->moveCostOf($typeId, $quantity, $builder, $station));
         $total = $inputs->plus($installation)->plus($transport);
+        $slotFigure = $this->slotHours?->figureOf($this->universe->jobsByProduct[$typeId], $builder);
 
-        return new DeliveredSourcingOption(SourcingChoice::Build, $total, $inputs, $installation, $transport, $total->isKnown(), null, $builder?->id);
+        return new DeliveredSourcingOption(
+            SourcingChoice::Build,
+            $total,
+            $inputs,
+            $installation,
+            $transport,
+            $total->isKnown(),
+            null,
+            $builder?->id,
+            $slotFigure?->hours,
+            $slotFigure?->cost,
+        );
     }
 
     /**

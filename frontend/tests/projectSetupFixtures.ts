@@ -186,6 +186,8 @@ export function sourcingOption(overrides: Partial<SourcingOption> = {}): Sourcin
     missingData: [],
     perUnitIfSurplusReused: null,
     coveragePercent: null,
+    slotHours: null,
+    slotCost: null,
     ...overrides,
   }
 }
@@ -265,6 +267,8 @@ export function sourcingDecisions(total: number | null = 1000, rows: SourcingRow
     rows,
     totals: { purchases: 400, installation: 230, transport: 120, total, missingData: [] },
     boughtTypeIds: rows.filter(row => row.bought).map(row => row.typeId),
+    slotHourValue: null,
+    slotHourUnavailableReason: null,
   }
 }
 

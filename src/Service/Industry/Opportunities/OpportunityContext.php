@@ -19,6 +19,7 @@ final readonly class OpportunityContext
         public array $baseTimeSecondsByBlueprint,
         public ?FreeSlots $freeSlots,
         public ?int $capitalCap,
+        public OwnMarketPresence $ownPresence,
     ) {
     }
 }

@@ -131,6 +131,9 @@ function rowKey(opportunity: ProductionOpportunity): string {
       <p v-if="!store.result.salesFeesKnown" data-testid="opportunities-fees-unknown" class="px-4 py-2 text-sm text-violet-300">
         {{ t('industry.opportunities.feesUnknown') }}
       </p>
+      <p v-if="store.result.charactersToReconnect.length > 0" data-testid="opportunities-orders-unknown" class="px-4 py-2 text-sm text-violet-300">
+        {{ t('industry.opportunities.ordersUnknown', { names: store.result.charactersToReconnect.join(', ') }) }}
+      </p>
       <p v-if="store.result.unknownProductCount > 0" data-testid="opportunities-unknown-count" class="px-4 py-2 text-sm text-violet-300">
         {{ t('industry.opportunities.unknownCount', { count: store.result.unknownProductCount }) }}
       </p>
@@ -183,6 +186,11 @@ function rowKey(opportunity: ProductionOpportunity): string {
                   <b>{{ formatNumber(opportunity.weeklyQuantity, 0) }}</b>
                   <div v-if="opportunity.limitedBy !== null" data-testid="opportunity-limit" class="text-xs font-sans text-amber-400">
                     {{ t(`industry.opportunities.limitedBy.${opportunity.limitedBy}`) }}
+                  </div>
+                  <div v-if="opportunity.ownOnSale > 0 || opportunity.ownPlannedUnsold > 0" data-testid="opportunity-own-units" class="text-xs font-sans text-slate-400">
+                    <span v-if="opportunity.ownOnSale > 0">{{ t('industry.opportunities.ownOnSale', { count: formatNumber(opportunity.ownOnSale, 0) }) }}</span>
+                    <span v-if="opportunity.ownOnSale > 0 && opportunity.ownPlannedUnsold > 0"> · </span>
+                    <span v-if="opportunity.ownPlannedUnsold > 0">{{ t('industry.opportunities.ownPlanned', { count: formatNumber(opportunity.ownPlannedUnsold, 0) }) }}</span>
                   </div>
                 </template>
               </td>

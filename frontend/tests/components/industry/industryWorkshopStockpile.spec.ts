@@ -52,7 +52,7 @@ function stockpileItem(overrides: Partial<StockpileItemStatus> & Pick<StockpileI
     stockValue: null,
     deficit: 0,
     deficitCost: null,
-    sourceProductTypeId: null,
+    sourceProductTypeId: null, inProduction: 0, onSale: 0,
     locations: [],
     suggestedProjectRuns: null,
     ...overrides,
@@ -76,6 +76,7 @@ function stockpileStatus(items: Partial<Record<StockpileStage, StockpileItemStat
     importsWithoutPlan: [],
     failedProducts: [],
     missingPriceTypeIds: [],
+    incomingSources: { runningJobs: false, sellOrders: false, charactersToReconnect: [], jobsWithUnknownOutput: 0 },
   }
 }
 

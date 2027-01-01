@@ -1,9 +1,12 @@
+import type { PilotProfile } from '@/intel/pilotProfile'
+
 export type PilotDangerState = 'ready' | 'unknown' | 'pending' | 'unavailable'
 export type PilotDangerLevel = 'high' | 'medium' | 'low'
 export type PilotStandingState = 'red' | 'neutral' | 'blue' | 'unknown'
 export type PilotStandingSource = 'character' | 'corporation' | 'alliance'
 export type PilotStandingReason = 'no_main_character' | 'scope_missing' | 'forbidden' | 'unavailable' | 'no_standing'
 export type PilotHint = 'interdictor' | 'gate_camp'
+export type PilotHotdropHint = 'cyno' | 'covert_cyno' | 'black_ops' | 'capital'
 
 export type PilotStanding = {
   state: PilotStandingState
@@ -31,12 +34,43 @@ export type PilotCardShip = {
   kills: number
 }
 
+export type PilotHotdrop = {
+  state: 'ready' | 'unknown' | 'unavailable'
+  retryAfterSeconds: number | null
+  hints: PilotHotdropHint[]
+  unknownHints: PilotHotdropHint[]
+}
+
+export type PilotCombatSystem = {
+  solarSystemId: number
+  solarSystemName: string | null
+  kills: number
+}
+
+export type PilotCombatShip = {
+  shipTypeId: number
+  shipName: string | null
+  kills: number
+}
+
+export type PilotCombat = {
+  state: 'ready' | 'unknown' | 'unavailable'
+  retryAfterSeconds: number | null
+  killCount: number | null
+  soloPercentage: number | null
+  averageGangSize: number | null
+  hourlyKills: number[]
+  systems: PilotCombatSystem[]
+  ships: PilotCombatShip[]
+}
+
 export type PilotCard = {
   characterId: number
   name: string
   corporation: { id: number; name: string }
   alliance: { id: number; name: string } | null
   standing: PilotStanding
+  profile: PilotProfile
   zkillboard: {
     state: 'ready' | 'unknown' | 'unavailable'
     retryAfterSeconds: number | null
@@ -47,6 +81,8 @@ export type PilotCard = {
     recentKills: number
     topShips: PilotCardShip[]
     hints: PilotHint[]
+    hotdrop: PilotHotdrop
+    combat: PilotCombat
     url: string
   }
 }

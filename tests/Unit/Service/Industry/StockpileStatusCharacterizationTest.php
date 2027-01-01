@@ -235,6 +235,8 @@ final class StockpileStatusCharacterizationTest extends TestCase
                 'deficitCost' => 9.38,
                 'stage' => 'intermediate',
                 'sourceProductTypeId' => self::WIDGET_SOURCE,
+                'inProduction' => 0,
+                'onSale' => 0,
                 'locations' => [['locationId' => 60003760, 'locationName' => self::JITA_LOCATION_NAME, 'systemName' => 'Jita', 'quantity' => 45]],
                 'suggestedProjectRuns' => null,
             ],

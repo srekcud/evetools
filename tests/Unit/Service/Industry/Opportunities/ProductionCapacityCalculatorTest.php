@@ -72,6 +72,38 @@ final class ProductionCapacityCalculatorTest extends TestCase
         self::assertSame(CapacityLimit::Market, $capacity->limitedBy);
     }
 
+    #[Group('issue-2215')]
+    public function testUnitsAlreadyOnTheMarketAreDeductedFromTheMarketLimitOnly(): void
+    {
+        $capacity = (new ProductionCapacityCalculator())->weekly(100.0, 1_000.0, null, 10, 100.0, 50);
+
+        self::assertSame(20, $capacity->marketLimit);
+        self::assertSame(50, $capacity->committedUnits);
+        self::assertSame(20, $capacity->quantity);
+        self::assertSame(CapacityLimit::Market, $capacity->limitedBy);
+    }
+
+    #[Group('issue-2215')]
+    public function testAMarketSaturatedByTheUnitsAlreadyOnItLeavesNothingToProduceAndNeverGoesNegative(): void
+    {
+        $capacity = (new ProductionCapacityCalculator())->weekly(100.0, 1_000.0, null, 10, 100.0, 120);
+
+        self::assertSame(0, $capacity->marketLimit);
+        self::assertSame(0, $capacity->quantity);
+        self::assertSame(CapacityLimit::Market, $capacity->limitedBy);
+    }
+
+    #[Group('issue-2215')]
+    public function testCommittedUnitsDoNotChangeTheCapitalNorTheSlotsLimits(): void
+    {
+        $capacity = (new ProductionCapacityCalculator())->weekly(100.0, 1_000.0, 70_000, 1, 8_640.0, 50);
+
+        self::assertSame(70, $capacity->capitalLimit);
+        self::assertSame(70, $capacity->slotsLimit);
+        self::assertSame(20, $capacity->quantity);
+        self::assertSame(CapacityLimit::Market, $capacity->limitedBy);
+    }
+
     public function testIskPerSlotHourIsTheUnitProfitOverTheHoursOfOneUnit(): void
     {
         $iskPerSlotHour = (new ProductionCapacityCalculator())->iskPerSlotHour(64_088.53, 1_662.0);
