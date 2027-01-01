@@ -8343,6 +8343,14 @@
           "corporations": "Corporations, 90 derniers jours",
           "note": "Faits publics de l'ESI, mis en cache 24 h, hors de la note de danger."
         },
+        "hotdropLabel": "Repères de hotdrop",
+        "hotdropHints": {
+          "cyno": "Cyno",
+          "covert_cyno": "Cyno covert",
+          "black_ops": "Black Ops",
+          "capital": "Capital"
+        },
+        "hotdropUnknown": "Pas assez de données pour le dire : {hints}",
         "zkillboard": "zKillboard ↗",
         "sourceNote": "Statistiques zKillboard, mises en cache 1 h. Note de danger calculée par evetools."
       }

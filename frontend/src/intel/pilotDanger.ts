@@ -6,6 +6,7 @@ export type PilotStandingState = 'red' | 'neutral' | 'blue' | 'unknown'
 export type PilotStandingSource = 'character' | 'corporation' | 'alliance'
 export type PilotStandingReason = 'no_main_character' | 'scope_missing' | 'forbidden' | 'unavailable' | 'no_standing'
 export type PilotHint = 'interdictor' | 'gate_camp'
+export type PilotHotdropHint = 'cyno' | 'covert_cyno' | 'black_ops' | 'capital'
 
 export type PilotStanding = {
   state: PilotStandingState
@@ -33,6 +34,13 @@ export type PilotCardShip = {
   kills: number
 }
 
+export type PilotHotdrop = {
+  state: 'ready' | 'unknown' | 'unavailable'
+  retryAfterSeconds: number | null
+  hints: PilotHotdropHint[]
+  unknownHints: PilotHotdropHint[]
+}
+
 export type PilotCard = {
   characterId: number
   name: string
@@ -50,6 +58,7 @@ export type PilotCard = {
     recentKills: number
     topShips: PilotCardShip[]
     hints: PilotHint[]
+    hotdrop: PilotHotdrop
     url: string
   }
 }

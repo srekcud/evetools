@@ -62,6 +62,7 @@ export function cardOf(characterId: number, overrides: Partial<PilotCard['zkillb
         { shipTypeId: 22456, shipName: 'Sabre', groupName: 'Interdictor', kills: 10 },
       ],
       hints: ['interdictor', 'gate_camp'],
+      hotdrop: { state: 'ready', retryAfterSeconds: null, hints: ['cyno', 'black_ops'], unknownHints: [] },
       url: `https://zkillboard.com/character/${characterId}/`,
       ...overrides,
     },
