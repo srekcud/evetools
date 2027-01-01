@@ -39,7 +39,7 @@ class SlotHourPricingReader
         return SlotHourPricingRead::of(new SlotHourPricing($valuePerHour, $this->skillsOf($owner)));
     }
 
-    private static function enteredOf(string $requested): Isk|string
+    private static function enteredOf(string $requested): Isk
     {
         if (!is_numeric($requested) || (float) $requested < 0.0) {
             throw new \InvalidArgumentException('The slot hour value must be a positive number of ISK or "realized".');
