@@ -63,10 +63,10 @@ describe('structure_fuel notification category', () => {
     expect(new Set(Object.values(categoryIcons)).size).toBe(Object.keys(categoryIcons).length)
   })
 
-  it('tells in English and in French that planetary and structure fuel alerts reach Discord', () => {
+  it('tells in English and in French that planetary, structure fuel and Intel alerts reach Discord', () => {
     const help = (messages: { notificationHub: { discord: { help: string } } }) => messages.notificationHub.discord.help
 
-    expect(help(en)).toBe('The webhook URL is a secret: it is stored encrypted and never shown again. Only planetary industry and structure fuel alerts are sent to Discord.')
-    expect(help(fr)).toBe("L'URL du webhook est un secret : elle est chiffrée et ne s'affiche plus jamais. Seules les alertes d'industrie planétaire et de carburant des structures sont envoyées sur Discord.")
+    expect(help(en)).toBe('The webhook URL is a secret: it is stored encrypted and never shown again. Only planetary industry, structure fuel and Intel alerts are sent to Discord.')
+    expect(help(fr)).toBe("L'URL du webhook est un secret : elle est chiffrée et ne s'affiche plus jamais. Seules les alertes d'industrie planétaire, de carburant des structures et Intel sont envoyées sur Discord.")
   })
 })
