@@ -35,6 +35,13 @@ final class IntelRoutePlannerPreferenceTest extends TestCase
     private const int ONLY_LOW_SEC_ORIGIN = 30_220_910;
     private const int ONLY_LOW_SEC_MIDDLE = 30_220_911;
     private const int ONLY_LOW_SEC_DESTINATION = 30_220_912;
+    private const int TIE_ORIGIN = 30_220_913;
+    private const int TIE_MIDDLE = 30_220_914;
+    private const int TIE_SIDE = 30_220_915;
+    private const int TIE_DESTINATION = 30_220_916;
+    private const int TIE_FIRST = 30_220_918;
+    private const int TIE_MIDDLE_SECOND = 30_220_919;
+    private const int GATE_ONLY_ISLAND = 30_220_917;
     private const int USER_ALLIANCE_ID = 99_220_901;
     private const string NOW = '2027-01-01 10:00:00';
 
@@ -51,6 +58,29 @@ final class IntelRoutePlannerPreferenceTest extends TestCase
         $plan = $this->planner()->plan($this->user(), self::ORIGIN, self::DESTINATION, false, [], RoutePreference::Shortest);
 
         $this->assertEquals(new RoutePath(2, false, [self::ORIGIN, self::LOW_SEC_SHORTCUT, self::DESTINATION], []), $plan->retained);
+    }
+
+    public function testShortestPreferenceKeepsTheHighSecShortcut(): void
+    {
+        $plan = $this->planner()->plan($this->user(), self::ORIGIN, self::HIGH_SEC_HUNT_DESTINATION, false, [], RoutePreference::Shortest);
+
+        $this->assertEquals(new RoutePath(2, false, [self::ORIGIN, self::HIGH_SEC_SHORTCUT, self::HIGH_SEC_HUNT_DESTINATION], []), $plan->retained);
+    }
+
+    public function testStargateRouteIsKeptWhenABridgeRouteHasTheSameSecurityCost(): void
+    {
+        $plan = $this->planner($this->gateBetween(self::TIE_FIRST, self::TIE_SIDE))
+            ->plan($this->user(), self::TIE_ORIGIN, self::TIE_DESTINATION, true, [], RoutePreference::Safer);
+
+        $this->assertEquals(new RoutePath(3, false, [self::TIE_ORIGIN, self::TIE_MIDDLE, self::TIE_MIDDLE_SECOND, self::TIE_DESTINATION], []), $plan->retained);
+    }
+
+    public function testSaferRouteReachesASystemOnlyAnAnsiblexGateLeadsTo(): void
+    {
+        $plan = $this->planner($this->gateBetween(self::ORIGIN, self::GATE_ONLY_ISLAND))
+            ->plan($this->user(), self::ORIGIN, self::GATE_ONLY_ISLAND, true, [], RoutePreference::Safer);
+
+        $this->assertEquals(new RoutePath(1, true, [self::ORIGIN, self::GATE_ONLY_ISLAND], [self::GATE_ONLY_ISLAND]), $plan->retained);
     }
 
     public function testAvoidHighSecRouteGoesThroughLowSecWhileTheShortestCrossesHighSec(): void
@@ -133,6 +163,12 @@ final class IntelRoutePlannerPreferenceTest extends TestCase
             self::ONLY_LOW_SEC_ORIGIN => [self::ONLY_LOW_SEC_MIDDLE],
             self::ONLY_LOW_SEC_MIDDLE => [self::ONLY_LOW_SEC_ORIGIN, self::ONLY_LOW_SEC_DESTINATION],
             self::ONLY_LOW_SEC_DESTINATION => [self::ONLY_LOW_SEC_MIDDLE],
+            self::TIE_ORIGIN => [self::TIE_FIRST, self::TIE_MIDDLE],
+            self::TIE_FIRST => [self::TIE_ORIGIN],
+            self::TIE_MIDDLE => [self::TIE_ORIGIN, self::TIE_MIDDLE_SECOND],
+            self::TIE_MIDDLE_SECOND => [self::TIE_MIDDLE, self::TIE_DESTINATION],
+            self::TIE_SIDE => [self::TIE_DESTINATION],
+            self::TIE_DESTINATION => [self::TIE_MIDDLE_SECOND, self::TIE_SIDE],
         ]);
         $gates = $this->createStub(AnsiblexJumpGateRepository::class);
         $gates->method('getAdjacencyList')->willReturn($gateGraph);
@@ -146,6 +182,13 @@ final class IntelRoutePlannerPreferenceTest extends TestCase
             self::HIGH_SEC_HUNT_DESTINATION,
             self::ONLY_LOW_SEC_ORIGIN,
             self::ONLY_LOW_SEC_DESTINATION,
+            self::TIE_ORIGIN,
+            self::TIE_FIRST,
+            self::TIE_MIDDLE,
+            self::TIE_MIDDLE_SECOND,
+            self::TIE_SIDE,
+            self::TIE_DESTINATION,
+            self::GATE_ONLY_ISLAND,
         ]);
 
         return new IntelRoutePlanner(new UserJumpDistances($stargates, $gates, new MockClock(self::NOW)), $solarSystems);
