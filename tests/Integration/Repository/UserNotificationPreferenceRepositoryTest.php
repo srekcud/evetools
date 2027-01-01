@@ -41,6 +41,7 @@ final class UserNotificationPreferenceRepositoryTest extends IntegrationTestCase
                 'moon_chunk' => null,
                 'planetary' => 1440,
                 'price' => null,
+                'structure_alert' => null,
             ],
             $thresholds,
         );

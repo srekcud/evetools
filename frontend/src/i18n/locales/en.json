@@ -3819,6 +3819,7 @@
         "mining-operation-recurrences": "Recurring mining operations",
         "moon-chunk-alerts": "Moon chunk alerts",
         "mining-site-depletion-alerts": "Mining site depletion alerts",
+        "structure-notifications": "Structure notifications relay",
         "notifications-purge": "Notifications purge",
         "market-history-purge": "Market history purge",
         "shared-lists-purge": "Shared lists purge",
@@ -4047,11 +4048,12 @@
       "mining_operation": "Mining Operations",
       "moon_chunk": "Moon Chunks",
       "donation": "Donations received",
-      "sde_build": "SDE build"
+      "sde_build": "SDE build",
+      "structure_alert": "Structure alerts"
     },
     "discord": {
       "title": "Discord",
-      "help": "The webhook URL is a secret: it is stored encrypted and never shown again. Only planetary industry alerts are sent to Discord.",
+      "help": "The webhook URL is a secret: it is stored encrypted and never shown again. Only planetary alerts and structure alerts are sent to Discord.",
       "urlLabel": "Webhook URL",
       "configured": "Configured",
       "notConfigured": "Not configured",

@@ -9,6 +9,7 @@ use App\Message\CheckCourierContracts;
 use App\Message\CheckMiningSiteDepletionAlerts;
 use App\Message\CheckMoonChunkAlerts;
 use App\Message\CheckSdeBuild;
+use App\Message\CheckStructureNotifications;
 use App\Message\PurgeExpiredLineReservations;
 use App\Message\PurgeExpiredSharedLists;
 use App\Message\PurgeInactiveAccounts;
@@ -76,6 +77,7 @@ class SyncSchedulerIntervalsTest extends TestCase
         TriggerMiningOperationRecurrences::class => 'mining-operation-recurrences',
         CheckMoonChunkAlerts::class => 'moon-chunk-alerts',
         CheckMiningSiteDepletionAlerts::class => 'mining-site-depletion-alerts',
+        CheckStructureNotifications::class => 'structure-notifications',
         CheckSdeBuild::class => 'sde-build',
         SyncPackagedVolumes::class => 'packaged-volumes',
         PurgeOldNotifications::class => 'notifications-purge',
@@ -144,6 +146,7 @@ class SyncSchedulerIntervalsTest extends TestCase
             'pve' => 3600,
             'sde-build' => 86400,
             'shared-lists-purge' => 86400,
+            'structure-notifications' => 300,
             'wallet' => 300,
         ], $this->scheduledIntervalsBySyncTrackerKey());
     }
@@ -186,6 +189,15 @@ class SyncSchedulerIntervalsTest extends TestCase
         $this->assertSame(
             self::FIVE_MINUTES_IN_SECONDS,
             $this->scheduledIntervalsByMessageClass()[CheckMoonChunkAlerts::class] ?? null,
+        );
+    }
+
+    #[Group('issue-2211')]
+    public function testStructureNotificationsAreRelayedEveryFiveMinutes(): void
+    {
+        $this->assertSame(
+            self::FIVE_MINUTES_IN_SECONDS,
+            $this->scheduledIntervalsByMessageClass()[CheckStructureNotifications::class] ?? null,
         );
     }
 

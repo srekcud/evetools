@@ -63,11 +63,27 @@ final class NotificationPreferencesApiTest extends WebTestCase
         $preferences = $this->responseJson()['preferences'];
         $categories = array_column($preferences, 'category');
         sort($categories);
-        self::assertSame(['donation', 'escalation', 'esi', 'industry', 'mining_operation', 'moon_chunk', 'planetary', 'price'], $categories);
+        self::assertSame(['donation', 'escalation', 'esi', 'industry', 'mining_operation', 'moon_chunk', 'planetary', 'price', 'structure_alert'], $categories);
         $moonChunk = array_values(array_filter($preferences, static fn (array $preference): bool => $preference['category'] === 'moon_chunk'))[0];
         self::assertSame([false, false], [$moonChunk['enabled'], $moonChunk['pushEnabled']]);
         self::assertArrayHasKey('thresholdMinutes', $moonChunk);
         self::assertNull($moonChunk['thresholdMinutes']);
+    }
+
+    #[Group('issue-2211')]
+    public function testStructureAlertCategoryIsListedWithoutThresholdAndCanBeDisabled(): void
+    {
+        $user = $this->persistPilot();
+        $this->client->loginUser($user, 'api');
+
+        $this->request('PUT', ['preferences' => [['category' => 'structure_alert', 'enabled' => false]]]);
+
+        self::assertResponseIsSuccessful();
+        $preferences = $this->responseJson()['preferences'];
+        $structureAlert = array_values(array_filter($preferences, static fn (array $preference): bool => $preference['category'] === 'structure_alert'))[0];
+        self::assertFalse($structureAlert['enabled']);
+        self::assertArrayHasKey('thresholdMinutes', $structureAlert);
+        self::assertNull($structureAlert['thresholdMinutes']);
     }
 
     private function persistPilot(): User

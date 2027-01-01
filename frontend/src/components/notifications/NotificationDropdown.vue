@@ -36,6 +36,7 @@ const categories: { key: NotificationCategory | undefined; labelKey: string }[] 
   { key: 'moon_chunk', labelKey: 'notificationHub.categories.moon_chunk' },
   { key: 'donation', labelKey: 'notificationHub.categories.donation' },
   { key: 'sde_build', labelKey: 'notificationHub.categories.sde_build' },
+  { key: 'structure_alert', labelKey: 'notificationHub.categories.structure_alert' },
 ]
 
 function setCategory(category: NotificationCategory | undefined): void {

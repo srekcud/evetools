@@ -197,6 +197,7 @@ Source : `src/Scheduler/SyncScheduler.php`.
 | Corporation moon chunks (extractions) | 30 min |
 | Opérations de minage récurrentes (occurrences `weekly` et `chunk`) | 30 min |
 | Alertes de chunk lunaire (suiveurs d'une raffinerie : prêt dans 1 h, arrivé) | 5 min |
+| Relais des notifications de structure du jeu (attaque, renfort, carburant bas, ancrage) | 5 min |
 | Ordres de vente des personnages comparés au meilleur prix (produits des projets vendables, Jita 4-4 et structures suivies ; position, sous-coté depuis, prix à copier) | 5 min |
 | Taxe lunaire (ledger des observers + journal wallet corpo, par corporation à raffinerie ouverte) | 1h |
 | Blueprints sync (blueprints personnels + corpo, par utilisateur actif) | 1h |

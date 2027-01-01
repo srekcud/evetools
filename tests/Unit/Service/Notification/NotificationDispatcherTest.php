@@ -314,6 +314,28 @@ class NotificationDispatcherTest extends TestCase
         );
     }
 
+    #[Group('issue-2211')]
+    public function testStructureAlertNotificationIsSentToTheDiscordWebhook(): void
+    {
+        $user = $this->createUserStub();
+        $this->preferenceRepository->method('findByUserAndCategory')->willReturn(null);
+
+        $discordWebhookSender = $this->createMock(DiscordWebhookSender::class);
+        $discordWebhookSender->expects($this->once())
+            ->method('send')
+            ->with($user, 'Structure under attack', 'Astrahus in Jita');
+
+        $dispatcher = $this->dispatcherWith($discordWebhookSender);
+
+        $dispatcher->dispatch(
+            $user,
+            Notification::CATEGORY_STRUCTURE_ALERT,
+            Notification::LEVEL_CRITICAL,
+            'Structure under attack',
+            'Astrahus in Jita',
+        );
+    }
+
     #[Group('issue-1392')]
     public function testNonPlanetaryCategoriesAreNeverSentToTheDiscordWebhook(): void
     {

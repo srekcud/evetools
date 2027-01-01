@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Service\Admin;
 
 use App\Message\CheckSdeBuild;
+use App\Message\CheckStructureNotifications;
 use App\Message\PurgeExpiredLineReservations;
 use App\Message\PurgeInactiveAccounts;
 use App\Message\SyncCostIndices;
@@ -95,6 +96,13 @@ class TriggerableSyncsTest extends TestCase
     public function testSdeBuildDispatchesItsOwnMessage(): void
     {
         $this->assertEquals([new CheckSdeBuild()], TriggerableSyncs::messagesFor('sde-build'));
+    }
+
+    #[Group('issue-2211')]
+    public function testStructureNotificationsDispatchesItsOwnMessage(): void
+    {
+        $this->assertTrue(TriggerableSyncs::isTriggerable('structure-notifications'));
+        $this->assertEquals([new CheckStructureNotifications()], TriggerableSyncs::messagesFor('structure-notifications'));
     }
 
     #[Group('issue-916')]

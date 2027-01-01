@@ -8,6 +8,7 @@ use App\Message\CheckAlertPrices;
 use App\Message\CheckCourierContracts;
 use App\Message\CheckMiningSiteDepletionAlerts;
 use App\Message\CheckMoonChunkAlerts;
+use App\Message\CheckStructureNotifications;
 use App\Message\PurgeExpiredLineReservations;
 use App\Message\SyncCharacterOrders;
 use App\Message\SyncIndustryJobs;
@@ -81,7 +82,7 @@ class SyncSchedulerLockTest extends TestCase
         ];
 
         $this->assertEqualsCanonicalizing(
-            [SyncWalletTransactions::class, SyncCharacterOrders::class, CheckMoonChunkAlerts::class, CheckMiningSiteDepletionAlerts::class, SyncIndustryJobs::class, TriggerPlanetarySync::class, CheckAlertPrices::class, SyncPublicContracts::class, TriggerCorporationMiningExtractionsSync::class, TriggerMiningOperationRecurrences::class, CheckCourierContracts::class, PurgeExpiredLineReservations::class],
+            [SyncWalletTransactions::class, SyncCharacterOrders::class, CheckMoonChunkAlerts::class, CheckMiningSiteDepletionAlerts::class, CheckStructureNotifications::class, SyncIndustryJobs::class, TriggerPlanetarySync::class, CheckAlertPrices::class, SyncPublicContracts::class, TriggerCorporationMiningExtractionsSync::class, TriggerMiningOperationRecurrences::class, CheckCourierContracts::class, PurgeExpiredLineReservations::class],
             $firstConsumerMessageClasses,
         );
         $this->assertSame([], $secondConsumerMessageClasses);
