@@ -15,6 +15,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ProductionSchedule::class)]
+#[CoversClass(HeldSlot::class)]
 #[CoversClass(Schedule::class)]
 final class ProductionScheduleTest extends TestCase
 {
