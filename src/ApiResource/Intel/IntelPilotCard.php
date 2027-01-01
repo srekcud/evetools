@@ -60,9 +60,20 @@ final class IntelPilotCard
         ],
     ];
 
+    private const array HOTDROP_SCHEMA = [
+        'type' => 'object',
+        'required' => ['state', 'retryAfterSeconds', 'hints', 'unknownHints'],
+        'properties' => [
+            'state' => ['type' => 'string'],
+            'retryAfterSeconds' => ['type' => ['integer', 'null']],
+            'hints' => ['type' => 'array', 'items' => ['type' => 'string']],
+            'unknownHints' => ['type' => 'array', 'items' => ['type' => 'string']],
+        ],
+    ];
+
     private const array ZKILLBOARD_SCHEMA = [
         'type' => 'object',
-        'required' => ['state', 'retryAfterSeconds', 'score', 'level', 'shipsDestroyed', 'shipsLost', 'recentKills', 'topShips', 'hints', 'url'],
+        'required' => ['state', 'retryAfterSeconds', 'score', 'level', 'shipsDestroyed', 'shipsLost', 'recentKills', 'topShips', 'hints', 'hotdrop', 'url'],
         'properties' => [
             'state' => ['type' => 'string'],
             'retryAfterSeconds' => ['type' => ['integer', 'null']],
@@ -85,6 +96,7 @@ final class IntelPilotCard
                 ],
             ],
             'hints' => ['type' => 'array', 'items' => ['type' => 'string']],
+            'hotdrop' => self::HOTDROP_SCHEMA,
             'url' => ['type' => 'string'],
         ],
     ];
@@ -112,7 +124,7 @@ final class IntelPilotCard
     #[ApiProperty(required: true, schema: self::PROFILE_SCHEMA)]
     public array $profile;
 
-    /** @var array{state: string, retryAfterSeconds: ?int, score: ?int, level: ?string, shipsDestroyed: ?int, shipsLost: ?int, recentKills: ?int, topShips: list<array{shipTypeId: int, shipName: string, groupName: string, kills: int}>, hints: list<string>, url: string} */
+    /** @var array{state: string, retryAfterSeconds: ?int, score: ?int, level: ?string, shipsDestroyed: ?int, shipsLost: ?int, recentKills: ?int, topShips: list<array{shipTypeId: int, shipName: string, groupName: string, kills: int}>, hints: list<string>, hotdrop: array{state: string, retryAfterSeconds: ?int, hints: list<string>, unknownHints: list<string>}, url: string} */
     #[ApiProperty(required: true, schema: self::ZKILLBOARD_SCHEMA)]
     public array $zkillboard;
 }
