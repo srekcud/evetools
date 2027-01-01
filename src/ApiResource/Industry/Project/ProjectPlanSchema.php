@@ -12,8 +12,6 @@ final class ProjectPlanSchema
 
     public const array WORK_TYPES = ['reaction', 'components', 'hulls', 'final_products', 'blueprints'];
 
-    public const array WORK_STATION_LOCK_REASONS = ['job_launched', 'purchase_made'];
-
     public const array WORK_TRANSPORT_KINDS = ['courier', 'jump_bridge', 'to_hub'];
 
     public const array SOURCING_CHOICES = ['build', 'jita', 'structure'];

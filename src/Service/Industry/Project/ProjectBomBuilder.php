@@ -324,7 +324,7 @@ class ProjectBomBuilder
         }
 
         $structureIdByLocationId = [];
-        foreach ($this->entityManager->getRepository(IndustryStructureConfig::class)->findByUser($owner) as $structure) {
+        foreach ($this->entityManager->getRepository(IndustryStructureConfig::class)->findBy(['user' => $owner, 'isDeleted' => false]) as $structure) {
             if (null !== $structure->getLocationId()) {
                 $structureIdByLocationId[$structure->getLocationId()] = $structure->getId()->toRfc4122();
             }
