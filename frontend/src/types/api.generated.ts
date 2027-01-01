@@ -17670,7 +17670,7 @@ export type components = {
                 name: string;
             } | null;
             locationId: number | null;
-            proposedName: string | null;
+            proposedNames: string[];
             solarSystemId: number | null;
             /** @default  */
             structureId: string;
@@ -17686,7 +17686,7 @@ export type components = {
                 name: string;
             } | null;
             locationId: number | null;
-            proposedName: string | null;
+            proposedNames: string[];
             solarSystemId: number | null;
             /** @default  */
             structureId: string;

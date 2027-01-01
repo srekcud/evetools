@@ -82869,7 +82869,7 @@
                     "locationId",
                     "solarSystemId",
                     "container",
-                    "proposedName",
+                    "proposedNames",
                     "awaitsContainer"
                 ],
                 "properties": {
@@ -82912,11 +82912,11 @@
                         ],
                         "additionalProperties": false
                     },
-                    "proposedName": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
+                    "proposedNames": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "awaitsContainer": {
                         "default": false,
@@ -82954,7 +82954,7 @@
                             "locationId",
                             "solarSystemId",
                             "container",
-                            "proposedName",
+                            "proposedNames",
                             "awaitsContainer"
                         ],
                         "properties": {
@@ -82997,11 +82997,11 @@
                                 ],
                                 "additionalProperties": false
                             },
-                            "proposedName": {
-                                "type": [
-                                    "string",
-                                    "null"
-                                ]
+                            "proposedNames": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
                             },
                             "awaitsContainer": {
                                 "default": false,

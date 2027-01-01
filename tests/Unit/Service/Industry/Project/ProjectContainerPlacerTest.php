@@ -9,6 +9,7 @@ use App\Entity\IndustryProjectContainer;
 use App\Entity\IndustryStructureConfig;
 use App\Entity\PersonalStockContainer;
 use App\Entity\User;
+use App\Exception\AmbiguousContainerNameException;
 use App\Exception\ContainerNameTakenException;
 use App\Exception\LocationNotInPlanException;
 use App\Exception\StationAlreadyHasContainerException;
@@ -46,7 +47,7 @@ final class ProjectContainerPlacerTest extends TestCase
         self::assertSame([['Ishtar A', self::STATION_A_LOCATION_ID]], $this->containersOfProject());
         self::assertSame('Ishtar A', $station->containerName);
         self::assertSame($this->project->getContainers()->first()->getId()->toRfc4122(), $station->containerId);
-        self::assertNull($station->proposedName);
+        self::assertSame([], $station->proposedNames);
     }
 
     public function testCreatesTheContainerNamedAfterTheProposalWhenTheNameIsBlank(): void
@@ -77,6 +78,16 @@ final class ProjectContainerPlacerTest extends TestCase
         self::assertSame($existingContainer, $this->project->getContainers()->first());
         self::assertSame([['Mats', self::STATION_A_LOCATION_ID]], $this->containersOfProject());
         self::assertSame($existingContainer->getId()->toRfc4122(), $station->containerId);
+    }
+
+    #[Group('issue-2243')]
+    public function testRefusesToPickOneOfSeveralContainerNamesOfTheProject(): void
+    {
+        $this->project->declareContainers(['1_Srek', '1_Srek_bis']);
+
+        $this->expectException(AmbiguousContainerNameException::class);
+
+        $this->placerWithStations([$this->stationA])->place($this->project, self::STATION_A_LOCATION_ID, null);
     }
 
     public function testRefusesAStationThatAlreadyHasAContainer(): void

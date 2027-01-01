@@ -58,7 +58,7 @@ trait BuildsProjectContainerStations
         usort($stations, static fn (ProjectContainerStation $left, ProjectContainerStation $right): int => $left->structureName <=> $right->structureName);
 
         return array_map(
-            static fn (ProjectContainerStation $station): array => [$station->structureName, $station->locationId, $station->solarSystemId, $station->containerName, $station->proposedName],
+            static fn (ProjectContainerStation $station): array => [$station->structureName, $station->locationId, $station->solarSystemId, $station->containerName, $station->proposedNames],
             $stations,
         );
     }

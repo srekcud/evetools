@@ -94,14 +94,16 @@ class MissingProjectContainerNotifier
     {
         $projectName = $project->getName() ?? self::UNTITLED_PROJECT;
         $projectId = $project->getId()->toRfc4122();
-        $proposedName = $station->proposedName ?? throw new \LogicException('A station awaiting a container has a proposed name.');
+        if ([] === $station->proposedNames) {
+            throw new \LogicException('A station awaiting a container has a proposed name.');
+        }
 
         $this->dispatcher->dispatch(
             $project->getOwner(),
             Notification::CATEGORY_INDUSTRY,
             Notification::LEVEL_WARNING,
             sprintf(self::TITLE_TEMPLATE, $station->structureName),
-            sprintf(self::MESSAGE_TEMPLATE, $projectName, $station->structureName, $proposedName),
+            sprintf(self::MESSAGE_TEMPLATE, $projectName, $station->structureName, implode(', ', $station->proposedNames)),
             ['projectId' => $projectId, 'locationId' => $locationId],
             sprintf(self::ROUTE_TEMPLATE, $projectId),
         );

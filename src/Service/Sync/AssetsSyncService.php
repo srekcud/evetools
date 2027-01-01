@@ -17,6 +17,7 @@ use App\Service\ESI\CorporationRoleReader;
 use App\Service\ESI\CorporationService;
 use App\Service\Industry\Project\ContainerDeliveryConfirmer;
 use App\Service\Industry\Project\MissingProjectContainerNotifier;
+use App\Service\Industry\Project\ProjectContainerLocator;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -38,6 +39,7 @@ class AssetsSyncService
         private readonly AssetSyncChangeRecorder $changeRecorder,
         private readonly ContainerDeliveryConfirmer $containerDeliveryConfirmer,
         private readonly MissingProjectContainerNotifier $missingProjectContainerNotifier,
+        private readonly ProjectContainerLocator $projectContainerLocator,
     ) {
     }
 
@@ -164,6 +166,7 @@ class AssetsSyncService
 
             $this->publishCompletion($run, count($assets));
 
+            $this->locateProjectContainers($corporationId);
             $this->confirmContainerDeliveries($corporationId);
             $this->notifyMissingProjectContainers($corporationId);
         }, fn (\Throwable $failure): string => $this->failureMessageForgettingRevokedRoles($corporationId, $failure));
@@ -178,6 +181,18 @@ class AssetsSyncService
         }
 
         return $failure->getMessage();
+    }
+
+    private function locateProjectContainers(int $corporationId): void
+    {
+        try {
+            $this->projectContainerLocator->locateOpenProjectsOfCorporation($corporationId);
+        } catch (\Throwable $e) {
+            $this->logger->error('Project container location failed after the corporation assets sync', [
+                'corporationId' => $corporationId,
+                'exception' => $e,
+            ]);
+        }
     }
 
     private function confirmContainerDeliveries(int $corporationId): void
