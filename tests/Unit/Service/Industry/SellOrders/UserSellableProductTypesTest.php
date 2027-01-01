@@ -13,7 +13,9 @@ use App\Entity\User;
 use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\ProjectStatus;
+use App\Entity\IndustryStockpileTarget;
 use App\Repository\IndustryProjectParticipantRepository;
+use App\Repository\IndustryStockpileTargetRepository;
 use App\Service\Industry\SellOrders\ProjectProductTypes;
 use App\Service\Industry\SellOrders\UserSellableProductTypes;
 use App\Service\Planetary\PlanetaryProductTypes;
@@ -86,6 +88,40 @@ final class UserSellableProductTypesTest extends TestCase
         self::assertSame([self::ROBOTICS_TYPE_ID], $this->typesWithPlanetaryProducts([self::ROBOTICS_TYPE_ID => 'Robotics']));
     }
 
+    #[Group('issue-2216')]
+    public function testTheTypesOfTheStockpileTargetsAreSellableEachTypeOnce(): void
+    {
+        $selling = $this->project(ProjectStatus::Selling, false);
+        $this->line($selling, self::HAMMERHEAD_TYPE_ID, 'Hammerhead II', 'final');
+
+        $types = $this->typesWithStockpileTargets([self::TRITANIUM_TYPE_ID, self::HAMMERHEAD_TYPE_ID], $selling);
+
+        self::assertSame([self::HAMMERHEAD_TYPE_ID, self::TRITANIUM_TYPE_ID], $types);
+    }
+
+    private function typesWithStockpileTargets(array $targetTypeIds, IndustryProject ...$projects): array
+    {
+        $user = new User();
+        $repository = $this->createStub(IndustryProjectParticipantRepository::class);
+        $repository->method('findAcceptedWithProjectsByUser')->willReturn(array_map(
+            fn (IndustryProject $project): IndustryProjectParticipant => (new IndustryProjectParticipant())
+                ->setProject($project)
+                ->setUser($user)
+                ->setRole(ParticipantRole::Owner)
+                ->setStatus(ParticipantStatus::Accepted),
+            $projects,
+        ));
+        $planetary = $this->createStub(PlanetaryProductTypes::class);
+        $planetary->method('of')->willReturn([]);
+        $targets = $this->createStub(IndustryStockpileTargetRepository::class);
+        $targets->method('findByUser')->willReturn(array_map(
+            static fn (int $typeId): IndustryStockpileTarget => (new IndustryStockpileTarget())->setTypeId($typeId),
+            $targetTypeIds,
+        ));
+
+        return (new UserSellableProductTypes($repository, new ProjectProductTypes(), $planetary, $targets))->of($user);
+    }
+
     private function typesWithPlanetaryProducts(array $planetaryProducts, IndustryProject ...$projects): array
     {
         $user = new User();
@@ -101,7 +137,10 @@ final class UserSellableProductTypesTest extends TestCase
         $planetary = $this->createStub(PlanetaryProductTypes::class);
         $planetary->method('of')->willReturn($planetaryProducts);
 
-        return (new UserSellableProductTypes($repository, new ProjectProductTypes(), $planetary))->of($user);
+        $targets = $this->createStub(IndustryStockpileTargetRepository::class);
+        $targets->method('findByUser')->willReturn([]);
+
+        return (new UserSellableProductTypes($repository, new ProjectProductTypes(), $planetary, $targets))->of($user);
     }
 
     private function typesOf(IndustryProject ...$projects): array
@@ -120,7 +159,10 @@ final class UserSellableProductTypesTest extends TestCase
         $planetary = $this->createStub(PlanetaryProductTypes::class);
         $planetary->method('of')->willReturn([]);
 
-        return (new UserSellableProductTypes($repository, new ProjectProductTypes(), $planetary))->of($user);
+        $targets = $this->createStub(IndustryStockpileTargetRepository::class);
+        $targets->method('findByUser')->willReturn([]);
+
+        return (new UserSellableProductTypes($repository, new ProjectProductTypes(), $planetary, $targets))->of($user);
     }
 
     private function project(ProjectStatus $status, bool $personalUse): IndustryProject
