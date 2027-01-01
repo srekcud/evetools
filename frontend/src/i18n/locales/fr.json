@@ -1762,7 +1762,8 @@
       "buyVsBuild": "Acheter ou fabriquer",
       "pivot": "Reconversion",
       "stockpile": "Stockpile",
-      "blueprints": "Blueprints"
+      "blueprints": "Blueprints",
+      "doctrines": "Doctrines"
     },
     "groups": {
       "overview": "Vue d'ensemble",
@@ -2381,6 +2382,66 @@
         "no_director": "aucun Director connecté, connectez-en un pour synchroniser les blueprints de la corporation"
       },
       "reconnectLink": "Reconnecter des personnages"
+    },
+    "doctrines": {
+      "title": "Doctrines de flotte",
+      "subtitle": "Collez des fits EFT et voyez lesquels de vos personnages peuvent les voler.",
+      "empty": "Aucune doctrine pour l'instant. Collez un fit ci-dessus pour créer la première.",
+      "fitCount": "{count} fit | {count} fits",
+      "open": "Ouvrir",
+      "close": "Fermer",
+      "counts": "{canFly} peuvent voler, {unknown} inconnus, {cannotFly} ne peuvent pas voler",
+      "noPilots": "Aucun personnage sur ce compte.",
+      "deleteDoctrine": "Supprimer {name}",
+      "deleteTitle": "Supprimer cette doctrine ?",
+      "deleteMessage": "{name} et tous ses fits seront supprimés.",
+      "deleteFailed": "La suppression a échoué.",
+      "form": {
+        "title": "Nouvelle doctrine",
+        "nameLabel": "Nom de la doctrine",
+        "namePlaceholder": "Escadre Rifter",
+        "eftLabel": "Fits EFT",
+        "eftPlaceholder": "[Rifter, Fit A]\n200mm AutoCannon I, EMP S\nWarrior I x5",
+        "submit": "Créer la doctrine",
+        "creating": "Enregistrement…",
+        "failed": "La doctrine n'a pas pu être enregistrée."
+      },
+      "addFits": {
+        "label": "Ajouter des fits à cette doctrine",
+        "submit": "Ajouter les fits",
+        "failed": "Les fits n'ont pas pu être ajoutés."
+      },
+      "matrix": {
+        "character": "Personnage"
+      },
+      "verdict": {
+        "can_fly": "Peut voler",
+        "cannot_fly": "Ne peut pas voler",
+        "unknown": "Inconnu"
+      },
+      "gaps": {
+        "title": "{pilot} sur {fit}",
+        "required": "requis {level}",
+        "held": "détenu",
+        "none": "Aucune compétence manquante.",
+        "unresolvedOnly": "Aucune compétence manquante trouvée, mais le fit contient des noms non résolus."
+      },
+      "sync": {
+        "hint": "Les compétences de certains personnages n'ont pas été synchronisées depuis la mise à jour : leur verdict est inconnu.",
+        "button": "Synchroniser les compétences",
+        "syncing": "Synchronisation…",
+        "failed": "Les compétences n'ont pas pu être synchronisées."
+      },
+      "fits": {
+        "title": "Fits",
+        "requirements": "Compétences requises",
+        "noRequirements": "Ce fit n'exige aucune compétence.",
+        "unresolved": "Noms non reconnus :",
+        "delete": "Supprimer le fit {name}",
+        "lastFit": "Une doctrine garde au moins un fit : supprimez plutôt la doctrine.",
+        "deleteTitle": "Supprimer ce fit ?",
+        "deleteMessage": "Le fit {name} sera retiré de la doctrine."
+      }
     },
     "blueprints": {
       "refreshing": "Mise à jour…",
