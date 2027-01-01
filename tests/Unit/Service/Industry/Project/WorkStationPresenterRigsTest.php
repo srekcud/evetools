@@ -88,7 +88,7 @@ final class WorkStationPresenterRigsTest extends TestCase
         $advice = new WorkTypeAdvice(WorkType::FinalProducts, ActivityKind::Manufacturing, 1, 1, null, null, false, null, true, [$row]);
         $labels = [$structure->id => ['name' => 'Structure '.$structure->id, 'kind' => 'raitaru']];
 
-        return WorkStationPresenter::of($advice, null, null, $labels, [])['rows'][0];
+        return WorkStationPresenter::of($advice, null, $labels, [])['rows'][0];
     }
 
     private function droneRig(float $highSec, float $nullSec): StructureRig

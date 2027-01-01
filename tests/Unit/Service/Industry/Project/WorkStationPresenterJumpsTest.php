@@ -57,6 +57,6 @@ final class WorkStationPresenterJumpsTest extends TestCase
         }
         $advice = new WorkTypeAdvice(WorkType::FinalProducts, ActivityKind::Manufacturing, 1, 1, null, null, false, null, true, $rows);
 
-        return WorkStationPresenter::of($advice, null, null, $labels, [])['rows'];
+        return WorkStationPresenter::of($advice, null, $labels, [])['rows'];
     }
 }
