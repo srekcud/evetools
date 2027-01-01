@@ -58,11 +58,13 @@ final class ProjectWorkStationsApiTest extends WebTestCase
     private const string ANNEX_NAME = 'Jita Raitaru Annex';
     private const float CENTS = 0.01;
     private const int ISHTAR_JOB_ID = 128_500_001;
+    private const int WORKSHOP_LOCATION_ID = 1_035_000_000_501;
+    private const int UNKNOWN_FACILITY_ID = 1_035_000_000_999;
 
     private const array RESOURCE_KEYS = ['courierHubSolarSystemId', 'courierHubSolarSystemName', 'courierIskPerCubicMeter', 'id', 'jumpBridgeIskPerCubicMeter', 'structuresToSpecify', 'workTypes'];
 
     private const array WORK_TYPE_KEYS = [
-        'activity', 'choiceStale', 'chosenStructureId', 'costsCompared', 'jobs', 'lockReason', 'locked', 'recommendedStructureId', 'rows', 'runs',
+        'activity', 'choiceStale', 'chosenStructureId', 'costsCompared', 'jobs', 'recommendedStructureId', 'rows', 'runs',
         'savingIfRecommended', 'storedRecommendedStructureId', 'workType',
     ];
 
@@ -227,8 +229,8 @@ final class ProjectWorkStationsApiTest extends WebTestCase
         $workshopId = $this->workshop->getId()->toRfc4122();
         $annexId = $this->annex->getId()->toRfc4122();
         self::assertSame(
-            ['manufacturing', 1, self::ISHTAR_RUNS, $annexId, null, false, null, null, false, null, true],
-            $this->fieldsOf($final, ['activity', 'jobs', 'runs', 'recommendedStructureId', 'chosenStructureId', 'choiceStale', 'storedRecommendedStructureId', 'savingIfRecommended', 'locked', 'lockReason', 'costsCompared']),
+            ['manufacturing', 1, self::ISHTAR_RUNS, $annexId, null, false, null, null, true],
+            $this->fieldsOf($final, ['activity', 'jobs', 'runs', 'recommendedStructureId', 'chosenStructureId', 'choiceStale', 'storedRecommendedStructureId', 'savingIfRecommended', 'costsCompared']),
         );
         self::assertSame([$annexId, $workshopId], array_column($final['rows'], 'structureId'));
         $annexRow = $final['rows'][0];
@@ -303,47 +305,6 @@ final class ProjectWorkStationsApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(200);
         $final = $this->workTypeOf('final_products');
         self::assertSame([null, true, null, $this->annex->getId()->toRfc4122()], $this->fieldsOf($final, ['chosenStructureId', 'choiceStale', 'savingIfRecommended', 'recommendedStructureId']));
-    }
-
-    public function testTypeOfWorkWithALinkedJobIsLockedForJobLaunched(): void
-    {
-        $this->ramJobLine->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(self::ISHTAR_JOB_ID)->setRuns(self::RAM_RUNS)->setStatus('active')->setManual(true));
-        $this->em->flush();
-
-        $this->client->loginUser($this->member, 'api');
-        $this->request('GET', $this->workStationsUri($this->ishtarBatch->getId()->toRfc4122()));
-
-        self::assertResponseStatusCodeSame(200);
-        self::assertSame([true, 'job_launched'], $this->fieldsOf($this->workTypeOf('components'), ['locked', 'lockReason']));
-        self::assertSame([false, null], $this->fieldsOf($this->workTypeOf('final_products'), ['locked', 'lockReason']));
-    }
-
-    public function testPurchaseOnAMaterialConsumedByTheJobsOfATypeLocksItForPurchaseMade(): void
-    {
-        $this->tritaniumLine->addPurchase($this->purchaseOf(self::TRITANIUM_TYPE_ID, 1_000, 4.4));
-        $this->em->flush();
-
-        $this->client->loginUser($this->member, 'api');
-        $this->request('GET', $this->workStationsUri($this->ishtarBatch->getId()->toRfc4122()));
-
-        self::assertResponseStatusCodeSame(200);
-        self::assertSame([true, 'purchase_made'], $this->fieldsOf($this->workTypeOf('components'), ['locked', 'lockReason']));
-        self::assertSame([true, 'purchase_made'], $this->fieldsOf($this->workTypeOf('final_products'), ['locked', 'lockReason']));
-    }
-
-    public function testPurchaseOnAMaterialThePlanDoesNotConsumeLocksNothing(): void
-    {
-        $this->nocxiumLine->addPurchase($this->purchaseOf(self::NOCXIUM_TYPE_ID, 600, 900.0));
-        $this->em->flush();
-
-        $this->client->loginUser($this->member, 'api');
-        $this->request('GET', $this->workStationsUri($this->ishtarBatch->getId()->toRfc4122()));
-
-        self::assertResponseStatusCodeSame(200);
-        self::assertSame([false, null, false, null], [
-            ...$this->fieldsOf($this->workTypeOf('components'), ['locked', 'lockReason']),
-            ...$this->fieldsOf($this->workTypeOf('final_products'), ['locked', 'lockReason']),
-        ]);
     }
 
     public function testPilotOfAnotherCorporationIsRefusedTheWorkStations(): void
@@ -452,14 +413,14 @@ final class ProjectWorkStationsApiTest extends WebTestCase
         self::assertSame($stored, $this->storedWorkStations());
     }
 
-    public function testSameValueAgainIsWithoutEffectEvenWhenTheTypeIsLocked(): void
+    public function testSameValueAgainIsWithoutEffectEvenWhenAJobIsLaunched(): void
     {
         $workshopId = $this->workshop->getId()->toRfc4122();
         $this->patchWorkStations(['components' => $workshopId]);
         self::assertResponseStatusCodeSame(200);
         $stored = $this->storedWorkStations();
         self::assertNotSame([], $stored);
-        $this->lockTheComponentsOfTheSoloProject();
+        $this->launchTheComponentsJobOfTheSoloProject(null);
 
         $this->patchWorkStations(['components' => $workshopId]);
 
@@ -467,31 +428,79 @@ final class ProjectWorkStationsApiTest extends WebTestCase
         self::assertSame($stored, $this->storedWorkStations());
     }
 
-    public function testLockedTypeRefusesAnotherStructureAndRemovalAndKeepsItsChoice(): void
+    public function testTypeWithALaunchedJobAndAPurchaseCanChangeStructureAndBeRemoved(): void
     {
         $workshopId = $this->workshop->getId()->toRfc4122();
+        $annexId = $this->annex->getId()->toRfc4122();
         $this->patchWorkStations(['components' => $workshopId]);
         self::assertResponseStatusCodeSame(200);
-        $stored = $this->storedWorkStations();
-        self::assertNotSame([], $stored);
-        $this->lockTheComponentsOfTheSoloProject();
+        $this->launchTheComponentsJobOfTheSoloProject(null);
+        $this->purchaseTritaniumOfTheSoloProject();
 
-        $this->patchWorkStations(['components' => $this->annex->getId()->toRfc4122()]);
-        self::assertResponseStatusCodeSame(422);
+        $this->patchWorkStations(['components' => $annexId]);
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame($annexId, $this->storedWorkStations()['components']['structureId']);
+
         $this->patchWorkStations(['components' => null]);
-        self::assertResponseStatusCodeSame(422);
-
-        self::assertSame($stored, $this->storedWorkStations());
+        self::assertResponseStatusCodeSame(200);
+        self::assertArrayNotHasKey('components', $this->storedWorkStations());
     }
 
-    public function testLockedTypeOfAnotherTypeDoesNotBlockTheChoiceOfAnUnlockedType(): void
+    public function testTypeWithALaunchedJobDoesNotBlockTheChoiceOfAnotherType(): void
     {
-        $this->lockTheComponentsOfTheSoloProject();
+        $this->launchTheComponentsJobOfTheSoloProject(null);
 
         $this->patchWorkStations(['final_products' => $this->workshop->getId()->toRfc4122()]);
 
         self::assertResponseStatusCodeSame(200);
         self::assertSame(['final_products'], array_keys($this->storedWorkStations()));
+    }
+
+    public function testChangingTheStationOfATypeMovesOnlyTheLinesNotLaunchedYet(): void
+    {
+        $workshopId = $this->workshop->getId()->toRfc4122();
+        $annexId = $this->annex->getId()->toRfc4122();
+        $this->workshop->setLocationId(self::WORKSHOP_LOCATION_ID);
+        $this->em->flush();
+        $this->patchWorkStations(['components' => $workshopId, 'final_products' => $workshopId]);
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame([$workshopId, $workshopId], $this->plannedStructureIdsOfTheComponentsAndFinalLines());
+        $this->launchTheComponentsJobOfTheSoloProject(self::WORKSHOP_LOCATION_ID);
+
+        $this->patchWorkStations(['components' => $annexId, 'final_products' => $annexId]);
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame([$workshopId, $annexId], $this->plannedStructureIdsOfTheComponentsAndFinalLines());
+    }
+
+    public function testLaunchedLineWhoseFacilityIsNotAStructureOfTheOwnerKeepsItsPlannedStation(): void
+    {
+        $workshopId = $this->workshop->getId()->toRfc4122();
+        $annexId = $this->annex->getId()->toRfc4122();
+        $this->patchWorkStations(['components' => $workshopId]);
+        self::assertResponseStatusCodeSame(200);
+        $this->launchTheComponentsJobOfTheSoloProject(self::UNKNOWN_FACILITY_ID);
+
+        $this->patchWorkStations(['components' => $annexId]);
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame($workshopId, $this->bomLineOf(self::RAM_STARSHIP_TECH_TYPE_ID)->getPlannedStructureId());
+    }
+
+    public function testLaunchedLineMovesToTheStructureWhereItsJobRunsWhenThePlanPointedElsewhere(): void
+    {
+        $workshopId = $this->workshop->getId()->toRfc4122();
+        $annexId = $this->annex->getId()->toRfc4122();
+        $this->workshop->setLocationId(self::WORKSHOP_LOCATION_ID);
+        $this->em->flush();
+        $this->patchWorkStations(['components' => $annexId]);
+        self::assertResponseStatusCodeSame(200);
+        $this->launchTheComponentsJobOfTheSoloProject(self::WORKSHOP_LOCATION_ID);
+
+        $this->patchWorkStations(['components' => $annexId, 'final_products' => $workshopId]);
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame($workshopId, $this->bomLineOf(self::RAM_STARSHIP_TECH_TYPE_ID)->getPlannedStructureId());
     }
 
     public function testStructureOfAnotherUserIsRefusedAndNothingIsStored(): void
@@ -701,13 +710,32 @@ final class ProjectWorkStationsApiTest extends WebTestCase
         return $lines[0];
     }
 
-    private function lockTheComponentsOfTheSoloProject(): void
+    private function launchTheComponentsJobOfTheSoloProject(?int $facilityId): void
+    {
+        $line = $this->bomLineOf(self::RAM_STARSHIP_TECH_TYPE_ID);
+        $line->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(self::ISHTAR_JOB_ID)->setRuns(self::RAM_RUNS)->setStatus('active')->setManual(true)->setFacilityId($facilityId));
+        $this->em->flush();
+    }
+
+    private function purchaseTritaniumOfTheSoloProject(): void
     {
         $project = $this->em->find(IndustryProject::class, $this->soloIshtar->getId());
-        $lines = array_values(array_filter($project->getBomItems()->toArray(), static fn (IndustryProjectBomLine $line): bool => $line->getTypeId() === self::RAM_STARSHIP_TECH_TYPE_ID && $line->isJob()));
-        self::assertCount(1, $lines);
-        $lines[0]->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(self::ISHTAR_JOB_ID)->setRuns(self::RAM_RUNS)->setStatus('active')->setManual(true));
+        $line = array_values(array_filter($project->getBomItems()->toArray(), static fn (IndustryProjectBomLine $candidate): bool => !$candidate->isJob() && self::TRITANIUM_TYPE_ID === $candidate->getTypeId()))[0];
+        $line->addPurchase($this->purchaseOf(self::TRITANIUM_TYPE_ID, 1_000, 4.4));
         $this->em->flush();
+    }
+
+    /**
+     * @return list<string|null> planned structure id of the components line then of the final products line
+     */
+    private function plannedStructureIdsOfTheComponentsAndFinalLines(): array
+    {
+        $this->em->clear();
+
+        return [
+            $this->bomLineOf(self::RAM_STARSHIP_TECH_TYPE_ID)->getPlannedStructureId(),
+            $this->bomLineOf(self::ISHTAR_TYPE_ID)->getPlannedStructureId(),
+        ];
     }
 
     private function purchaseOf(int $typeId, int $quantity, float $unitPrice): IndustryProjectPurchase

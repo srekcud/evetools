@@ -27,7 +27,6 @@ use App\Service\Industry\Project\Haul\HaulLineSource;
 use App\Service\Industry\Project\Haul\HaulLineState;
 use App\Service\Industry\Project\PlanningUnscheduled;
 use App\Service\Industry\Project\PlanningWait;
-use App\Service\Industry\Project\ProjectWorkStationLock;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -70,7 +69,6 @@ final class ProjectPlanOpenApiSchemaTest extends KernelTestCase
     {
         yield 'container stock state' => ['containerStockState', array_column(ContainerStockState::cases(), 'value')];
         yield 'work type' => ['workType', array_column(WorkType::cases(), 'value')];
-        yield 'work station lock' => ['workStationLock', array_column(ProjectWorkStationLock::cases(), 'value')];
         yield 'work transport kind' => ['workTransportKind', array_column(WorkTransportKind::cases(), 'value')];
         yield 'sourcing choice' => ['sourcingChoice', array_column(SourcingChoice::cases(), 'value')];
         yield 'sourcing recommended' => ['sourcingRecommended', array_column(SourcingChoice::cases(), 'value')];
@@ -190,7 +188,6 @@ final class ProjectPlanOpenApiSchemaTest extends KernelTestCase
         return [
             'containerStockState' => $schemas['ProjectBomLine']['properties']['containerStockState']['enum'],
             'workType' => $workType['workType']['enum'],
-            'workStationLock' => $workType['lockReason']['enum'],
             'workTransportKind' => $workType['rows']['items']['properties']['transportLegs']['items']['properties']['kind']['enum'],
             'sourcingChoice' => array_keys($row['options']['properties']),
             'sourcingRecommended' => $row['recommended']['enum'],

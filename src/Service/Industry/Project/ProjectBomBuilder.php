@@ -8,6 +8,7 @@ use App\Entity\Character;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectJobMatch;
+use App\Entity\IndustryStructureConfig;
 use App\Entity\Sde\IndustryActivityProduct;
 use App\Entity\Sde\InvType;
 use App\Entity\User;
@@ -150,14 +151,14 @@ class ProjectBomBuilder
 
         $this->addConsumedStockToTheLargestJobLines($plannedLines, $consumedStockByTypeId);
 
-        $this->reconcileBomLines($project, [...$plannedLines, ...$coveredLines], $refuseToDropWorkedLines, $releaseContributedLines);
+        $this->reconcileBomLines($project, $owner, [...$plannedLines, ...$coveredLines], $refuseToDropWorkedLines, $releaseContributedLines);
         $project->markPlanReady();
     }
 
     /**
      * @param list<IndustryProjectBomLine> $plannedLines
      */
-    private function reconcileBomLines(IndustryProject $project, array $plannedLines, bool $refuseToDropWorkedLines, bool $releaseContributedLines): void
+    private function reconcileBomLines(IndustryProject $project, User $owner, array $plannedLines, bool $refuseToDropWorkedLines, bool $releaseContributedLines): void
     {
         $contributedLineIds = $this->contributedLineIdsOf($project);
 
@@ -182,8 +183,12 @@ class ProjectBomBuilder
             );
         }
 
+        $runningStructureIds = $this->runningStructureIdsOfLaunchedLines(
+            array_map(static fn (array $update): IndustryProjectBomLine => $existingLines[$update['existingId']], $plan->updates),
+            $owner,
+        );
         foreach ($plan->updates as ['existingId' => $existingId, 'plannedIndex' => $plannedIndex]) {
-            $this->updateLineInPlace($existingLines[$existingId], $plannedLines[$plannedIndex]);
+            $this->updateLineInPlace($existingLines[$existingId], $plannedLines[$plannedIndex], $runningStructureIds);
         }
         foreach ($plan->additions as $plannedIndex) {
             $project->addBomLine($plannedLines[$plannedIndex]);
@@ -273,7 +278,10 @@ class ProjectBomBuilder
         );
     }
 
-    private function updateLineInPlace(IndustryProjectBomLine $line, IndustryProjectBomLine $plannedLine): void
+    /**
+     * @param array<string, string|null> $runningStructureIds by launched line id, the structure where its jobs run
+     */
+    private function updateLineInPlace(IndustryProjectBomLine $line, IndustryProjectBomLine $plannedLine, array $runningStructureIds): void
     {
         $line->setTypeName($plannedLine->getTypeName());
         $line->setRequiredQuantity($plannedLine->getRequiredQuantity());
@@ -281,14 +289,56 @@ class ProjectBomBuilder
         if ($line->isJob()) {
             $line->setRuns($plannedLine->getRuns());
             $line->setParentTypeId($plannedLine->getParentTypeId());
-            $line->setPlannedStructureId($plannedLine->getPlannedStructureId());
-            $line->setPlannedStructureStatus($plannedLine->getPlannedStructureStatus());
             $line->setSurplusQuantity($plannedLine->getSurplusQuantity());
+
+            $lineId = $line->getId()->toRfc4122();
+            if (!\array_key_exists($lineId, $runningStructureIds)) {
+                $line->setPlannedStructureId($plannedLine->getPlannedStructureId());
+                $line->setPlannedStructureStatus($plannedLine->getPlannedStructureStatus());
+
+                return;
+            }
+
+            $runningStructureId = $runningStructureIds[$lineId];
+            if (null !== $runningStructureId && $runningStructureId !== $line->getPlannedStructureId()) {
+                $line->setPlannedStructureId($runningStructureId);
+                $line->setPlannedStructureStatus($this->plannedStructureStatusOf(StructureChoiceStatus::Assigned));
+            }
 
             return;
         }
 
         $line->setEstimatedPrice($plannedLine->getEstimatedPrice());
+    }
+
+    /**
+     * @param list<IndustryProjectBomLine> $lines
+     *
+     * @return array<string, string|null> structure id of the owner where the latest job of each launched line runs, null when that station is not one of the owner structures
+     */
+    private function runningStructureIdsOfLaunchedLines(array $lines, User $owner): array
+    {
+        $launchedLines = array_filter($lines, static fn (IndustryProjectBomLine $line): bool => $line->isJob() && !$line->getJobMatches()->isEmpty());
+        if ([] === $launchedLines) {
+            return [];
+        }
+
+        $structureIdByLocationId = [];
+        foreach ($this->entityManager->getRepository(IndustryStructureConfig::class)->findByUser($owner) as $structure) {
+            if (null !== $structure->getLocationId()) {
+                $structureIdByLocationId[$structure->getLocationId()] = $structure->getId()->toRfc4122();
+            }
+        }
+
+        $runningStructureIds = [];
+        foreach ($launchedLines as $line) {
+            $matches = array_filter($line->getJobMatches()->toArray(), static fn (IndustryProjectJobMatch $match): bool => null !== $match->getFacilityId());
+            usort($matches, static fn (IndustryProjectJobMatch $left, IndustryProjectJobMatch $right): int => $right->getMatchedAt() <=> $left->getMatchedAt());
+            $facilityId = [] === $matches ? null : $matches[0]->getFacilityId();
+            $runningStructureIds[$line->getId()->toRfc4122()] = null === $facilityId ? null : ($structureIdByLocationId[$facilityId] ?? null);
+        }
+
+        return $runningStructureIds;
     }
 
     /**

@@ -70,8 +70,8 @@ final class ProjectReadCollectionsQueryCountApiTest extends WebTestCase
         $queries = $this->queriesOfRead('work-stations');
 
         self::assertSame(
-            [['components', 'purchase_made'], ['final_products', 'purchase_made']],
-            array_map(static fn (array $workType): array => [$workType['workType'], $workType['lockReason']], $this->responseJson()['workTypes']),
+            ['components', 'final_products'],
+            array_column($this->responseJson()['workTypes'], 'workType'),
         );
         self::assertCount(1, $this->queriesMatching($queries, self::JOB_MATCHES_TABLE_PATTERN));
         self::assertCount(1, $this->queriesMatching($queries, self::PURCHASES_TABLE_PATTERN));

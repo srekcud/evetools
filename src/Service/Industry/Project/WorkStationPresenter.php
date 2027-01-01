@@ -26,7 +26,7 @@ final class WorkStationPresenter
      *
      * @return array<string, mixed>
      */
-    public static function of(WorkTypeAdvice $advice, ?ProjectWorkStationLock $lock, ?string $storedRecommendedStructureId, array $structureLabels, array $solarSystemNames): array
+    public static function of(WorkTypeAdvice $advice, ?string $storedRecommendedStructureId, array $structureLabels, array $solarSystemNames): array
     {
         return [
             'workType' => $advice->workType->value,
@@ -38,8 +38,6 @@ final class WorkStationPresenter
             'storedRecommendedStructureId' => $storedRecommendedStructureId,
             'choiceStale' => $advice->choiceStale,
             'savingIfRecommended' => self::rounded($advice->savingIfRecommended),
-            'locked' => null !== $lock,
-            'lockReason' => $lock?->value,
             'costsCompared' => $advice->costsCompared,
             'rows' => array_map(
                 static fn (WorkStationRow $row): array => self::rowOf($row, $structureLabels, $solarSystemNames),

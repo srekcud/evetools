@@ -341,7 +341,7 @@ final class ProjectPlanSchema
         'type' => 'object',
         'required' => [
             'workType', 'activity', 'jobs', 'runs', 'recommendedStructureId', 'chosenStructureId', 'storedRecommendedStructureId',
-            'choiceStale', 'savingIfRecommended', 'locked', 'lockReason', 'costsCompared', 'rows',
+            'choiceStale', 'savingIfRecommended', 'costsCompared', 'rows',
         ],
         'properties' => [
             'workType' => ['type' => 'string', 'enum' => self::WORK_TYPES],
@@ -353,8 +353,6 @@ final class ProjectPlanSchema
             'storedRecommendedStructureId' => ['type' => ['string', 'null']],
             'choiceStale' => ['type' => 'boolean'],
             'savingIfRecommended' => ['type' => ['number', 'null']],
-            'locked' => ['type' => 'boolean'],
-            'lockReason' => ['type' => ['string', 'null'], 'enum' => ['job_launched', 'purchase_made', null]],
             'costsCompared' => ['type' => 'boolean'],
             'rows' => ['type' => 'array', 'items' => self::WORK_STATION_ROW],
         ],

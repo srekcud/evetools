@@ -3,7 +3,6 @@ import type { components } from '@/types/api.generated'
 export type ProjectWorkStations = components['schemas']['ProjectWorkStations']
 export type WorkStationType = ProjectWorkStations['workTypes'][number]
 export type WorkTypeKey = WorkStationType['workType']
-export type WorkStationLockReason = NonNullable<WorkStationType['lockReason']>
 export type WorkStationRow = WorkStationType['rows'][number]
 export type WorkStationRig = WorkStationRow['rigs'][number]
 export type WorkTransportLeg = WorkStationRow['transportLegs'][number]
