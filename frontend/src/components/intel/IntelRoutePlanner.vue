@@ -10,7 +10,7 @@ import { BUTTON_DEFAULT_CLASS, BUTTON_PRIMARY_CLASS } from '@/components/intel/i
 import { useOpenWindow } from '@/composables/useOpenWindow'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import type { SolarSystemRef } from '@/intel/intelReportParser'
-import { routeReasons } from '@/intel/routeAdvice'
+import { routeReasons, routeTraffic, type RouteTraffic } from '@/intel/routeAdvice'
 import { systemsToAvoid } from '@/intel/threats'
 import { useIntelMapStore } from '@/stores/intelMap'
 import type { SolarSystemChoice } from '@/types/intel'
@@ -46,11 +46,14 @@ const avoidedIds = computed(() => {
 const shortest = computed(() => intelStore.route?.shortest ?? null)
 const retained = computed(() => intelStore.route?.retained ?? null)
 const reasons = computed(() => (shortest.value === null ? [] : routeReasons(shortest.value.systems.map(system => system.solarSystemId), props.reports, props.nowMs)))
+const displayedPath = computed(() => retained.value ?? shortest.value)
+const traffic = computed(() => (displayedPath.value === null ? [] : routeTraffic(displayedPath.value.systems.map(system => system.solarSystemId), intelStore.routeStats)))
+const warnedIds = computed(() => [...new Set([...reasons.value.map(reason => reason.solarSystemId), ...traffic.value.map(entry => entry.solarSystemId)])])
 const avoidedOnShortest = computed(() => (shortest.value === null ? [] : shortest.value.systems.filter(system => avoidedIds.value.includes(system.solarSystemId))))
 const bridgeCount = computed(() => (shortest.value === null ? 0 : shortest.value.systems.filter(system => system.viaAnsiblexFromPrevious).length))
 
 function nameOf(solarSystemId: number): string {
-  const found = shortest.value?.systems.find(system => system.solarSystemId === solarSystemId)
+  const found = [...(shortest.value?.systems ?? []), ...(retained.value?.systems ?? [])].find(system => system.solarSystemId === solarSystemId)
   return found === undefined ? t('intel.unknown') : found.solarSystemName
 }
 
@@ -60,6 +63,10 @@ function reasonText(reason: { solarSystemId: number; hostileCount: number | null
   return reason.hostileCount === null
     ? t('intel.route.reasonUnknownCount', { system, minutes })
     : t('intel.route.reason', { system, count: reason.hostileCount, minutes }, reason.hostileCount)
+}
+
+function trafficText(entry: RouteTraffic): string {
+  return t('intel.route.traffic', { system: nameOf(entry.solarSystemId), ships: entry.shipKills, pods: entry.podKills, jumps: entry.jumps })
 }
 
 function pickDestination(system: SolarSystemChoice): void {
@@ -106,6 +113,15 @@ watch(
   { immediate: true },
 )
 
+watch(
+  () => intelStore.route,
+  route => {
+    if (route === null || route.shortest === null) return
+    const pathSystems = [...route.shortest.systems, ...(route.retained?.systems ?? [])]
+    void intelStore.loadRouteStats([...new Set(pathSystems.map(system => system.solarSystemId))])
+  },
+)
+
 watch(() => queryRoute.query.to, applyQueryDestination, { immediate: true })
 </script>
 
@@ -141,7 +157,9 @@ watch(() => queryRoute.query.to, applyQueryDestination, { immediate: true })
             <p v-else class="mt-1 text-[12.5px] text-amber-300">{{ t('intel.route.noAvoidingPath') }}</p>
           </div>
         </div>
-        <IntelRoutePath v-if="retained !== null" :systems="retained.systems" :warned-ids="reasons.map(reason => reason.solarSystemId)" />
+        <p v-for="entry in traffic" :key="entry.solarSystemId" class="text-[11.5px] text-amber-300">{{ trafficText(entry) }}</p>
+        <p v-if="intelStore.errors.routeStats !== null" role="status" class="text-[11.5px] text-slate-400">{{ t('intel.route.trafficUnknown') }}</p>
+        <IntelRoutePath v-if="retained !== null" :systems="retained.systems" :warned-ids="warnedIds" />
       </template>
       <div class="flex items-center gap-2">
         <button type="button" :class="BUTTON_PRIMARY_CLASS" :disabled="destination === null" @click="postRoute">{{ t('intel.route.post') }}</button>

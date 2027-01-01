@@ -21,7 +21,7 @@ export const MAX_RANGE: IntelMapRange = 8
 export const PILOT_RESOLVE_BATCH_SIZE = 50
 export const STATS_BATCH_SIZE = 50
 
-export type IntelFlow = 'solarSystems' | 'characters' | 'map' | 'stats' | 'route' | 'bridges' | 'pilots' | 'discover'
+export type IntelFlow = 'solarSystems' | 'characters' | 'map' | 'stats' | 'routeStats' | 'route' | 'bridges' | 'pilots' | 'discover'
 
 type CharacterLocationRow = {
   eveCharacterId: number
@@ -30,7 +30,7 @@ type CharacterLocationRow = {
   online: boolean | null
 }
 
-const ALL_FLOWS: readonly IntelFlow[] = ['solarSystems', 'characters', 'map', 'stats', 'route', 'bridges', 'pilots', 'discover']
+const ALL_FLOWS: readonly IntelFlow[] = ['solarSystems', 'characters', 'map', 'stats', 'routeStats', 'route', 'bridges', 'pilots', 'discover']
 
 function emptyByFlow<Value>(value: Value): Record<IntelFlow, Value> {
   return Object.fromEntries(ALL_FLOWS.map(flow => [flow, value])) as Record<IntelFlow, Value>
@@ -58,6 +58,7 @@ export const useIntelMapStore = defineStore('intelMap', () => {
   const avoidedSolarSystemIds = ref<number[]>([])
   const maps = ref(new Map<string, IntelMapData>())
   const stats = ref<IntelSystemStat[]>([])
+  const routeStats = ref<IntelSystemStat[]>([])
   const route = ref<IntelRouteData | null>(null)
   const bridges = ref<IntelBridgesData | null>(null)
   const resolvedPilots = ref<ResolvedPilot[]>([])
@@ -189,19 +190,24 @@ export const useIntelMapStore = defineStore('intelMap', () => {
     return started
   }
 
-  async function loadStats(solarSystemIds: number[]): Promise<void> {
-    await track(
-      'stats',
-      async () => {
-        const responses = await Promise.all(
-          chunksOf(solarSystemIds, STATS_BATCH_SIZE).map(ids => apiRequest<{ systems: IntelSystemStat[] }>(`/intel/system-stats?ids=${ids.join(',')}`)),
-        )
-        return responses.flatMap(response => response.systems)
-      },
-      value => {
-        stats.value = value
-      },
+  async function fetchStats(solarSystemIds: number[]): Promise<IntelSystemStat[]> {
+    const responses = await Promise.all(
+      chunksOf(solarSystemIds, STATS_BATCH_SIZE).map(ids => apiRequest<{ systems: IntelSystemStat[] }>(`/intel/system-stats?ids=${ids.join(',')}`)),
     )
+    return responses.flatMap(response => response.systems)
+  }
+
+  async function loadStats(solarSystemIds: number[]): Promise<void> {
+    await track('stats', () => fetchStats(solarSystemIds), value => {
+      stats.value = value
+    })
+  }
+
+  async function loadRouteStats(solarSystemIds: number[]): Promise<void> {
+    routeStats.value = []
+    await track('routeStats', () => fetchStats(solarSystemIds), value => {
+      routeStats.value = value
+    })
   }
 
   async function loadRoute(query: IntelRouteQuery): Promise<void> {
@@ -219,9 +225,13 @@ export const useIntelMapStore = defineStore('intelMap', () => {
 
   function clearRoute(): void {
     latestRequest.route++
+    latestRequest.routeStats++
     loading.value.route = false
+    loading.value.routeStats = false
     errors.value.route = null
+    errors.value.routeStats = null
     route.value = null
+    routeStats.value = []
   }
 
   async function loadBridges(originSolarSystemId: number | null): Promise<void> {
@@ -271,6 +281,7 @@ export const useIntelMapStore = defineStore('intelMap', () => {
     range,
     avoidedSolarSystemIds,
     stats,
+    routeStats,
     route,
     bridges,
     resolvedPilots,
@@ -286,6 +297,7 @@ export const useIntelMapStore = defineStore('intelMap', () => {
     loadMap,
     mapOf,
     loadStats,
+    loadRouteStats,
     loadRoute,
     clearRoute,
     loadBridges,
