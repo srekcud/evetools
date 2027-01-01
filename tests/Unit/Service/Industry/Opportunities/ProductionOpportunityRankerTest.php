@@ -9,6 +9,8 @@ use App\Service\Industry\Opportunities\FreeSlots;
 use App\Service\Industry\Opportunities\OpportunityContext;
 use App\Service\Industry\Opportunities\OpportunityRanking;
 use App\Service\Industry\Opportunities\OpportunitySort;
+use App\Service\Industry\Opportunities\OwnMarketPresence;
+use App\Service\Industry\Opportunities\OwnUnits;
 use App\Service\Industry\Opportunities\ProductionOpportunityRanker;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -75,6 +77,83 @@ final class ProductionOpportunityRankerTest extends TestCase
         self::assertSame(126, $ranking->rows[0]->weeklyQuantity);
         self::assertSame(CapacityLimit::Market, $ranking->rows[0]->limitedBy);
         self::assertFalse($ranking->rows[0]->groupHint);
+    }
+
+    #[Group('issue-2215')]
+    public function testTheUnitsIAlreadySellOnTheSameMarketAreDeductedAndTheCauseIsCarried(): void
+    {
+        $ranking = $this->rank(
+            ['jita' => [$this->hammerhead(['dailyVolume' => 100.0])]],
+            $this->context(
+                baseTimes: [self::HAMMERHEAD_BLUEPRINT_ID => 1_662],
+                freeSlots: new FreeSlots(14, 0),
+                ownPresence: new OwnMarketPresence(['jita' => [self::HAMMERHEAD_TYPE_ID => new OwnUnits(50, 0)]], []),
+            ),
+        );
+
+        $row = $ranking->rows[0];
+        self::assertSame(20, $row->weeklyQuantity);
+        self::assertSame(CapacityLimit::Market, $row->limitedBy);
+        self::assertSame(50, $row->ownOnSale);
+        self::assertSame(0, $row->ownPlannedUnsold);
+    }
+
+    #[Group('issue-2215')]
+    public function testUnitsOnAnotherMarketOrAnotherProductAreNotDeducted(): void
+    {
+        $ranking = $this->rank(
+            ['jita' => [$this->hammerhead(['dailyVolume' => 100.0])]],
+            $this->context(
+                baseTimes: [self::HAMMERHEAD_BLUEPRINT_ID => 1_662],
+                freeSlots: new FreeSlots(14, 0),
+                ownPresence: new OwnMarketPresence([
+                    'capital' => [self::HAMMERHEAD_TYPE_ID => new OwnUnits(50, 0)],
+                    'jita' => [self::HOBGOBLIN_TYPE_ID => new OwnUnits(50, 0)],
+                ], []),
+            ),
+        );
+
+        $row = $ranking->rows[0];
+        self::assertSame(70, $row->weeklyQuantity);
+        self::assertSame(0, $row->ownOnSale);
+        self::assertSame(0, $row->ownPlannedUnsold);
+    }
+
+    #[Group('issue-2215')]
+    public function testTheUnitsPlannedByMyProjectsAreDeductedWhenTheyExceedWhatIsOnSale(): void
+    {
+        $ranking = $this->rank(
+            ['jita' => [$this->hammerhead(['dailyVolume' => 100.0])]],
+            $this->context(
+                baseTimes: [self::HAMMERHEAD_BLUEPRINT_ID => 1_662],
+                freeSlots: new FreeSlots(14, 0),
+                ownPresence: new OwnMarketPresence(['jita' => [self::HAMMERHEAD_TYPE_ID => new OwnUnits(10, 40)]], []),
+            ),
+        );
+
+        $row = $ranking->rows[0];
+        self::assertSame(30, $row->weeklyQuantity);
+        self::assertSame(10, $row->ownOnSale);
+        self::assertSame(40, $row->ownPlannedUnsold);
+    }
+
+    #[Group('issue-2215')]
+    public function testASaturatedProductRanksBelowAnUnsaturatedOneOfTheSameProfit(): void
+    {
+        $ranking = $this->rank(
+            ['jita' => [
+                $this->hammerhead(['dailyVolume' => 100.0]),
+                $this->scanRow(['typeId' => self::HOBGOBLIN_TYPE_ID, 'typeName' => 'Hobgoblin II', 'blueprintTypeId' => self::HOBGOBLIN_BLUEPRINT_ID, 'dailyVolume' => 100.0]),
+            ]],
+            $this->context(
+                baseTimes: [self::HAMMERHEAD_BLUEPRINT_ID => 1_662, self::HOBGOBLIN_BLUEPRINT_ID => 1_662],
+                freeSlots: new FreeSlots(14, 0),
+                ownPresence: new OwnMarketPresence(['jita' => [self::HAMMERHEAD_TYPE_ID => new OwnUnits(70, 0)]], []),
+            ),
+        );
+
+        self::assertSame([self::HOBGOBLIN_TYPE_ID, self::HAMMERHEAD_TYPE_ID], array_map(static fn ($row): int => $row->typeId, $ranking->rows));
+        self::assertSame(0, $ranking->rows[1]->weeklyQuantity);
     }
 
     public function testTheSortByWeeklyProfitAndByIskPerSlotHourOrderTheSameProductsDifferently(): void
@@ -297,6 +376,7 @@ final class ProductionOpportunityRankerTest extends TestCase
         array $baseTimes = [],
         ?FreeSlots $freeSlots = new FreeSlots(1, 1),
         ?int $capitalCap = null,
+        ?OwnMarketPresence $ownPresence = null,
     ): OpportunityContext {
         return new OpportunityContext(
             $requiredSkills,
@@ -305,6 +385,7 @@ final class ProductionOpportunityRankerTest extends TestCase
             $baseTimes,
             $freeSlots,
             $capitalCap,
+            $ownPresence ?? new OwnMarketPresence([], []),
         );
     }
 

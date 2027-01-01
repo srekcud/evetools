@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Opportunities;
 
+use App\Constant\EveConstants;
+use App\Entity\CachedCharacterOrder;
 use App\Entity\CachedCharacterSkill;
 use App\Entity\IndustryUserSettings;
 use App\Entity\Character;
 use App\Entity\Sde\IndustryActivity;
 use App\Entity\User;
 use App\Industry\Application\CourierHub;
+use App\Repository\CachedCharacterOrderRepository;
 use App\Repository\CachedCharacterSkillRepository;
+use App\Repository\IndustryProjectRepository;
 use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\Sde\IndustryActivityRepository;
 use App\Repository\Sde\IndustryActivitySkillRepository;
@@ -18,9 +22,12 @@ use App\Service\Industry\BatchProfitScannerService;
 use App\Service\Industry\Opportunities\FreeSlots;
 use App\Service\Industry\Opportunities\OpportunityMarket;
 use App\Service\Industry\Opportunities\OpportunitySort;
+use App\Service\Industry\Opportunities\OwnMarketPresenceReader;
 use App\Service\Industry\Opportunities\ProductionOpportunities;
 use App\Service\Industry\Opportunities\ProductionOpportunityRanker;
 use App\Service\Industry\Project\ProjectSellStructures;
+use App\Service\Industry\Project\UnsoldProductsOfProject;
+use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
 use App\Service\Industry\SalesFees\SalesFees;
 use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\Service\Industry\SellQuoteReading;
@@ -49,6 +56,12 @@ final class ProductionOpportunitiesTest extends TestCase
 
     /** @var array<string, array<int, int>> */
     private array $skillLevelsByCharacter = [];
+
+    /** @var array<string, list<array{typeId: int, locationId: int, volumeRemain: int}>> */
+    private array $sellOrdersByCharacter = [];
+
+    /** @var list<string> */
+    private array $charactersToReconnect = [];
 
     private ?SalesFees $salesFees = null;
 
@@ -187,6 +200,38 @@ final class ProductionOpportunitiesTest extends TestCase
         self::assertSame(2, $result->rows[0]->weeklyQuantity);
     }
 
+    #[Group('issue-2215')]
+    public function testMyOpenSellOrdersOnTheRankedMarketAreDeductedFromTheWeeklyQuantity(): void
+    {
+        $this->slotStatusCharacters = ['Vessa' => $this->slotStatus(manufacturing: [0, 200], reaction: [0, 1], skillsUnknown: false)];
+        $this->skillLevelsByCharacter = ['Vessa' => [self::INDUSTRY_SKILL_ID => 5, self::HIGH_ENERGY_PHYSICS_SKILL_ID => 4]];
+        $this->sellOrdersByCharacter = ['Vessa' => [
+            ['typeId' => self::HAMMERHEAD_TYPE_ID, 'locationId' => self::CAPITAL_HUB_ID, 'volumeRemain' => 100],
+            ['typeId' => self::HAMMERHEAD_TYPE_ID, 'locationId' => EveConstants::JITA_STATION_ID, 'volumeRemain' => 10],
+        ]];
+
+        $result = $this->opportunities()->for($this->pilot(['Vessa'], self::CAPITAL_HUB_ID, 'Capital Hub'), OpportunityMarket::All, OpportunitySort::WeeklyProfit, null);
+
+        $byMarket = [];
+        foreach ($result->rows as $row) {
+            $byMarket[$row->market] = $row;
+        }
+        self::assertSame(26, $byMarket['capital']->weeklyQuantity);
+        self::assertSame(100, $byMarket['capital']->ownOnSale);
+        self::assertSame(116, $byMarket['jita']->weeklyQuantity);
+        self::assertSame(10, $byMarket['jita']->ownOnSale);
+    }
+
+    #[Group('issue-2215')]
+    public function testTheCharactersWhoseOrdersCannotBeReadAreReported(): void
+    {
+        $this->charactersToReconnect = ['Vessa'];
+
+        $result = $this->opportunities()->for($this->pilot(['Vessa']), OpportunityMarket::Jita, OpportunitySort::WeeklyProfit, null);
+
+        self::assertSame(['Vessa'], $result->charactersToReconnect);
+    }
+
     /**
      * @param list<string> $characterNames
      */
@@ -286,7 +331,35 @@ final class ProductionOpportunitiesTest extends TestCase
             $characterSkills,
             $typeNames,
             new ProductionOpportunityRanker(),
+            $this->presenceReader(),
         );
+    }
+
+    private function presenceReader(): OwnMarketPresenceReader
+    {
+        $orderRepository = $this->createStub(CachedCharacterOrderRepository::class);
+        $orderRepository->method('findByCharacter')->willReturnCallback(fn (Character $character): array => array_map(
+            static fn (array $order): CachedCharacterOrder => (new CachedCharacterOrder())
+                ->setCharacter($character)
+                ->setOrderId(random_int(1, 1_000_000_000))
+                ->setTypeId($order['typeId'])
+                ->setLocationId($order['locationId'])
+                ->setPrice(1_000.0)
+                ->setVolumeRemain($order['volumeRemain'])
+                ->setVolumeTotal($order['volumeRemain'])
+                ->setIssuedAt(new \DateTimeImmutable('2027-01-01 08:00:00'))
+                ->setSyncedAt(new \DateTimeImmutable('2027-01-01 12:00:00')),
+            $this->sellOrdersByCharacter[(string) $character->getName()] ?? [],
+        ));
+
+        $projectRepository = $this->createStub(IndustryProjectRepository::class);
+        $projectRepository->method('findOpenOwnedBy')->willReturn([]);
+        $projectRepository->method('findOpenOfAcceptedParticipant')->willReturn([]);
+
+        $ordersReader = $this->createStub(ProjectSellOrdersReader::class);
+        $ordersReader->method('charactersToReconnect')->willReturnCallback(fn (): array => $this->charactersToReconnect);
+
+        return new OwnMarketPresenceReader($orderRepository, $projectRepository, new UnsoldProductsOfProject(), $ordersReader);
     }
 
     /**
