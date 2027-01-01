@@ -19958,6 +19958,114 @@
                 }
             }
         },
+        "/api/intel/alerts": {
+            "post": {
+                "operationId": "api_intelalerts_post",
+                "tags": [
+                    "Intel"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "IntelAlert resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IntelAlert.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IntelAlert"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Send a hostile intel report through the Web push and Discord channels of the pilot",
+                "description": "Send a hostile intel report through the Web push and Discord channels of the pilot",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new IntelAlert resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IntelAlert.IntelAlertInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IntelAlert.IntelAlertInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/intel/bridges": {
             "get": {
                 "operationId": "api_intelbridges_get",
@@ -60869,6 +60977,57 @@
                     }
                 ],
                 "description": "Team, lifecycle phases, profit and engaged capital of each industry project of the connected pilot"
+            },
+            "IntelAlert": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "default": "intel-alert",
+                        "type": "string"
+                    },
+                    "sent": {
+                        "default": false,
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "sent"
+                ]
+            },
+            "IntelAlert.IntelAlertInput": {
+                "type": "object",
+                "required": [
+                    "solarSystemId",
+                    "channel"
+                ],
+                "properties": {
+                    "solarSystemId": {},
+                    "hostileCount": {},
+                    "channel": {}
+                }
+            },
+            "IntelAlert.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "default": "intel-alert",
+                                "type": "string"
+                            },
+                            "sent": {
+                                "default": false,
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "sent"
+                        ]
+                    }
+                ]
             },
             "IntelBridge": {
                 "type": "object",
