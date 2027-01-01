@@ -57,6 +57,7 @@ class AssetsSyncServiceTest extends TestCase
     private EntityManagerInterface&MockObject $em;
     private ContainerDeliveryConfirmer&MockObject $containerDeliveryConfirmer;
     private MissingProjectContainerNotifier&MockObject $missingProjectContainerNotifier;
+    private ProjectContainerLocator&MockObject $projectContainerLocator;
     private AssetsSyncService $service;
 
     /** @var list<CachedAsset> */
@@ -95,6 +96,7 @@ class AssetsSyncServiceTest extends TestCase
         $this->em = $this->createMock(EntityManagerInterface::class);
         $this->containerDeliveryConfirmer = $this->createMock(ContainerDeliveryConfirmer::class);
         $this->missingProjectContainerNotifier = $this->createMock(MissingProjectContainerNotifier::class);
+        $this->projectContainerLocator = $this->createMock(ProjectContainerLocator::class);
         $recordingLogger = new class($this->loggedRecords) extends AbstractLogger {
             public function __construct(private array &$records)
             {
@@ -136,7 +138,7 @@ class AssetsSyncServiceTest extends TestCase
             $this->changeRecorder,
             $this->containerDeliveryConfirmer,
             $this->missingProjectContainerNotifier,
-            $this->createStub(ProjectContainerLocator::class),
+            $this->projectContainerLocator,
         );
     }
 
@@ -746,6 +748,34 @@ class AssetsSyncServiceTest extends TestCase
         $this->service->syncCorporationAssets($character);
 
         $this->assertSame(['deleteByCorporationId:98000001', 'persist:2001', 'flush', 'confirmOpenProjectsOfCorporation'], $syncCalls->getArrayCopy());
+    }
+
+    #[Group('issue-2243')]
+    public function testSuccessfulCorporationAssetsSyncLocatesProjectContainersOnceTheAssetsAreFlushedAndBeforeConfirmingDeliveries(): void
+    {
+        $character = $this->createCharacterWithUser(12345);
+        $this->assetsService->method('getCorporationAssets')->willReturn([
+            $this->createAsset(itemId: 2001, locationFlag: 'CorpSAG1'),
+        ]);
+        $syncCalls = $this->recordCacheDeletionsAndWrites();
+        $this->projectContainerLocator->expects($this->once())->method('locateOpenProjectsOfCorporation')->with(98000001)->willReturnCallback(
+            static function () use ($syncCalls): int {
+                $syncCalls[] = 'locateOpenProjectsOfCorporation';
+
+                return 1;
+            },
+        );
+        $this->containerDeliveryConfirmer->method('confirmOpenProjectsOfCorporation')->willReturnCallback(
+            static function () use ($syncCalls): int {
+                $syncCalls[] = 'confirmOpenProjectsOfCorporation';
+
+                return 0;
+            },
+        );
+
+        $this->service->syncCorporationAssets($character);
+
+        $this->assertSame(['deleteByCorporationId:98000001', 'persist:2001', 'flush', 'locateOpenProjectsOfCorporation', 'confirmOpenProjectsOfCorporation'], $syncCalls->getArrayCopy());
     }
 
     #[Group('issue-953')]
