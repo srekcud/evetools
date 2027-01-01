@@ -14,6 +14,7 @@ final readonly class ZkillboardClient
 {
     public const string USER_AGENT = 'evetools (https://github.com/srekcud/evetools)';
     public const int DEFAULT_RETRY_AFTER_SECONDS = 60;
+    public const int MAXIMUM_RETRY_AFTER_SECONDS = 3600;
 
     private const string STATS_PATH = '/api/stats/characterID/%d/kills/';
     private const string SYSTEM_KILLMAILS_PATH = '/api/solarSystemID/%d/pastSeconds/3600/';
@@ -136,7 +137,7 @@ final readonly class ZkillboardClient
     {
         $header = $response->getHeaders(false)['retry-after'][0] ?? null;
 
-        return null !== $header && ctype_digit($header) ? (int) $header : self::DEFAULT_RETRY_AFTER_SECONDS;
+        return null !== $header && ctype_digit($header) ? min(self::MAXIMUM_RETRY_AFTER_SECONDS, (int) $header) : self::DEFAULT_RETRY_AFTER_SECONDS;
     }
 
     private function blockFor(int $retryAfterSeconds): void
