@@ -37,6 +37,7 @@ const TABS_BY_PAGE_ROUTE: Record<string, ScreenTab[]> = {
     { query: 'slots', labelKey: 'industry.tabs.slots' },
     { query: 'stockpile', labelKey: 'industry.tabs.stockpile' },
     { query: 'blueprints', labelKey: 'industry.tabs.blueprints' },
+    { query: 'doctrines', labelKey: 'industry.tabs.doctrines' },
   ],
   '/mining/operations': [
     { query: 'available', labelKey: 'miningOperation.tabs.available' },

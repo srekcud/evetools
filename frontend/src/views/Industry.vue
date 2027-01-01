@@ -22,6 +22,7 @@ import BuyVsBuildTab from '@/components/industry/BuyVsBuildTab.vue'
 import PivotAdvisorTab from '@/components/industry/PivotAdvisorTab.vue'
 import StockpileDashboard from '@/components/industry/StockpileDashboard.vue'
 import BlueprintLibraryTab from '@/components/industry/BlueprintLibraryTab.vue'
+import DoctrinesTab from '@/components/industry/DoctrinesTab.vue'
 
 const props = defineProps<{
   page: 'workshop' | 'analysis' | 'production'
@@ -41,7 +42,7 @@ function typeIdFromQuery(): number | undefined {
 }
 
 const ANALYSIS_TABS = ['margins', 'batch', 'buy-vs-build', 'pivot']
-const PRODUCTION_TABS = ['slots', 'stockpile', 'blueprints']
+const PRODUCTION_TABS = ['slots', 'stockpile', 'blueprints', 'doctrines']
 const analysisTab = useTabQuery(ANALYSIS_TABS, 'margins')
 const productionTab = useTabQuery(PRODUCTION_TABS, 'slots')
 const subTabIds = computed(() => props.page === 'analysis' ? ANALYSIS_TABS : PRODUCTION_TABS)
@@ -65,6 +66,7 @@ const SUB_TAB_LABEL_KEYS: Record<string, string> = {
   slots: 'industry.tabs.slots',
   stockpile: 'industry.tabs.stockpile',
   blueprints: 'industry.tabs.blueprints',
+  doctrines: 'industry.tabs.doctrines',
 }
 
 const subTabs = computed(() => subTabIds.value.map(id => ({ id, label: t(SUB_TAB_LABEL_KEYS[id]) })))
@@ -149,6 +151,7 @@ watch(() => store.navigationIntent, (intent) => {
         <IndustrySlotsSection v-else-if="activeSubTab === 'slots'" @open-config="onOpenConfigSection" />
         <StockpileDashboard v-else-if="activeSubTab === 'stockpile'" />
         <BlueprintLibraryTab v-else-if="activeSubTab === 'blueprints'" />
+        <DoctrinesTab v-else-if="activeSubTab === 'doctrines'" />
       </template>
 
       <BaseModal
