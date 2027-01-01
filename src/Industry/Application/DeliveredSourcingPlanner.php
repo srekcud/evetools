@@ -89,8 +89,7 @@ final readonly class DeliveredSourcingPlanner
             $marketSolarSystemId,
             $buys,
             $markets,
-            $slotHourPricing,
-            $this->buildSlotHours,
+            null === $slotHourPricing || null === $this->buildSlotHours ? null : new SlotHourMeasure($slotHourPricing, $this->buildSlotHours, $this->blueprints),
         );
     }
 
