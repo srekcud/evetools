@@ -232,7 +232,7 @@ describe('useNavigationEntries', () => {
 
     const entries = listNavigationEntries({ isAdmin: true })
 
-    expect(entries).toHaveLength(53)
+    expect(entries).toHaveLength(54)
     expect(entries[52]).toEqual({ route: '/admin', label: 'Administration', aliasLabel: 'Administration', isTab: false })
   })
 
@@ -300,7 +300,7 @@ describe('useNavigationEntries', () => {
     const routes = routesOf(listNavigationEntries({ isAdmin: false }))
 
     expect(routes).toEqual(expect.arrayContaining(['/market', '/market?tab=alerts', '/appraisal', '/contracts']))
-    expect(routes).toHaveLength(52)
+    expect(routes).toHaveLength(53)
   })
 
   it.each([
@@ -314,7 +314,7 @@ describe('useNavigationEntries', () => {
 
     expect(routes.filter(route => route === '/contracts' || route === '/appraisal' || route.startsWith('/market'))).toEqual([])
     expect(routes).toContain('/assets')
-    expect(routes).toHaveLength(47)
+    expect(routes).toHaveLength(48)
   })
 
   it('hides the pages of Wealth when the former ledger and assets ids are both hidden', () => {
@@ -325,7 +325,7 @@ describe('useNavigationEntries', () => {
 
     expect(routes.filter(route => route === '/balance' || route === '/assets')).toEqual([])
     expect(routes).toContain('/market')
-    expect(routes).toHaveLength(50)
+    expect(routes).toHaveLength(51)
   })
 
   it('removes the screen, the tabs and the projects of each hidden module', () => {
@@ -367,7 +367,7 @@ describe('useNavigationEntries', () => {
     expect(routes).toContain('/industry')
     expect(routes).toContain('/industry/production?tab=stockpile')
     expect(routes.filter(route => route.startsWith('/industry/projects'))).toEqual([])
-    expect(routes).toHaveLength(50)
+    expect(routes).toHaveLength(51)
     expect(localStorage.getItem(HIDDEN_MODULES_STORAGE_KEY)).toBe('["group-industry"]')
   })
 
