@@ -57,12 +57,11 @@ describe('station choice lines of the project plan', () => {
 })
 
 describe('edit stations availability', () => {
-  it('is offered only while no type of work is locked', () => {
-    const unlocked = projectWorkStations()
-    const oneLocked = projectWorkStations([reactionType({ locked: true, lockReason: 'purchase_made' }), componentsType()])
+  it('is offered whenever the plan has a type of work to place', () => {
+    const planned = projectWorkStations()
     const empty = projectWorkStations([])
 
-    expect([canEditStations(unlocked), canEditStations(oneLocked), canEditStations(empty)]).toEqual([true, false, false])
+    expect([canEditStations(planned), canEditStations(empty)]).toEqual([true, false])
   })
 })
 

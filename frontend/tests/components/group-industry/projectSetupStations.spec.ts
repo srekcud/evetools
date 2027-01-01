@@ -151,32 +151,30 @@ describe('ProjectSetupStations', () => {
     })
   })
 
-  it('disables the radios of a locked type with its reason and shows an unknown amount instead of zero', async () => {
+  it('keeps every radio enabled and shows an unknown amount instead of zero', async () => {
     const workStations = projectWorkStations([
       reactionType({ rows: [stationRow(REACTION_RECOMMENDED_ID), unknownAmountsRow(REACTION_ALTERNATIVE_ID)] }),
-      componentsType({ locked: true, lockReason: 'purchase_made' }),
+      componentsType(),
     ])
     const wrapper = mountStations(workStations, { reaction: REACTION_ALTERNATIVE_ID })
+    const radiosDisabled = [
+      attributeOf(wrapper, `station-radio-components-${COMPONENTS_RECOMMENDED_ID}`, 'disabled') !== undefined,
+      attributeOf(wrapper, `station-radio-components-${COMPONENTS_ALTERNATIVE_ID}`, 'disabled') !== undefined,
+      attributeOf(wrapper, `station-radio-reaction-${REACTION_RECOMMENDED_ID}`, 'disabled') !== undefined,
+    ]
 
     await click(wrapper, `station-radio-components-${COMPONENTS_ALTERNATIVE_ID}`)
 
     expect({
-      lockedRadiosDisabled: [
-        attributeOf(wrapper, `station-radio-components-${COMPONENTS_RECOMMENDED_ID}`, 'disabled') !== undefined,
-        attributeOf(wrapper, `station-radio-components-${COMPONENTS_ALTERNATIVE_ID}`, 'disabled') !== undefined,
-      ],
-      freeRadioDisabled: attributeOf(wrapper, `station-radio-reaction-${REACTION_RECOMMENDED_ID}`, 'disabled') !== undefined,
-      lockReasons: [byTestId(wrapper, 'station-lock-components').exists(), byTestId(wrapper, 'station-lock-reaction').exists()],
+      radiosDisabled,
       emitted: wrapper.emitted('update:picks'),
       unknownCardShowsZero: STANDALONE_ZERO.test(textOf(wrapper, `station-card-reaction-${REACTION_ALTERNATIVE_ID}`)),
       totalShowsAnyNumber: /\d/.test(textOf(wrapper, 'stations-total')),
       gapShowsAnyNumber: /\d/.test(textOf(wrapper, 'stations-gap')),
       rawKey: RAW_TRANSLATION_KEY.test(wrapper.text()),
     }).toEqual({
-      lockedRadiosDisabled: [true, true],
-      freeRadioDisabled: false,
-      lockReasons: [true, false],
-      emitted: undefined,
+      radiosDisabled: [false, false, false],
+      emitted: [[{ reaction: REACTION_ALTERNATIVE_ID, components: COMPONENTS_ALTERNATIVE_ID }]],
       unknownCardShowsZero: false,
       totalShowsAnyNumber: false,
       gapShowsAnyNumber: false,
@@ -415,12 +413,10 @@ describe('ProjectSetupStations', () => {
     })
   })
 
-  it('keeps the banner of a locked type, disables its action while a policy request runs and shows no banner once the cheapest station is picked', async () => {
-    const locked = mountStations(
+  it('keeps the banner of a type, disables its action while a policy request runs and shows no banner once the cheapest station is picked', async () => {
+    const bannered = mountStations(
       projectWorkStations([
         reactionType({
-          locked: true,
-          lockReason: 'job_launched',
           recommendedStructureId: REACTION_RECOMMENDED_ID,
           rows: [
             stationRow(REACTION_RECOMMENDED_ID, { totalCost: 900, inFavoriteSystem: false }),
@@ -433,14 +429,14 @@ describe('ProjectSetupStations', () => {
     )
     const cheapestPicked = mountStations(projectWorkStations([reactionType({ rows: [stationRow(REACTION_RECOMMENDED_ID, { totalCost: 900 }), stationRow(REACTION_ALTERNATIVE_ID, { totalCost: 1000 })] })]), { reaction: REACTION_RECOMMENDED_ID })
 
-    await click(locked, 'station-banner-reaction-switch')
+    await click(bannered, 'station-banner-reaction-switch')
 
     expect({
-      lockedBannerShown: byTestId(locked, 'station-banner-reaction').exists(),
-      switchDisabled: isDisabled(locked, 'station-banner-reaction-switch'),
-      emitted: locked.emitted('update:policy'),
+      bannerShown: byTestId(bannered, 'station-banner-reaction').exists(),
+      switchDisabled: isDisabled(bannered, 'station-banner-reaction-switch'),
+      emitted: bannered.emitted('update:policy'),
       cheapestPickedBanner: byTestId(cheapestPicked, 'station-banner-reaction').exists(),
-    }).toEqual({ lockedBannerShown: true, switchDisabled: true, emitted: undefined, cheapestPickedBanner: false })
+    }).toEqual({ bannerShown: true, switchDisabled: true, emitted: undefined, cheapestPickedBanner: false })
   })
 
   it('shows no notice when no structure is left out for its hull to specify', () => {

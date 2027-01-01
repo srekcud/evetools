@@ -102,7 +102,7 @@ const chosenStationNames = computed(() => summary.value.stationIds.map(id => sta
 const allRecommendedPicks = computed<StationPicks>(() => {
   const picks: StationPicks = {}
   for (const type of props.workStations.workTypes) {
-    if (!type.locked && type.recommendedStructureId !== null) picks[type.workType] = type.recommendedStructureId
+    if (type.recommendedStructureId !== null) picks[type.workType] = type.recommendedStructureId
   }
   return picks
 })
@@ -276,9 +276,6 @@ const gapLabel = computed(() => {
           <h3 class="font-semibold text-slate-100">{{ t(`groupIndustry.setup.stations.workTypes.${type.workType}`) }}</h3>
           <p class="text-xs text-slate-400">{{ t('groupIndustry.setup.stations.need', { jobs: type.jobs, runs: type.runs }) }}</p>
           <p class="mt-1 text-xs" :class="styleOf(type).text">{{ t(`groupIndustry.setup.stations.activities.${type.activity}`) }}</p>
-          <p v-if="type.locked && type.lockReason !== null" :data-testid="`station-lock-${type.workType}`" class="mt-2 text-xs text-amber-300">
-            {{ t(`groupIndustry.setup.stations.locks.${type.lockReason}`) }}
-          </p>
         </div>
 
         <div class="min-w-0">
@@ -307,7 +304,7 @@ const gapLabel = computed(() => {
               class="block rounded-lg border p-3 text-sm transition-colors"
               :class="[
                 selectedStructureId(type, picks) === row.structureId ? 'border-cyan-500/70 bg-cyan-500/10' : 'border-slate-700 bg-slate-950/60',
-                type.locked ? 'cursor-not-allowed opacity-70' : 'cursor-pointer hover:border-cyan-500/40',
+                'cursor-pointer hover:border-cyan-500/40',
               ]"
             >
               <span class="flex items-center gap-2">
@@ -316,7 +313,6 @@ const gapLabel = computed(() => {
                   :name="`station-${type.workType}`"
                   :data-testid="`station-radio-${type.workType}-${row.structureId}`"
                   :checked="selectedStructureId(type, picks) === row.structureId"
-                  :disabled="type.locked"
                   class="accent-cyan-500"
                   @click="choose(type, row)"
                 >

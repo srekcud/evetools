@@ -57,7 +57,7 @@ export function stationChoiceLines(workStations: ProjectWorkStations): StationCh
 }
 
 export function canEditStations(workStations: ProjectWorkStations): boolean {
-  return workStations.workTypes.length > 0 && workStations.workTypes.every(type => !type.locked)
+  return workStations.workTypes.length > 0
 }
 
 export function optionTotalOf(row: SourcingRow, choice: SetupSourcingChoice): number | null {
