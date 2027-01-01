@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use App\Tests\Unit\Service\Industry\ProducerOfStub;
@@ -221,6 +222,34 @@ final class StockpileStatusProviderTest extends TestCase
         $resource = $this->provider->provide(new Get());
 
         self::assertSame(['stockValue' => null, 'deficitCost' => null], $resource->priceSources);
+    }
+
+    #[Group('issue-2216')]
+    public function testCountsNoIncomingSourceWithoutTheQueryParameters(): void
+    {
+        $this->security->method('getUser')->willReturn($this->createMock(User::class));
+        $this->requestStack->push(new Request());
+
+        $resource = $this->provider->provide(new Get());
+
+        self::assertSame(
+            ['runningJobs' => false, 'sellOrders' => false, 'charactersToReconnect' => [], 'jobsWithUnknownOutput' => 0],
+            $resource->incomingSources,
+        );
+    }
+
+    #[Group('issue-2216')]
+    public function testReportsTheIncomingSourcesAskedByTheQueryParameters(): void
+    {
+        $this->security->method('getUser')->willReturn($this->createMock(User::class));
+        $this->requestStack->push(new Request(['runningJobs' => '1', 'sellOrders' => '1']));
+
+        $resource = $this->provider->provide(new Get());
+
+        self::assertSame(
+            ['runningJobs' => true, 'sellOrders' => true, 'charactersToReconnect' => [], 'jobsWithUnknownOutput' => 0],
+            $resource->incomingSources,
+        );
     }
 
     public function testExposesTheRemainingTargetEqualToTheTargetQuantityAndNoImportWarningWithoutReduction(): void
