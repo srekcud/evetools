@@ -4,8 +4,10 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IntelCard from '@/components/intel/IntelCard.vue'
 import IntelDangerScore from '@/components/intel/IntelDangerScore.vue'
+import IntelLocalScanMarkers from '@/components/intel/IntelLocalScanMarkers.vue'
 import IntelStandingPill from '@/components/intel/IntelStandingPill.vue'
 import { BUTTON_DEFAULT_CLASS, BUTTON_PRIMARY_CLASS, LABEL_CLASS, TABLE_CELL_CLASS, TABLE_HEAD_CLASS } from '@/components/intel/intelStyles'
+import { allianceGroupKey, corporationGroupKey, pilotsOfAlliance } from '@/intel/groupMarkers'
 import { aggregateLocal, MAX_LOCAL_PILOTS } from '@/intel/localScan'
 import { useIntelLocalScanStore } from '@/stores/intelLocalScan'
 import { useIntelPilotsStore } from '@/stores/intelPilots'
@@ -74,6 +76,7 @@ function pilotNamesOf(pilots: readonly { name: string }[]): string {
                 <th scope="col" :class="[TABLE_HEAD_CLASS, 'text-right']">{{ t('intel.pilots.local.columns.pilots') }}</th>
                 <th scope="col" :class="[TABLE_HEAD_CLASS, 'text-right']">{{ t('intel.pilots.local.columns.unknown') }}</th>
                 <th scope="col" :class="[TABLE_HEAD_CLASS, 'text-right']">{{ t('intel.pilots.local.columns.danger') }}</th>
+                <th scope="col" :class="TABLE_HEAD_CLASS">{{ t('intel.pilots.local.columns.markers') }}</th>
               </tr>
             </thead>
             <tbody v-for="alliance in scan.alliances" :key="alliance.allianceId ?? 'no-alliance'" data-testid="intel-local-scan-alliance">
@@ -85,6 +88,9 @@ function pilotNamesOf(pilots: readonly { name: string }[]): string {
                 <td :class="[TABLE_CELL_CLASS, 'text-right font-mono']">{{ alliance.pilotCount }}</td>
                 <td :class="[TABLE_CELL_CLASS, 'text-right font-mono text-slate-300']">{{ alliance.unknownCount }}</td>
                 <td :class="[TABLE_CELL_CLASS, 'text-right']"><IntelDangerScore :danger="alliance.maxDanger === null ? null : { state: 'ready', ...alliance.maxDanger }" meter /></td>
+                <td :class="TABLE_CELL_CLASS">
+                  <IntelLocalScanMarkers :group-key="allianceGroupKey(alliance.allianceId)" :group-name="alliance.allianceName ?? t('intel.pilots.noAlliance')" :pilots="pilotsOfAlliance(alliance)" />
+                </td>
               </tr>
               <tr v-for="corporation in alliance.corporations" :key="corporation.corporationId" data-testid="intel-local-scan-corporation">
                 <th scope="row" :class="[TABLE_CELL_CLASS, 'pl-7 text-left font-normal']">
@@ -95,6 +101,9 @@ function pilotNamesOf(pilots: readonly { name: string }[]): string {
                 <td :class="[TABLE_CELL_CLASS, 'text-right font-mono']">{{ corporation.pilotCount }}</td>
                 <td :class="[TABLE_CELL_CLASS, 'text-right font-mono text-slate-300']">{{ corporation.unknownCount }}</td>
                 <td :class="[TABLE_CELL_CLASS, 'text-right']"><IntelDangerScore :danger="corporation.maxDanger === null ? null : { state: 'ready', ...corporation.maxDanger }" meter /></td>
+                <td :class="TABLE_CELL_CLASS">
+                  <IntelLocalScanMarkers :group-key="corporationGroupKey(corporation.corporationId)" :group-name="corporation.corporationName" :pilots="corporation.pilots" />
+                </td>
               </tr>
             </tbody>
           </table>
@@ -103,7 +112,8 @@ function pilotNamesOf(pilots: readonly { name: string }[]): string {
           <span class="font-display font-semibold uppercase tracking-[0.12em] text-amber-300">{{ t('intel.pilots.local.unresolvedTitle') }}</span>
           <span class="ml-2 font-mono text-slate-300">{{ scan.unresolvedNames.join(', ') }}</span>
         </div>
-        <p class="px-3.5 py-2.5 text-xs text-slate-500">{{ t('intel.pilots.local.unknownNote') }}</p>
+        <p class="px-3.5 pt-2.5 text-xs text-slate-500">{{ t('intel.pilots.local.unknownNote') }}</p>
+        <p class="px-3.5 pb-2.5 pt-1 text-xs text-slate-500">{{ t('intel.pilots.local.markers.note') }}</p>
       </template>
     </template>
   </IntelCard>

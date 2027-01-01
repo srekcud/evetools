@@ -8439,12 +8439,30 @@
         "unknownNote": "Unknown: name not recognised by the EVE API, or no readable zKillboard record.",
         "noRecord": "Nobody recognised in this list.",
         "unresolvedTitle": "Not recognised",
+        "markers": {
+          "label": "Markers of {group}",
+          "read": "Read markers",
+          "retry": "Retry",
+          "readFor": "Read the markers of {group}",
+          "readTitle": "Reads the sheet of each pilot of this group: 2 to 3 zKillboard reads per pilot.",
+          "reading": "Reading {read} of {total}...",
+          "readCount": "{read} of {total} read",
+          "none": "No marker among the pilots read.",
+          "undetermined": "{count} pilots without enough data to rule out a cyno | {count} pilot without enough data to rule out a cyno | {count} pilots without enough data to rule out a cyno",
+          "nothingReadable": "No readable zKillboard record in this group.",
+          "paused": "zKillboard is paused, try again in {seconds} s.",
+          "pausedNoDelay": "zKillboard is unavailable, try again later.",
+          "failed": "The markers could not be read: {cause}",
+          "failedNoCause": "The markers could not be read.",
+          "note": "Markers come from the zKillboard sheet of each pilot, read only for the group you pick. A pilot not read stays unknown."
+        },
         "columns": {
           "group": "Alliance / corporation",
           "standing": "Standing",
           "pilots": "Pilots",
           "unknown": "Unknown",
-          "danger": "Highest danger"
+          "danger": "Highest danger",
+          "markers": "Markers"
         }
       },
       "card": {
