@@ -49,10 +49,10 @@ const SHOW_BUTTON_CLASS = 'flex-shrink-0 whitespace-nowrap rounded-lg border bor
         <span class="min-w-0 truncate" :title="station.structureName">
           <template v-if="index === 0">{{ `${t('groupIndustry.container.awaitingTitle')}: ` }}</template>
           <span class="font-medium text-amber-300">{{ station.structureName }}</span>
-          <template v-if="station.proposedName">{{ `: ${t('groupIndustry.container.awaitingCreate', { name: station.proposedName })}` }}</template>
+          <template v-if="station.proposedNames.length > 0">{{ `: ${t('groupIndustry.container.awaitingCreate', { name: station.proposedNames.join(', ') })}` }}</template>
         </span>
         <button
-          v-if="canPlace"
+          v-if="canPlace && station.proposedNames.length === 1"
           data-testid="missing-container-place"
           :disabled="containerStationsStore.placingLocationId !== null"
           class="flex-shrink-0 whitespace-nowrap rounded-lg border border-amber-500/25 bg-amber-600/20 px-3 py-1 text-xs font-medium text-amber-300 transition-colors hover:bg-amber-600/30 disabled:opacity-50"

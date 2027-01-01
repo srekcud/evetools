@@ -35,15 +35,15 @@ function station(overrides: Partial<ProjectContainerStation>): ProjectContainerS
     locationId: A4B_LOCATION_ID,
     solarSystemId: 30_000_001,
     container: null,
-    proposedName: '1_Srek A4B-V5',
+    proposedNames: ['1_Srek A4B-V5'],
     awaitsContainer: true,
     ...overrides,
   }
 }
 
 const AWAITING_A4B = station({})
-const AWAITING_D_BAMJ = station({ structureId: 'structure-d-bamj', structureName: 'D-BAMJ', locationId: D_BAMJ_LOCATION_ID, proposedName: '1_Srek D-BAMJ' })
-const COVERED_HOME = station({ structureId: 'structure-home', structureName: 'Home', locationId: HOME_LOCATION_ID, container: { id: 'container-home', name: '1_Srek' }, proposedName: null, awaitsContainer: false })
+const AWAITING_D_BAMJ = station({ structureId: 'structure-d-bamj', structureName: 'D-BAMJ', locationId: D_BAMJ_LOCATION_ID, proposedNames: ['1_Srek D-BAMJ'] })
+const COVERED_HOME = station({ structureId: 'structure-home', structureName: 'Home', locationId: HOME_LOCATION_ID, container: { id: 'container-home', name: '1_Srek' }, proposedNames: [], awaitsContainer: false })
 const NOTHING_TO_BRING = station({ structureId: 'structure-idle', structureName: 'Idle', locationId: 1, awaitsContainer: false })
 
 let served: ProjectContainerStation[] = []
@@ -119,6 +119,15 @@ describe('SourcingToActBlock', () => {
     expect(apiRequest).toHaveBeenCalledWith(STATIONS_PATH)
     expect(shown(wrapper, `missing-container-station-${A4B_LOCATION_ID}`)).toContain('Stations of the plan without a project container: A4B-V5: create the container "1_Srek A4B-V5"')
     expect(shown(wrapper, `missing-container-station-${D_BAMJ_LOCATION_ID}`)).toContain('D-BAMJ: create the container "1_Srek D-BAMJ"')
+  })
+
+  it('lists every container name of the project without offering to create one', async () => {
+    served = [station({ proposedNames: ['1_Srek', '1_Srek_bis'] })]
+
+    const wrapper = await mountBlock()
+
+    expect(shown(wrapper, `missing-container-station-${A4B_LOCATION_ID}`)).toContain('A4B-V5: create the container "1_Srek, 1_Srek_bis"')
+    expect(wrapper.find('[data-testid="missing-container-place"]').exists()).toBe(false)
   })
 
   it('does not list a station that has its container or has nothing left to bring', async () => {

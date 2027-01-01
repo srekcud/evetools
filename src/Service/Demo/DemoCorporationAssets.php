@@ -37,7 +37,7 @@ final readonly class DemoCorporationAssets
         $nextItemId = DemoCast::FIRST_ASSET_ITEM_ID;
         foreach ($this->containerStations->of($project) as $station) {
             $locationId = $station->locationId;
-            $containerName = $station->proposedName;
+            $containerName = $station->proposedNames[0] ?? null;
             if (null === $locationId || null === $containerName) {
                 continue;
             }

@@ -84,6 +84,16 @@ final class MissingProjectContainerNotifierTest extends TestCase
         self::assertSame([self::STATION_A_LOCATION_ID, self::STATION_B_LOCATION_ID], $this->alertedLocationIds());
     }
 
+    #[Group('issue-2243')]
+    public function testTheMessageListsTheContainerNamesOfTheProject(): void
+    {
+        $this->project->declareContainers(['1_Srek', '1_Srek_bis']);
+
+        $this->notifier->notifyOpenProjectsOfCorporation(self::CORPORATION_ID);
+
+        self::assertSame('The project "Nomad" plans work at A but has no project container there. Create "1_Srek, 1_Srek_bis" so that its deliveries can be tracked.', $this->notifications[0]['message']);
+    }
+
     public function testASecondSyncWhileNothingChangedNotifiesNothing(): void
     {
         $this->notifier->notifyOpenProjectsOfCorporation(self::CORPORATION_ID);

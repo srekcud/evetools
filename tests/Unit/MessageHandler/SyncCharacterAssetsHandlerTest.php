@@ -27,6 +27,7 @@ use App\Service\Mercure\MercurePublisherService;
 use App\Service\Assets\AssetSyncChangeRecorder;
 use App\Service\Industry\Project\ContainerDeliveryConfirmer;
 use App\Service\Industry\Project\MissingProjectContainerNotifier;
+use App\Service\Industry\Project\ProjectContainerLocator;
 use App\Service\Sync\AssetsSyncService;
 use App\Service\Sync\SyncRunFactory;
 use App\Service\TypeNameResolver;
@@ -144,6 +145,7 @@ final class SyncCharacterAssetsHandlerTest extends TestCase
             $this->createStub(AssetSyncChangeRecorder::class),
             $this->createStub(ContainerDeliveryConfirmer::class),
             $this->createStub(MissingProjectContainerNotifier::class),
+            $this->createStub(ProjectContainerLocator::class),
         );
         $handler = new SyncCharacterAssetsHandler($characterRepository, $assetsSyncService, $this->createStub(MessageBusInterface::class), new NullLogger());
 

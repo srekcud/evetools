@@ -28,7 +28,6 @@ final class ProjectContainerStationsApiTest extends WebTestCase
     private const int GAMMA_SOLAR_SYSTEM_ID = 30_002_659;
     private const int CONTAINER_NAME_MAXIMUM_LENGTH = 255;
     private const string ALPHA_PROPOSED_NAME = 'Ishtar batch Alpha';
-    private const string BETA_PROPOSED_NAME = 'Ishtar batch Beta';
 
     private IndustryStructureConfig $alpha;
     private IndustryStructureConfig $beta;
@@ -55,13 +54,13 @@ final class ProjectContainerStationsApiTest extends WebTestCase
         $entries = $this->rowsSortedBy('structureName', $this->responseJson());
         self::assertSame(
             [
-                [$this->alpha->getId()->toRfc4122(), 'Alpha', self::ALPHA_LOCATION_ID, self::ALPHA_SOLAR_SYSTEM_ID, self::ALPHA_PROPOSED_NAME],
-                [$this->beta->getId()->toRfc4122(), 'Beta', self::BETA_LOCATION_ID, self::BETA_SOLAR_SYSTEM_ID, self::BETA_PROPOSED_NAME],
+                [$this->alpha->getId()->toRfc4122(), 'Alpha', self::ALPHA_LOCATION_ID, self::ALPHA_SOLAR_SYSTEM_ID, [self::CONTAINER_NAME]],
+                [$this->beta->getId()->toRfc4122(), 'Beta', self::BETA_LOCATION_ID, self::BETA_SOLAR_SYSTEM_ID, [self::CONTAINER_NAME]],
             ],
-            array_map(static fn (array $entry): array => [$entry['structureId'], $entry['structureName'], $entry['locationId'], $entry['solarSystemId'], $entry['proposedName']], $entries),
+            array_map(static fn (array $entry): array => [$entry['structureId'], $entry['structureName'], $entry['locationId'], $entry['solarSystemId'], $entry['proposedNames']], $entries),
         );
         foreach ($entries as $entry) {
-            self::assertSame(['awaitsContainer', 'container', 'locationId', 'proposedName', 'solarSystemId', 'structureId', 'structureName'], $this->sortedKeys($entry));
+            self::assertSame(['awaitsContainer', 'container', 'locationId', 'proposedNames', 'solarSystemId', 'structureId', 'structureName'], $this->sortedKeys($entry));
             self::assertFalse($entry['awaitsContainer']);
             self::assertArrayHasKey('container', $entry);
             self::assertNull($entry['container']);
@@ -78,8 +77,8 @@ final class ProjectContainerStationsApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(200);
         $alphaEntry = $this->rowsSortedBy('structureName', $this->responseJson())[0];
         self::assertSame(['id' => $container->getId()->toRfc4122(), 'name' => self::ALPHA_PROPOSED_NAME], $alphaEntry['container']);
-        self::assertArrayHasKey('proposedName', $alphaEntry);
-        self::assertNull($alphaEntry['proposedName']);
+        self::assertArrayHasKey('proposedNames', $alphaEntry);
+        self::assertSame([], $alphaEntry['proposedNames']);
     }
 
     public function testProjectWithoutAnyPlanStructureListsNoStation(): void
@@ -101,12 +100,9 @@ final class ProjectContainerStationsApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(200);
         $entry = $this->responseJson();
-        self::assertSame([self::ALPHA_LOCATION_ID, 'Alpha', self::ALPHA_PROPOSED_NAME, null], [$entry['locationId'], $entry['structureName'], $entry['container']['name'], $entry['proposedName']]);
-        self::assertSame(
-            [[self::CONTAINER_NAME, null], [self::ALPHA_PROPOSED_NAME, self::ALPHA_LOCATION_ID]],
-            $this->storedContainers(),
-        );
-        self::assertSame($this->storedContainerId(self::ALPHA_PROPOSED_NAME), $entry['container']['id']);
+        self::assertSame([self::ALPHA_LOCATION_ID, 'Alpha', self::CONTAINER_NAME, []], [$entry['locationId'], $entry['structureName'], $entry['container']['name'], $entry['proposedNames']]);
+        self::assertSame([[self::CONTAINER_NAME, self::ALPHA_LOCATION_ID]], $this->storedContainers());
+        self::assertSame($this->storedContainerId(self::CONTAINER_NAME), $entry['container']['id']);
     }
 
     public function testOwnerCreatesTheContainerOfAStationWithAGivenName(): void
@@ -140,7 +136,7 @@ final class ProjectContainerStationsApiTest extends WebTestCase
         $this->request('POST', $this->containersUri(), ['locationId' => self::ALPHA_LOCATION_ID]);
 
         self::assertResponseStatusCodeSame(200);
-        self::assertSame(self::ALPHA_PROPOSED_NAME, $this->responseJson()['container']['name']);
+        self::assertSame(self::CONTAINER_NAME, $this->responseJson()['container']['name']);
     }
 
     public function testStationThatAlreadyHasAContainerIsRefusedWith409(): void

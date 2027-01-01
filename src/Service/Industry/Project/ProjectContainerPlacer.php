@@ -7,6 +7,7 @@ namespace App\Service\Industry\Project;
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectContainer;
 use App\Entity\PersonalStockContainer;
+use App\Exception\AmbiguousContainerNameException;
 use App\Exception\ContainerNameTakenException;
 use App\Exception\LocationNotInPlanException;
 use App\Exception\StationAlreadyHasContainerException;
@@ -29,7 +30,10 @@ final readonly class ProjectContainerPlacer
 
         $containerName = trim($name ?? '');
         if ('' === $containerName) {
-            $containerName = $station->proposedName ?? throw new \LogicException('A station without container has no proposed name.');
+            if (1 !== \count($station->proposedNames)) {
+                throw new AmbiguousContainerNameException('Several container names are possible, give one');
+            }
+            $containerName = $station->proposedNames[0];
         }
 
         if ($this->isNamedLikeAPersonalStockContainer($project, $containerName)) {
@@ -57,7 +61,7 @@ final readonly class ProjectContainerPlacer
         throw new LocationNotInPlanException('Location is not a station of the plan');
     }
 
-    private function isNamedLikeAPersonalStockContainer(IndustryProject $project, string $containerName): bool
+    public function isNamedLikeAPersonalStockContainer(IndustryProject $project, string $containerName): bool
     {
         $key = IndustryProjectContainer::keyOf($containerName);
 

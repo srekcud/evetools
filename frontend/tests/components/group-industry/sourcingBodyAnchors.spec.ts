@@ -15,7 +15,7 @@ const AWAITING_STATION: ProjectContainerStation = {
   locationId: 1_042_000_000_001,
   solarSystemId: 30_000_001,
   container: null,
-  proposedName: '1_Srek A4B-V5',
+  proposedNames: ['1_Srek A4B-V5'],
   awaitsContainer: true,
 }
 
