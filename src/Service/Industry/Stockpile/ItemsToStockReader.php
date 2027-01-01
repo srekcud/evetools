@@ -101,12 +101,12 @@ final readonly class ItemsToStockReader
         return new ItemsToStock($items, array_values(array_unique($resolved['notFound'])));
     }
 
-    private function scaled(int $quantity, int $multiplier): int
+    private function scaled(int|float $quantity, int $multiplier): int
     {
         if ($quantity > intdiv(self::MAXIMUM_TARGET_QUANTITY, $multiplier)) {
             throw new UnprocessableEntityHttpException(\sprintf('A line asks for more than %d items once multiplied by %d.', self::MAXIMUM_TARGET_QUANTITY, $multiplier));
         }
 
-        return $quantity * $multiplier;
+        return (int) $quantity * $multiplier;
     }
 }
