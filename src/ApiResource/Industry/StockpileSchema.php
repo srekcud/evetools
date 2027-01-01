@@ -23,7 +23,7 @@ final class StockpileSchema
         'type' => 'object',
         'required' => [
             'id', 'typeId', 'typeName', 'targetQuantity', 'remainingTargetQuantity', 'stock', 'percent', 'status',
-            'unitPrice', 'stockValue', 'deficit', 'deficitCost', 'stage', 'sourceProductTypeId', 'locations',
+            'unitPrice', 'stockValue', 'deficit', 'deficitCost', 'stage', 'sourceProductTypeId', 'inProduction', 'onSale', 'locations',
             'suggestedProjectRuns', 'priceSources',
         ],
         'properties' => [
@@ -41,6 +41,8 @@ final class StockpileSchema
             'deficitCost' => ['type' => ['number', 'null']],
             'stage' => ['type' => 'string', 'enum' => self::STAGES],
             'sourceProductTypeId' => ['type' => ['integer', 'null']],
+            'inProduction' => ['type' => 'integer'],
+            'onSale' => ['type' => 'integer'],
             'locations' => ['type' => 'array', 'items' => self::LOCATION],
             'suggestedProjectRuns' => ['type' => ['integer', 'null']],
             'priceSources' => [
@@ -51,6 +53,17 @@ final class StockpileSchema
                     'deficit' => PriceSourceSchema::NULLABLE_SOURCE,
                 ],
             ],
+        ],
+    ];
+
+    public const array INCOMING_SOURCES = [
+        'type' => 'object',
+        'required' => ['runningJobs', 'sellOrders', 'charactersToReconnect', 'jobsWithUnknownOutput'],
+        'properties' => [
+            'runningJobs' => ['type' => 'boolean'],
+            'sellOrders' => ['type' => 'boolean'],
+            'charactersToReconnect' => ['type' => 'array', 'items' => ['type' => 'string']],
+            'jobsWithUnknownOutput' => ['type' => 'integer'],
         ],
     ];
 
