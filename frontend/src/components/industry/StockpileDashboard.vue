@@ -83,6 +83,18 @@ const assetsBannerMessage = computed((): string | null => {
   return null
 })
 
+const incomingSources = computed(() => stockpileStore.stockpileStatus?.incomingSources)
+const charactersToReconnect = computed(() => incomingSources.value?.charactersToReconnect ?? [])
+const jobsWithUnknownOutput = computed(() => incomingSources.value?.jobsWithUnknownOutput ?? 0)
+
+function onToggleRunningJobs(event: Event): void {
+  void stockpileStore.setIncomingSources((event.target as HTMLInputElement).checked, stockpileStore.countSellOrders)
+}
+
+function onToggleSellOrders(event: Event): void {
+  void stockpileStore.setIncomingSources(stockpileStore.countRunningJobs, (event.target as HTMLInputElement).checked)
+}
+
 const hasBottleneck = computed(() => kpis.value?.bottleneck != null)
 
 const shoppingItems = computed(() =>
@@ -212,6 +224,44 @@ onMounted(async () => {
         >
           {{ clearing ? t('common.actions.loading') : t('industry.stockpile.clearAll') }}
         </button>
+      </div>
+
+      <div class="px-6 py-3 border-b border-slate-800 flex flex-wrap items-center gap-x-6 gap-y-2" data-testid="stockpile-incoming-sources">
+        <span class="text-xs uppercase tracking-wider text-slate-500">{{ t('industry.stockpile.incoming.title') }}</span>
+        <label class="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+          <input
+            type="checkbox"
+            class="accent-cyan-400"
+            data-testid="stockpile-count-running-jobs"
+            :checked="stockpileStore.countRunningJobs"
+            @change="onToggleRunningJobs"
+          />
+          {{ t('industry.stockpile.incoming.runningJobs') }}
+        </label>
+        <label class="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+          <input
+            type="checkbox"
+            class="accent-cyan-400"
+            data-testid="stockpile-count-sell-orders"
+            :checked="stockpileStore.countSellOrders"
+            @change="onToggleSellOrders"
+          />
+          {{ t('industry.stockpile.incoming.sellOrders') }}
+        </label>
+      </div>
+      <div
+        v-if="charactersToReconnect.length > 0"
+        class="px-6 py-2 border-b border-slate-800 text-xs text-amber-400"
+        data-testid="stockpile-orders-to-reconnect"
+      >
+        {{ t('industry.stockpile.incoming.charactersToReconnect', { names: charactersToReconnect.join(', ') }) }}
+      </div>
+      <div
+        v-if="jobsWithUnknownOutput > 0"
+        class="px-6 py-2 border-b border-slate-800 text-xs text-amber-400"
+        data-testid="stockpile-jobs-unknown-output"
+      >
+        {{ t('industry.stockpile.incoming.jobsWithUnknownOutput', { count: jobsWithUnknownOutput }) }}
       </div>
 
       <!-- KPI Summary Bar -->

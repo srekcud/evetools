@@ -32,7 +32,7 @@ const MEXALLON_TARGET: StockpileItemStatus = {
   unitPrice: 50,
   stockValue: 200,
   deficitCost: 300,
-  sourceProductTypeId: null,
+  sourceProductTypeId: null, inProduction: 0, onSale: 0,
   locations: [],
 }
 
@@ -52,7 +52,7 @@ const UNPRICED_COMPONENT_TARGET: StockpileItemStatus = {
   unitPrice: null,
   stockValue: null,
   deficitCost: null,
-  sourceProductTypeId: null,
+  sourceProductTypeId: null, inProduction: 0, onSale: 0,
   locations: [],
 }
 
@@ -73,12 +73,13 @@ const STOCKPILE_WITH_A_TARGET_WITHOUT_PRICE: StockpileStatus = {
     estOutput: { ready: 0, total: 0, readyNames: [] },
   },
   shoppingList: [
-    { typeId: MEXALLON_TYPE_ID, typeName: 'Mexallon', stage: 'raw_material', stock: 4, id: 'item-1', remainingTargetQuantity: 10, status: 'critical', unitPrice: null, stockValue: null, sourceProductTypeId: null, locations: [], suggestedProjectRuns: null, priceSources: { stock: null, deficit: null }, targetQuantity: 10, deficit: 6, deficitCost: 300, percent: 40 },
-    { typeId: UNPRICED_COMPONENT_TYPE_ID, typeName: 'Unpriced Component', stage: 'component', stock: 40, id: 'item-2', remainingTargetQuantity: 100, status: 'critical', unitPrice: null, stockValue: null, sourceProductTypeId: null, locations: [], suggestedProjectRuns: null, priceSources: { stock: null, deficit: null }, targetQuantity: 100, deficit: 60, deficitCost: null, percent: 40 },
+    { typeId: MEXALLON_TYPE_ID, typeName: 'Mexallon', stage: 'raw_material', stock: 4, id: 'item-1', remainingTargetQuantity: 10, status: 'critical', unitPrice: null, stockValue: null, sourceProductTypeId: null, inProduction: 0, onSale: 0, locations: [], suggestedProjectRuns: null, priceSources: { stock: null, deficit: null }, targetQuantity: 10, deficit: 6, deficitCost: 300, percent: 40 },
+    { typeId: UNPRICED_COMPONENT_TYPE_ID, typeName: 'Unpriced Component', stage: 'component', stock: 40, id: 'item-2', remainingTargetQuantity: 100, status: 'critical', unitPrice: null, stockValue: null, sourceProductTypeId: null, inProduction: 0, onSale: 0, locations: [], suggestedProjectRuns: null, priceSources: { stock: null, deficit: null }, targetQuantity: 100, deficit: 60, deficitCost: null, percent: 40 },
   ],
   importsWithoutPlan: [],
   failedProducts: [],
   missingPriceTypeIds: [UNPRICED_COMPONENT_TYPE_ID],
+  incomingSources: { runningJobs: false, sellOrders: false, charactersToReconnect: [], jobsWithUnknownOutput: 0 },
 }
 
 async function mountDashboard(locale: 'en' | 'fr') {

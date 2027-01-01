@@ -21791,6 +21791,12 @@ export type components = {
                 typeId: number;
             }[];
             importsWithoutPlan: number[];
+            incomingSources: {
+                charactersToReconnect: string[];
+                jobsWithUnknownOutput: number;
+                runningJobs: boolean;
+                sellOrders: boolean;
+            };
             kpis: {
                 bottleneck: {
                     blocksProducts: number;
@@ -21833,12 +21839,14 @@ export type components = {
                 deficit: number;
                 deficitCost: number | null;
                 id: string;
+                inProduction: number;
                 locations: {
                     locationId: number;
                     locationName: string;
                     quantity: number;
                     systemName: string | null;
                 }[];
+                onSale: number;
                 percent: number;
                 priceSources: {
                     deficit: {
@@ -21883,12 +21891,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -21934,12 +21944,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -21985,12 +21997,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -22036,12 +22050,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -22095,6 +22111,12 @@ export type components = {
                 typeId: number;
             }[];
             importsWithoutPlan: number[];
+            incomingSources: {
+                charactersToReconnect: string[];
+                jobsWithUnknownOutput: number;
+                runningJobs: boolean;
+                sellOrders: boolean;
+            };
             kpis: {
                 bottleneck: {
                     blocksProducts: number;
@@ -22137,12 +22159,14 @@ export type components = {
                 deficit: number;
                 deficitCost: number | null;
                 id: string;
+                inProduction: number;
                 locations: {
                     locationId: number;
                     locationName: string;
                     quantity: number;
                     systemName: string | null;
                 }[];
+                onSale: number;
                 percent: number;
                 priceSources: {
                     deficit: {
@@ -22187,12 +22211,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -22238,12 +22264,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -22289,12 +22317,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -22340,12 +22370,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {

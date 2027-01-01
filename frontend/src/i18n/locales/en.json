@@ -2662,6 +2662,15 @@
         "buildable": "buildable"
       },
       "locationBreakdown": "Location Breakdown",
+      "incoming": {
+        "title": "Count as stock",
+        "runningJobs": "Output of running jobs",
+        "sellOrders": "Open sell orders",
+        "inProduction": "{count} in production",
+        "onSale": "{count} on sale",
+        "charactersToReconnect": "The sell orders of {names} cannot be read: reconnect them to count their orders.",
+        "jobsWithUnknownOutput": "{count} running job(s) produce an item missing from the game data and are not counted."
+      },
       "assetsBanner": {
         "neverSynced": "Your assets were never synchronised: the stock below is empty or incomplete.",
         "stale": "Your last assets sync is older than {hours} hours: the stock below may be out of date.",

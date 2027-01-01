@@ -2,8 +2,19 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
-import { INDUSTRY_STOCKPILE_STATUS_ENDPOINT } from '@/services/keptEndpoints'
+import { stockpileStatusEndpoint } from '@/services/keptEndpoints'
 import type { StockpileTarget, StockpileStatus, StockpileImportPreview } from './types'
+
+const COUNT_RUNNING_JOBS_STORAGE_KEY = 'evetools_stockpile_count_running_jobs'
+const COUNT_SELL_ORDERS_STORAGE_KEY = 'evetools_stockpile_count_sell_orders'
+
+function readStoredFlag(key: string): boolean {
+  return localStorage.getItem(key) === '1'
+}
+
+function writeStoredFlag(key: string, value: boolean): void {
+  localStorage.setItem(key, value ? '1' : '0')
+}
 
 export const useStockpileStore = defineStore('industry-stockpile', () => {
   const targets = ref<StockpileTarget[]>([])
@@ -13,6 +24,12 @@ export const useStockpileStore = defineStore('industry-stockpile', () => {
   const statusLoading = ref(false)
   const importLoading = ref(false)
   const error = ref<string | null>(null)
+  const countRunningJobs = ref(readStoredFlag(COUNT_RUNNING_JOBS_STORAGE_KEY))
+  const countSellOrders = ref(readStoredFlag(COUNT_SELL_ORDERS_STORAGE_KEY))
+
+  function statusEndpoint(): string {
+    return stockpileStatusEndpoint({ runningJobs: countRunningJobs.value, sellOrders: countSellOrders.value })
+  }
 
   async function fetchTargets(): Promise<void> {
     loading.value = true
@@ -50,19 +67,27 @@ export const useStockpileStore = defineStore('industry-stockpile', () => {
   )
 
   function showKeptAnswer(): void {
-    if (stockpileStatus.value === null) keptStatus.showKept(INDUSTRY_STOCKPILE_STATUS_ENDPOINT)
+    if (stockpileStatus.value === null) keptStatus.showKept(statusEndpoint())
   }
 
   async function fetchStockpileStatus(): Promise<void> {
     statusLoading.value = true
     error.value = null
     try {
-      await keptStatus.reread(INDUSTRY_STOCKPILE_STATUS_ENDPOINT)
+      await keptStatus.reread(statusEndpoint())
     } catch (e) {
       error.value = e instanceof Error ? e.message : 'Failed to fetch stockpile status'
     } finally {
       statusLoading.value = false
     }
+  }
+
+  async function setIncomingSources(runningJobs: boolean, sellOrders: boolean): Promise<void> {
+    countRunningJobs.value = runningJobs
+    countSellOrders.value = sellOrders
+    writeStoredFlag(COUNT_RUNNING_JOBS_STORAGE_KEY, runningJobs)
+    writeStoredFlag(COUNT_SELL_ORDERS_STORAGE_KEY, sellOrders)
+    await fetchStockpileStatus()
   }
 
   async function previewImport(
@@ -147,6 +172,9 @@ export const useStockpileStore = defineStore('industry-stockpile', () => {
     statusLoading,
     importLoading,
     error,
+    countRunningJobs,
+    countSellOrders,
+    setIncomingSources,
     deleteTarget,
     clearAllTargets,
     fetchStockpileStatus,

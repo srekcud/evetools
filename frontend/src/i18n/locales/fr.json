@@ -2662,6 +2662,15 @@
         "buildable": "constructibles"
       },
       "locationBreakdown": "Répartition par lieu",
+      "incoming": {
+        "title": "Compter comme stock",
+        "runningJobs": "Sortie des jobs en cours",
+        "sellOrders": "Ordres de vente ouverts",
+        "inProduction": "{count} en production",
+        "onSale": "{count} en vente",
+        "charactersToReconnect": "Les ordres de vente de {names} ne peuvent pas être lus : reconnectez-les pour compter leurs ordres.",
+        "jobsWithUnknownOutput": "{count} job(s) en cours produisent un objet absent des données du jeu et ne sont pas comptés."
+      },
       "assetsBanner": {
         "neverSynced": "Vos assets n'ont jamais été synchronisés : le stock ci-dessous est vide ou incomplet.",
         "stale": "Votre dernière synchronisation des assets date de plus de {hours} h : le stock ci-dessous peut être périmé.",
