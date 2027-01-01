@@ -34,6 +34,23 @@ class IndustryStructureConfigRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * @return list<IndustryStructureConfig>
+     */
+    public function findProductionStructuresWithSolarSystem(): array
+    {
+        /** @var list<IndustryStructureConfig> $configurations */
+        $configurations = $this->createQueryBuilder('s')
+            ->where('s.isDeleted = false')
+            ->andWhere('s.solarSystemId IS NOT NULL')
+            ->andWhere('s.structureType != :npcStation')
+            ->setParameter('npcStation', IndustryStructureConfig::NPC_STATION_STRUCTURE_TYPE)
+            ->getQuery()
+            ->getResult();
+
+        return $configurations;
+    }
+
     public function findByUserAndLocationId(User $user, int $locationId): ?IndustryStructureConfig
     {
         return $this->createQueryBuilder('s')
