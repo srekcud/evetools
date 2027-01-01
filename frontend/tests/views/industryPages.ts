@@ -3,7 +3,7 @@ import type { LocationQuery, RouteLocationRaw } from 'vue-router'
 export type IndustryTestPage = 'workshop' | 'analysis' | 'production'
 
 export const ANALYSIS_TABS = ['margins', 'batch', 'buy-vs-build', 'pivot']
-export const PRODUCTION_TABS = ['slots', 'stockpile', 'blueprints']
+export const PRODUCTION_TABS = ['slots', 'stockpile', 'blueprints', 'doctrines']
 
 const PATH_OF_ROUTE_NAME: Record<string, string> = {
   industry: '/industry',
