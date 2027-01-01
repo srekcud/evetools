@@ -23,6 +23,10 @@ export type IntelRouteQuery = {
 
 export type IntelSystemStat = components['schemas']['IntelSystemStats']['systems'][number]
 
+export type IntelRouteDangerResponse = components['schemas']['IntelRouteDanger']
+
+export type IntelRouteDangerSystem = IntelRouteDangerResponse['systems'][number]
+
 export type IntelBridgesData = components['schemas']['IntelBridge']
 
 export type IntelBridge = IntelBridgesData['bridges'][number]

@@ -10,6 +10,8 @@ import type {
   IntelMapData,
   IntelMapRange,
   IntelRouteData,
+  IntelRouteDangerResponse,
+  IntelRouteDangerSystem,
   IntelRouteQuery,
   IntelSystemStat,
   OwnCharacter,
@@ -21,7 +23,7 @@ export const MAX_RANGE: IntelMapRange = 8
 export const PILOT_RESOLVE_BATCH_SIZE = 50
 export const STATS_BATCH_SIZE = 50
 
-export type IntelFlow = 'solarSystems' | 'characters' | 'map' | 'stats' | 'routeStats' | 'route' | 'bridges' | 'pilots' | 'discover'
+export type IntelFlow = 'solarSystems' | 'characters' | 'map' | 'stats' | 'routeStats' | 'routeDanger' | 'route' | 'bridges' | 'pilots' | 'discover'
 
 type CharacterLocationRow = {
   eveCharacterId: number
@@ -30,7 +32,7 @@ type CharacterLocationRow = {
   online: boolean | null
 }
 
-const ALL_FLOWS: readonly IntelFlow[] = ['solarSystems', 'characters', 'map', 'stats', 'routeStats', 'route', 'bridges', 'pilots', 'discover']
+const ALL_FLOWS: readonly IntelFlow[] = ['solarSystems', 'characters', 'map', 'stats', 'routeStats', 'routeDanger', 'route', 'bridges', 'pilots', 'discover']
 
 function emptyByFlow<Value>(value: Value): Record<IntelFlow, Value> {
   return Object.fromEntries(ALL_FLOWS.map(flow => [flow, value])) as Record<IntelFlow, Value>
@@ -59,6 +61,7 @@ export const useIntelMapStore = defineStore('intelMap', () => {
   const maps = ref(new Map<string, IntelMapData>())
   const stats = ref<IntelSystemStat[]>([])
   const routeStats = ref<IntelSystemStat[]>([])
+  const routeDanger = ref<IntelRouteDangerSystem[]>([])
   const route = ref<IntelRouteData | null>(null)
   const bridges = ref<IntelBridgesData | null>(null)
   const resolvedPilots = ref<ResolvedPilot[]>([])
@@ -210,6 +213,25 @@ export const useIntelMapStore = defineStore('intelMap', () => {
     })
   }
 
+  async function fetchRouteDanger(solarSystemIds: number[]): Promise<IntelRouteDangerSystem[]> {
+    const settled = new Map<number, IntelRouteDangerSystem>()
+    let remaining = solarSystemIds
+    while (remaining.length > 0) {
+      const response = await apiRequest<IntelRouteDangerResponse>(`/intel/route-danger?ids=${remaining.join(',')}`)
+      response.systems.forEach(system => settled.set(system.solarSystemId, system))
+      if (response.retryAfterSeconds !== null) break
+      remaining = response.systems.filter(system => system.state === 'pending').map(system => system.solarSystemId)
+    }
+    return [...settled.values()]
+  }
+
+  async function loadRouteDanger(solarSystemIds: number[]): Promise<void> {
+    routeDanger.value = []
+    await track('routeDanger', () => fetchRouteDanger(solarSystemIds), value => {
+      routeDanger.value = value
+    })
+  }
+
   async function loadRoute(query: IntelRouteQuery): Promise<void> {
     const parameters = new URLSearchParams({
       fromSolarSystemId: String(query.fromSolarSystemId),
@@ -226,12 +248,16 @@ export const useIntelMapStore = defineStore('intelMap', () => {
   function clearRoute(): void {
     latestRequest.route++
     latestRequest.routeStats++
+    latestRequest.routeDanger++
     loading.value.route = false
     loading.value.routeStats = false
+    loading.value.routeDanger = false
     errors.value.route = null
     errors.value.routeStats = null
+    errors.value.routeDanger = null
     route.value = null
     routeStats.value = []
+    routeDanger.value = []
   }
 
   async function loadBridges(originSolarSystemId: number | null): Promise<void> {
@@ -282,6 +308,7 @@ export const useIntelMapStore = defineStore('intelMap', () => {
     avoidedSolarSystemIds,
     stats,
     routeStats,
+    routeDanger,
     route,
     bridges,
     resolvedPilots,
@@ -298,6 +325,7 @@ export const useIntelMapStore = defineStore('intelMap', () => {
     mapOf,
     loadStats,
     loadRouteStats,
+    loadRouteDanger,
     loadRoute,
     clearRoute,
     loadBridges,

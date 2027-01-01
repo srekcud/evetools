@@ -20716,6 +20716,89 @@
                 ]
             }
         },
+        "/api/intel/route-danger": {
+            "get": {
+                "operationId": "api_intelroute-danger_get",
+                "tags": [
+                    "Intel"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "IntelRouteDanger resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IntelRouteDanger.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IntelRouteDanger"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Gate camp hints read from the last hour of zKillboard killmails of solar systems",
+                "description": "Gate camp hints read from the last hour of zKillboard killmails of solar systems",
+                "parameters": [
+                    {
+                        "name": "ids",
+                        "in": "query",
+                        "description": "Comma separated solar system ids, at most 20",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            }
+        },
         "/api/intel/ships": {
             "get": {
                 "operationId": "api_intelships_get",
@@ -62092,6 +62175,169 @@
                         "required": [
                             "shortest",
                             "retained"
+                        ]
+                    }
+                ]
+            },
+            "IntelRouteDanger": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "default": "route-danger",
+                        "type": "string"
+                    },
+                    "retryAfterSeconds": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "systems": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "solarSystemId",
+                                "state",
+                                "hints",
+                                "killCount",
+                                "lastKillAt",
+                                "readAt"
+                            ],
+                            "properties": {
+                                "solarSystemId": {
+                                    "type": "integer"
+                                },
+                                "state": {
+                                    "type": "string",
+                                    "enum": [
+                                        "ready",
+                                        "pending",
+                                        "unknown"
+                                    ]
+                                },
+                                "hints": {
+                                    "type": [
+                                        "array",
+                                        "null"
+                                    ],
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "interdictor",
+                                            "smartbomb",
+                                            "gate_kill"
+                                        ]
+                                    }
+                                },
+                                "killCount": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "lastKillAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "readAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "required": [
+                    "retryAfterSeconds",
+                    "systems"
+                ]
+            },
+            "IntelRouteDanger.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "default": "route-danger",
+                                "type": "string"
+                            },
+                            "retryAfterSeconds": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "systems": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "solarSystemId",
+                                        "state",
+                                        "hints",
+                                        "killCount",
+                                        "lastKillAt",
+                                        "readAt"
+                                    ],
+                                    "properties": {
+                                        "solarSystemId": {
+                                            "type": "integer"
+                                        },
+                                        "state": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ready",
+                                                "pending",
+                                                "unknown"
+                                            ]
+                                        },
+                                        "hints": {
+                                            "type": [
+                                                "array",
+                                                "null"
+                                            ],
+                                            "items": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "interdictor",
+                                                    "smartbomb",
+                                                    "gate_kill"
+                                                ]
+                                            }
+                                        },
+                                        "killCount": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "lastKillAt": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "readAt": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "required": [
+                            "retryAfterSeconds",
+                            "systems"
                         ]
                     }
                 ]
