@@ -4622,10 +4622,6 @@
         },
         "legLine": "{kind} · {volume} m³",
         "legUnknown": "{kind} · {volume} m³ · unknown cost",
-        "locks": {
-          "job_launched": "A job is launched: the station can no longer change.",
-          "purchase_made": "A purchase is made: the station can no longer change."
-        },
         "stale": "The chosen station no longer exists, the recommended one applies.",
         "summaryCost": "Estimated project cost",
         "againstRecommended": "+ {amount} against the recommended ones",
@@ -4637,8 +4633,8 @@
         "showLess": "Show less",
         "change": "Change ({count} stations)",
         "next": "Next: buy or build ▶",
-        "footnote": "Courier rate {courier} ISK/m³, bridge rate {bridge} ISK/m³. Materials already in the project container are not carried. Same calculation as the « Structures » comparison of the Production tab, done once for the whole plan, with the legs between stations. After validation a station can change as long as nothing was bought or launched there.",
-        "footnoteWithHub": "Courier Jita to {hub}: {courier} ISK/m³, bridge rate {bridge} ISK/m³. Materials already in the project container are not carried. Same calculation as the « Structures » comparison of the Production tab, done once for the whole plan, with the legs between stations. After validation a station can change as long as nothing was bought or launched there.",
+        "footnote": "Courier rate {courier} ISK/m³, bridge rate {bridge} ISK/m³. Materials already in the project container are not carried. Same calculation as the « Structures » comparison of the Production tab, done once for the whole plan, with the legs between stations. After validation a station can still change: jobs already launched keep the station where they run.",
+        "footnoteWithHub": "Courier Jita to {hub}: {courier} ISK/m³, bridge rate {bridge} ISK/m³. Materials already in the project container are not carried. Same calculation as the « Structures » comparison of the Production tab, done once for the whole plan, with the legs between stations. After validation a station can still change: jobs already launched keep the station where they run.",
         "footnoteUnknownRates": "The transport rates are not read: the legs are priced as unknown.",
         "empty": "No work to place for this project: go to the next step.",
         "rigs": {

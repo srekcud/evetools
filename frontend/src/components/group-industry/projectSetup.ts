@@ -92,7 +92,7 @@ export function stationsPayload(types: WorkStationType[], picks: StationPicks): 
   const payload: Record<string, string> = {}
   for (const type of types) {
     const structureId = selectedStructureId(type, picks)
-    if (type.locked || structureId === null) continue
+    if (structureId === null) continue
     payload[type.workType] = structureId
   }
   return payload

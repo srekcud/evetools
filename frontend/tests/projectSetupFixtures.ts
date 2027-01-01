@@ -74,8 +74,6 @@ export function reactionType(overrides: Partial<WorkStationType> = {}): WorkStat
     storedRecommendedStructureId: null,
     choiceStale: false,
     savingIfRecommended: null,
-    locked: false,
-    lockReason: null,
     costsCompared: true,
     rows: [
       stationRow(REACTION_RECOMMENDED_ID),
@@ -110,8 +108,6 @@ export function componentsType(overrides: Partial<WorkStationType> = {}): WorkSt
     storedRecommendedStructureId: null,
     choiceStale: false,
     savingIfRecommended: null,
-    locked: false,
-    lockReason: null,
     costsCompared: true,
     rows: [
       stationRow(COMPONENTS_RECOMMENDED_ID, {
@@ -150,8 +146,6 @@ export function copyType(overrides: Partial<WorkStationType> = {}): WorkStationT
     storedRecommendedStructureId: null,
     choiceStale: false,
     savingIfRecommended: null,
-    locked: false,
-    lockReason: null,
     costsCompared: false,
     rows: [
       unknownAmountsRow(COPY_RECOMMENDED_ID, { name: 'Raitaru Copy Lab', missingData: [] }),

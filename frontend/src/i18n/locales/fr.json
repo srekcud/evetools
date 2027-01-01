@@ -4622,10 +4622,6 @@
         },
         "legLine": "{kind} · {volume} m³",
         "legUnknown": "{kind} · {volume} m³ · coût inconnu",
-        "locks": {
-          "job_launched": "Un job est lancé : la station ne peut plus changer.",
-          "purchase_made": "Un achat est fait : la station ne peut plus changer."
-        },
         "stale": "La station choisie n'existe plus, la conseillée s'applique.",
         "summaryCost": "Coût du projet estimé",
         "againstRecommended": "+ {amount} par rapport aux conseillées",
@@ -4637,8 +4633,8 @@
         "showLess": "Voir moins",
         "change": "Changer ({count} stations)",
         "next": "Suivant : acheter ou fabriquer ▶",
-        "footnote": "Tarif courier {courier} ISK/m³, tarif du pont {bridge} ISK/m³. Les matériaux déjà dans le container du projet ne sont pas transportés. Même calcul que la comparaison « Structures » de l'onglet Production, fait une fois pour tout le plan, avec les trajets entre stations. Après validation, une station se change tant que rien n'y a été acheté ni lancé.",
-        "footnoteWithHub": "Courier Jita vers {hub} : {courier} ISK/m³, tarif du pont {bridge} ISK/m³. Les matériaux déjà dans le container du projet ne sont pas transportés. Même calcul que la comparaison « Structures » de l'onglet Production, fait une fois pour tout le plan, avec les trajets entre stations. Après validation, une station se change tant que rien n'y a été acheté ni lancé.",
+        "footnote": "Tarif courier {courier} ISK/m³, tarif du pont {bridge} ISK/m³. Les matériaux déjà dans le container du projet ne sont pas transportés. Même calcul que la comparaison « Structures » de l'onglet Production, fait une fois pour tout le plan, avec les trajets entre stations. Après validation, une station peut encore changer : les jobs déjà lancés gardent la station où ils tournent.",
+        "footnoteWithHub": "Courier Jita vers {hub} : {courier} ISK/m³, tarif du pont {bridge} ISK/m³. Les matériaux déjà dans le container du projet ne sont pas transportés. Même calcul que la comparaison « Structures » de l'onglet Production, fait une fois pour tout le plan, avec les trajets entre stations. Après validation, une station peut encore changer : les jobs déjà lancés gardent la station où ils tournent.",
         "footnoteUnknownRates": "Les tarifs de transport ne sont pas lus : les trajets sont chiffrés inconnus.",
         "empty": "Aucun travail à placer pour ce projet : passez à l'étape suivante.",
         "rigs": {

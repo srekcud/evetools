@@ -123,7 +123,7 @@ describe('ProjectStartupChoices', () => {
     })
   })
 
-  it('links Edit stations to the stations only setup while nothing is locked', async () => {
+  it('links Edit stations to the stations only setup', async () => {
     answer(OFF_RECOMMENDED_STATIONS)
 
     const wrapper = await mountChoices()
@@ -135,16 +135,14 @@ describe('ProjectStartupChoices', () => {
     })
   })
 
-  it('hides Edit stations once a type of work is locked, for a reader who cannot edit, and when the plan has no station', async () => {
-    const locked = projectWorkStations([reactionType({ locked: true, lockReason: 'job_launched' }), componentsType()])
-    answer(locked)
-    const lockedWrapper = await mountChoices()
+  it('hides Edit stations for a reader who cannot edit, on a completed project and when the plan has no station', async () => {
     answer(OFF_RECOMMENDED_STATIONS)
     const readerWrapper = await mountChoices({ canEdit: false })
+    const completedWrapper = await mountChoices({ status: 'completed' })
     answer(projectWorkStations([]))
     const emptyWrapper = await mountChoices()
 
-    expect([lockedWrapper, readerWrapper, emptyWrapper].map(wrapper => wrapper.findComponent(RouterLinkStub).exists())).toEqual([false, false, false])
+    expect([readerWrapper, completedWrapper, emptyWrapper].map(wrapper => wrapper.findComponent(RouterLinkStub).exists())).toEqual([false, false, false])
   })
 
   it('shows the error of a failed read and no invented station line', async () => {

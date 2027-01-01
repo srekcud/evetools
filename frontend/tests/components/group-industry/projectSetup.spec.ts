@@ -21,6 +21,7 @@ import {
   COPY_CHOSEN_ID,
   projectWorkStations,
   REACTION_ALTERNATIVE_ID,
+  REACTION_RECOMMENDED_ID,
   REACTION_ROW,
   REACTION_TYPE_ID,
   reactionType,
@@ -60,13 +61,13 @@ describe('project setup stations summary', () => {
 })
 
 describe('project setup stations payload', () => {
-  it('keeps only the unlocked types that have a chosen station, recommended ones included', () => {
-    const locked = reactionType({ locked: true, lockReason: 'job_launched' })
+  it('keeps only the types that have a chosen station, recommended ones included', () => {
+    const reaction = reactionType()
     const withoutStation = { ...componentsType(), workType: 'hulls' as const, recommendedStructureId: null, chosenStructureId: null, rows: [] }
 
-    const payload = stationsPayload([locked, withoutStation, componentsType(), copyType()], { components: COMPONENTS_ALTERNATIVE_ID })
+    const payload = stationsPayload([reaction, withoutStation, componentsType(), copyType()], { components: COMPONENTS_ALTERNATIVE_ID })
 
-    expect(payload).toEqual({ components: COMPONENTS_ALTERNATIVE_ID, blueprints: COPY_CHOSEN_ID })
+    expect(payload).toEqual({ reaction: REACTION_RECOMMENDED_ID, components: COMPONENTS_ALTERNATIVE_ID, blueprints: COPY_CHOSEN_ID })
   })
 })
 
