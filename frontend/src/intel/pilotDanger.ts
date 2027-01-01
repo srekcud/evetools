@@ -1,3 +1,5 @@
+import type { PilotProfile } from '@/intel/pilotProfile'
+
 export type PilotDangerState = 'ready' | 'unknown' | 'pending' | 'unavailable'
 export type PilotDangerLevel = 'high' | 'medium' | 'low'
 export type PilotStandingState = 'red' | 'neutral' | 'blue' | 'unknown'
@@ -37,6 +39,7 @@ export type PilotCard = {
   corporation: { id: number; name: string }
   alliance: { id: number; name: string } | null
   standing: PilotStanding
+  profile: PilotProfile
   zkillboard: {
     state: 'ready' | 'unknown' | 'unavailable'
     retryAfterSeconds: number | null

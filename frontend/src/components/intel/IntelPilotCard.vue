@@ -4,11 +4,13 @@ import { useI18n } from 'vue-i18n'
 import IntelCard from '@/components/intel/IntelCard.vue'
 import IntelDangerScore from '@/components/intel/IntelDangerScore.vue'
 import IntelStandingPill from '@/components/intel/IntelStandingPill.vue'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 import { BUTTON_ACCENT_CLASS, BUTTON_DEFAULT_CLASS, BUTTON_SMALL_CLASS, LABEL_CLASS } from '@/components/intel/intelStyles'
 import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
 import { useOpenWindow } from '@/composables/useOpenWindow'
 import { readyDanger, type PilotCard, type PilotStanding, type PilotSummary } from '@/intel/pilotDanger'
+import { formatSecurityStatus, securityTone, type SecurityTone } from '@/intel/pilotProfile'
 import type { PilotRow } from '@/intel/pilotRows'
 import { formatReportAge, reportAgeSeconds } from '@/intel/reportAge'
 
@@ -16,6 +18,11 @@ const PORTRAIT_SIZE = 128
 const SHIP_ICON_SIZE = 32
 const FULL_BAR_PERCENT = 100
 const SECONDS_PER_HOUR = 3600
+const SECURITY_TONE_CLASS = {
+  negative: 'text-red-400',
+  neutral: 'text-slate-100',
+  positive: 'text-slate-100',
+} as const satisfies Record<SecurityTone, string>
 
 const props = withDefaults(defineProps<{
   row: PilotRow | null
@@ -51,6 +58,12 @@ const retryAfter = computed(() => (zkillboard.value === null ? props.retryAfterS
 const topShips = computed(() => (zkillboard.value === null ? [] : zkillboard.value.topShips))
 const mostKills = computed(() => Math.max(...topShips.value.map(ship => ship.kills)))
 const showsShips = computed(() => zkillboard.value !== null && danger.value !== null && readyDanger(danger.value) !== null)
+const profile = computed(() => (props.card === null ? null : props.card.profile))
+const securityStatusText = computed(() => (profile.value === null ? null : formatSecurityStatus(profile.value.securityStatus)))
+const securityStatusClass = computed(() => {
+  if (profile.value === null || profile.value.securityStatus === null) return ''
+  return SECURITY_TONE_CLASS[securityTone(profile.value.securityStatus)]
+})
 const { openInfo } = useOpenWindow()
 
 function openPilot(): void {
@@ -107,6 +120,33 @@ function seenAt(at: number): string {
           <p :class="LABEL_CLASS">{{ t('intel.pilots.card.recentActivity') }}</p>
           <p class="font-mono text-lg text-slate-100">{{ t('intel.pilots.card.recentKills', { count: zkillboard.recentKills }, zkillboard.recentKills) }}</p>
         </div>
+      </div>
+      <div v-if="profile !== null">
+        <p :class="[LABEL_CLASS, 'mb-1.5']">{{ t('intel.pilots.card.profile.title') }}</p>
+        <dl class="grid grid-cols-3 gap-px overflow-hidden rounded-md bg-slate-800">
+          <div class="bg-slate-900 px-2.5 py-2">
+            <dt :class="LABEL_CLASS">{{ t('intel.pilots.card.profile.age') }}</dt>
+            <dd class="font-mono text-lg text-slate-100">
+              <template v-if="profile.ageDays !== null">{{ t('intel.pilots.card.profile.ageDays', { count: formatNumber(profile.ageDays, 0) }, profile.ageDays) }}</template>
+              <UnknownValue v-else />
+            </dd>
+          </div>
+          <div class="bg-slate-900 px-2.5 py-2">
+            <dt :class="LABEL_CLASS">{{ t('intel.pilots.card.profile.securityStatus') }}</dt>
+            <dd class="font-mono text-lg" :class="securityStatusClass">
+              <template v-if="securityStatusText !== null">{{ securityStatusText }}</template>
+              <UnknownValue v-else />
+            </dd>
+          </div>
+          <div class="bg-slate-900 px-2.5 py-2">
+            <dt :class="LABEL_CLASS">{{ t('intel.pilots.card.profile.corporations') }}</dt>
+            <dd class="font-mono text-lg text-slate-100">
+              <template v-if="profile.recentCorporationCount !== null">{{ formatNumber(profile.recentCorporationCount, 0) }}</template>
+              <UnknownValue v-else />
+            </dd>
+          </div>
+        </dl>
+        <p class="mt-1 text-[12.5px] leading-snug text-slate-500">{{ t('intel.pilots.card.profile.note') }}</p>
       </div>
       <div v-if="showsShips && topShips.length > 0">
         <p :class="[LABEL_CLASS, 'mb-1.5']">{{ t('intel.pilots.card.topShips') }}</p>

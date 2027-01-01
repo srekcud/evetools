@@ -17,7 +17,7 @@ use App\State\Provider\Intel\IntelPilotCardProvider;
             uriTemplate: '/intel/pilots/card',
             provider: IntelPilotCardProvider::class,
             openapi: new Model\Operation(
-                summary: 'Identity, standing and zKillboard statistics of one pilot',
+                summary: 'Identity, standing, public character profile and zKillboard statistics of one pilot',
                 tags: ['Intel'],
                 parameters: [
                     new Model\Parameter(name: 'characterId', in: 'query', required: true, schema: ['type' => 'integer']),
@@ -47,6 +47,16 @@ final class IntelPilotCard
             'value' => ['type' => ['number', 'null']],
             'source' => ['type' => ['string', 'null']],
             'reason' => ['type' => ['string', 'null']],
+        ],
+    ];
+
+    private const array PROFILE_SCHEMA = [
+        'type' => 'object',
+        'required' => ['ageDays', 'securityStatus', 'recentCorporationCount'],
+        'properties' => [
+            'ageDays' => ['type' => ['integer', 'null']],
+            'securityStatus' => ['type' => ['number', 'null']],
+            'recentCorporationCount' => ['type' => ['integer', 'null']],
         ],
     ];
 
@@ -97,6 +107,10 @@ final class IntelPilotCard
     /** @var array{state: string, value: ?float, source: ?string, reason: ?string} */
     #[ApiProperty(required: true, schema: self::STANDING_SCHEMA)]
     public array $standing;
+
+    /** @var array{ageDays: ?int, securityStatus: ?float, recentCorporationCount: ?int} */
+    #[ApiProperty(required: true, schema: self::PROFILE_SCHEMA)]
+    public array $profile;
 
     /** @var array{state: string, retryAfterSeconds: ?int, score: ?int, level: ?string, shipsDestroyed: ?int, shipsLost: ?int, recentKills: ?int, topShips: list<array{shipTypeId: int, shipName: string, groupName: string, kills: int}>, hints: list<string>, url: string} */
     #[ApiProperty(required: true, schema: self::ZKILLBOARD_SCHEMA)]

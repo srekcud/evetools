@@ -20207,8 +20207,8 @@
                         "links": {}
                     }
                 },
-                "summary": "Identity, standing and zKillboard statistics of one pilot",
-                "description": "Identity, standing and zKillboard statistics of one pilot",
+                "summary": "Identity, standing, public character profile and zKillboard statistics of one pilot",
+                "description": "Identity, standing, public character profile and zKillboard statistics of one pilot",
                 "parameters": [
                     {
                         "name": "characterId",
@@ -61330,6 +61330,34 @@
                             }
                         }
                     },
+                    "profile": {
+                        "type": "object",
+                        "required": [
+                            "ageDays",
+                            "securityStatus",
+                            "recentCorporationCount"
+                        ],
+                        "properties": {
+                            "ageDays": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "securityStatus": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "recentCorporationCount": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    },
                     "zkillboard": {
                         "type": "object",
                         "required": [
@@ -61426,6 +61454,7 @@
                     "corporation",
                     "alliance",
                     "standing",
+                    "profile",
                     "zkillboard"
                 ]
             },
@@ -61507,6 +61536,34 @@
                                     "reason": {
                                         "type": [
                                             "string",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            },
+                            "profile": {
+                                "type": "object",
+                                "required": [
+                                    "ageDays",
+                                    "securityStatus",
+                                    "recentCorporationCount"
+                                ],
+                                "properties": {
+                                    "ageDays": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "securityStatus": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "recentCorporationCount": {
+                                        "type": [
+                                            "integer",
                                             "null"
                                         ]
                                     }
@@ -61608,6 +61665,7 @@
                             "corporation",
                             "alliance",
                             "standing",
+                            "profile",
                             "zkillboard"
                         ]
                     }

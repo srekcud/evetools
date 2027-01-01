@@ -48,6 +48,7 @@ export function cardOf(characterId: number, overrides: Partial<PilotCard['zkillb
     corporation: { id: 2001, name: 'Hollow Order' },
     alliance: { id: 3001, name: 'Pale Accord' },
     standing: { state: 'red', value: -10, source: 'alliance', reason: null },
+    profile: { ageDays: 2557, securityStatus: -4.2, recentCorporationCount: 2 },
     zkillboard: {
       state: 'ready',
       retryAfterSeconds: null,
