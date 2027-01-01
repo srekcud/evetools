@@ -44,6 +44,7 @@ interface Served {
 }
 
 function mockApi(served: Served): void {
+  vi.mocked(apiRequest).mockReset()
   vi.mocked(apiRequest).mockImplementation(((endpoint: string, options?: RequestInit) => {
     const method = options?.method ?? 'GET'
     if (method === 'GET' && endpoint === DOCTRINES_PATH) {
