@@ -53,6 +53,7 @@ final class FleetDoctrineApiTest extends WebTestCase
     private EntityManagerInterface $em;
     private User $alice;
     private User $bob;
+    private ?User $actingUser = null;
 
     protected function setUp(): void
     {
@@ -486,12 +487,17 @@ final class FleetDoctrineApiTest extends WebTestCase
 
     private function actAs(User $user): void
     {
+        $this->actingUser = $user;
         $this->client->getKernel()->boot();
         $this->client->loginUser($this->em->find(User::class, $user->getId()), 'api');
     }
 
     private function request(string $method, string $uri, array|object|null $body = null): void
     {
+        if (null !== $this->actingUser) {
+            $this->client->getKernel()->boot();
+            $this->client->loginUser($this->em->find(User::class, $this->actingUser->getId()), 'api');
+        }
         $this->client->request(
             $method,
             $uri,
