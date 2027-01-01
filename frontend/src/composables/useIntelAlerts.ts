@@ -2,10 +2,11 @@ import { storeToRefs } from 'pinia'
 import { watch } from 'vue'
 import { useIntelAlertSettings } from '@/composables/useIntelAlertSettings'
 import { i18n } from '@/i18n'
-import { shouldAlert } from '@/intel/alertRules'
+import { shouldAlert, shouldRelayAlert } from '@/intel/alertRules'
 import { playAlertBeep } from '@/intel/alertSound'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import { distancesFromOrigin } from '@/intel/jumpDistances'
+import { sendRemoteAlert } from '@/intel/remoteAlert'
 import { MAX_RANGE, useIntelMapStore } from '@/stores/intelMap'
 import { useIntelReportsStore } from '@/stores/intelReports'
 
@@ -15,6 +16,7 @@ export function useIntelAlerts(): void {
   const intelStore = useIntelMapStore()
   const { ownCharacters } = storeToRefs(intelStore)
   const lastAlertAtBySystem = new Map<number, number>()
+  const lastRelayAtBySystem = new Map<number, number>()
   let newestHandledAt = Date.now()
 
   function ownCharacterJumps(report: ChannelReport): (number | null)[] {
@@ -34,8 +36,16 @@ export function useIntelAlerts(): void {
     })
   }
 
+  function relayOn(report: ChannelReport, jumps: (number | null)[]): void {
+    if (!shouldRelayAlert(report, jumps, alertSettings.value, lastRelayAtBySystem, Date.now())) return
+    lastRelayAtBySystem.set(report.system.id, Date.now())
+    void sendRemoteAlert(report)
+  }
+
   function alertOn(report: ChannelReport): void {
-    const decision = shouldAlert(report, ownCharacterJumps(report), alertSettings.value, lastAlertAtBySystem, Date.now())
+    const jumps = ownCharacterJumps(report)
+    relayOn(report, jumps)
+    const decision = shouldAlert(report, jumps, alertSettings.value, lastAlertAtBySystem, Date.now())
     if (!decision.sound && !decision.notification) return
     lastAlertAtBySystem.set(report.system.id, Date.now())
     if (decision.sound && !soundMutedForSession.value) void playAlertBeep()
