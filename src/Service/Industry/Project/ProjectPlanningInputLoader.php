@@ -286,7 +286,7 @@ final readonly class ProjectPlanningInputLoader
      */
     private function heldSlotsOf(Character $character): array
     {
-        return array_map(static fn (CachedIndustryJob $job): HeldSlot => new HeldSlot(
+        return array_values(array_map(static fn (CachedIndustryJob $job): HeldSlot => new HeldSlot(
             match (SlotTrackerService::getSlotCategory($job->getActivityId())) {
                 'manufacturing' => ActivityKind::Manufacturing,
                 'reaction' => ActivityKind::Reaction,
@@ -295,6 +295,6 @@ final readonly class ProjectPlanningInputLoader
             },
             $job->getStartDate(),
             $job->getEndDate(),
-        ), $this->cachedJobRepository->findActiveJobsByCharacter($character));
+        ), $this->cachedJobRepository->findActiveJobsByCharacter($character)));
     }
 }
