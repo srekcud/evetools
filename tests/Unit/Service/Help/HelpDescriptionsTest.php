@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Help;
 
+use App\Message\CheckStructureNotifications;
 use App\Message\PurgeExpiredLineReservations;
 use App\Message\PurgeInactiveAccounts;
 use App\Message\SyncRegionalMarketVolumes;
@@ -67,6 +68,26 @@ final class HelpDescriptionsTest extends TestCase
 
         self::assertSame('Suppression des comptes sans connexion depuis 6 mois et des données de corporation sans personnage actif', $descriptions->syncLabel(PurgeInactiveAccounts::class, 'fr'));
         self::assertSame('Deletion of accounts with no login for 6 months and of corporation data without an active character', $descriptions->syncLabel(PurgeInactiveAccounts::class, 'en'));
+    }
+
+    #[Group('issue-2211')]
+    #[DataProvider('languages')]
+    public function testTheNotificationsScopeSaysTheStructureAlertsAreRelayedAndNoLongerClaimsToBeUnused(string $language): void
+    {
+        $usage = (new HelpDescriptions())->scopeUsage('esi-characters.read_notifications.v1', $language);
+
+        self::assertStringContainsStringIgnoringCase('structure', $usage);
+        self::assertStringNotContainsStringIgnoringCase('à l\'avance', $usage);
+        self::assertStringNotContainsStringIgnoringCase('in advance', $usage);
+    }
+
+    #[Group('issue-2211')]
+    #[DataProvider('languages')]
+    public function testTheStructureNotificationsRelayIsLabelledInBothLanguages(string $language): void
+    {
+        $label = (new HelpDescriptions())->syncLabel(CheckStructureNotifications::class, $language);
+
+        self::assertStringContainsStringIgnoringCase('structure', $label);
     }
 
     #[Group('issue-1404')]

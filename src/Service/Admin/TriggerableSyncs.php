@@ -8,6 +8,7 @@ use App\Message\CheckAlertPrices;
 use App\Message\CheckCourierContracts;
 use App\Message\CheckMiningSiteDepletionAlerts;
 use App\Message\CheckMoonChunkAlerts;
+use App\Message\CheckStructureNotifications;
 use App\Message\CheckSdeBuild;
 use App\Message\PurgeExpiredLineReservations;
 use App\Message\PurgeInactiveAccounts;
@@ -61,6 +62,7 @@ final class TriggerableSyncs
         'mining-operation-recurrences' => [TriggerMiningOperationRecurrences::class],
         'moon-chunk-alerts' => [CheckMoonChunkAlerts::class],
         'mining-site-depletion-alerts' => [CheckMiningSiteDepletionAlerts::class],
+        'structure-notifications' => [CheckStructureNotifications::class],
         'notifications-purge' => [PurgeOldNotifications::class],
         'market-history-purge' => [PurgeOldMarketHistory::class],
         'shared-lists-purge' => [PurgeExpiredSharedLists::class],

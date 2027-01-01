@@ -90,6 +90,7 @@ class SyncTrackerTest extends TestCase
                 ['mining-operation-recurrences', 1800, false],
                 ['moon-chunk-alerts', 300, false],
                 ['mining-site-depletion-alerts', 300, false],
+                ['structure-notifications', 300, false],
                 ['notifications-purge', 86400, false],
                 ['market-history-purge', 86400, false],
                 ['shared-lists-purge', 86400, false],

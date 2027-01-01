@@ -8,6 +8,7 @@ use App\Message\CheckAlertPrices;
 use App\Message\CheckCourierContracts;
 use App\Message\CheckMiningSiteDepletionAlerts;
 use App\Message\CheckMoonChunkAlerts;
+use App\Message\CheckStructureNotifications;
 use App\Message\CheckSdeBuild;
 use App\Message\PurgeExpiredLineReservations;
 use App\Message\PurgeExpiredSharedLists;
@@ -133,6 +134,9 @@ class SyncScheduler implements ScheduleProviderInterface
             )
             ->add(
                 self::everyViaAsync('5 minutes', new CheckMiningSiteDepletionAlerts())
+            )
+            ->add(
+                self::everyViaAsync('5 minutes', new CheckStructureNotifications())
             )
             ->add(
                 self::everyViaAsync('24 hours', new SyncRegionalMarketVolumes())

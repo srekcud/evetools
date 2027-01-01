@@ -31,6 +31,7 @@ class PreferencesProcessor implements ProcessorInterface
         Notification::CATEGORY_DONATION,
         Notification::CATEGORY_STRUCTURE_FUEL,
         Notification::CATEGORY_INTEL,
+        Notification::CATEGORY_STRUCTURE_ALERT,
     ];
 
     private const int PLANETARY_MIN_THRESHOLD_MINUTES = 15;

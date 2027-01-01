@@ -17,6 +17,7 @@ class NotificationDispatcher
         Notification::CATEGORY_PLANETARY,
         Notification::CATEGORY_STRUCTURE_FUEL,
         Notification::CATEGORY_INTEL,
+        Notification::CATEGORY_STRUCTURE_ALERT,
     ];
 
     public function __construct(

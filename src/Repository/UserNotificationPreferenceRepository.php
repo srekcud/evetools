@@ -24,6 +24,7 @@ class UserNotificationPreferenceRepository extends ServiceEntityRepository
         Notification::CATEGORY_MINING_OPERATION,
         Notification::CATEGORY_MOON_CHUNK,
         Notification::CATEGORY_DONATION,
+        Notification::CATEGORY_STRUCTURE_ALERT,
         Notification::CATEGORY_STRUCTURE_FUEL,
         Notification::CATEGORY_INTEL,
     ];
