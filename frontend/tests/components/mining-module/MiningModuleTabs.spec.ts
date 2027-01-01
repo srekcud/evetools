@@ -7,6 +7,7 @@ import MiningModuleTabs, { type MiningModulePage } from '@/components/mining-mod
 const PAGES: Array<[MiningModulePage, string]> = [
   ['operations', '/mining/operations'],
   ['moons', '/mining/moons'],
+  ['structures', '/mining/structures'],
   ['sites', '/mining/sites'],
   ['ore-value', '/mining/ore-value'],
   ['my-mining', '/mining/my-mining'],
@@ -20,6 +21,7 @@ async function mountTabs(active: MiningModulePage) {
     routes: [
       { path: '/mining/operations', name: 'mining-operations', component: { template: '<div />' } },
       { path: '/mining/moons', name: 'mining-moons', component: { template: '<div />' } },
+      { path: '/mining/structures', name: 'mining-structures', component: { template: '<div />' } },
       { path: '/mining/sites', name: 'mining-sites', component: { template: '<div />' } },
       { path: '/mining/ore-value', name: 'mining-ore-value', component: { template: '<div />' } },
       { path: '/mining/my-mining', name: 'mining-my-mining', component: { template: '<div />' } },
@@ -36,7 +38,7 @@ async function mountTabs(active: MiningModulePage) {
 }
 
 describe('MiningModuleTabs', () => {
-  it('links the five pages of the module in order', async () => {
+  it('links the six pages of the module in order', async () => {
     const wrapper = await mountTabs('operations')
 
     expect(wrapper.findAll('a[title]').map(link => link.attributes('href'))).toEqual(PAGES.map(([, path]) => path))

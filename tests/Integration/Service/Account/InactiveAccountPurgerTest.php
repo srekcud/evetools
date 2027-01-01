@@ -11,6 +11,7 @@ use App\Entity\Character;
 use App\Entity\CorpAssetVisibility;
 use App\Entity\CorporationMiningExtraction;
 use App\Entity\CorporationMiningSyncState;
+use App\Entity\CorporationStructure;
 use App\Entity\CorporationWalletDonation;
 use App\Entity\Escalation;
 use App\Entity\EveToken;
@@ -69,6 +70,7 @@ final class InactiveAccountPurgerTest extends IntegrationTestCase
         CorpAssetVisibility::class,
         CorporationMiningExtraction::class,
         CorporationMiningSyncState::class,
+        CorporationStructure::class,
         CorporationWalletDonation::class,
         MoonObserverRecord::class,
         MoonTaxRefinerySetting::class,
@@ -566,6 +568,16 @@ final class InactiveAccountPurgerTest extends IntegrationTestCase
         $this->em->persist((new CorporationMiningSyncState())
             ->setCorporationId($corporationId)
             ->setLastSuccessAt($date));
+        $this->em->persist((new CorporationStructure())
+            ->setCorporationId($corporationId)
+            ->setStructureId(1_037_000_000_000 + $seed)
+            ->setName(sprintf('Structure %d', $seed))
+            ->setTypeId(35_835)
+            ->setSystemId(30_004_712)
+            ->setState('shield_vulnerable')
+            ->setFuelExpiresAt($date->modify('+2 days'))
+            ->setOfflineServiceNames(['Reprocessing'])
+            ->setSyncedAt($date));
         $this->em->persist((new CorporationWalletDonation())
             ->setCorporationId($corporationId)
             ->setJournalId(8_000 + $seed)

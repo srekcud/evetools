@@ -9,6 +9,7 @@ import { DEFAULT_SETTINGS_SECTION, SETTINGS_PATH, SETTINGS_SECTIONS } from '@/co
 
 const MINING_OPERATIONS_PATH = '/mining/operations'
 const MINING_MOONS_PATH = '/mining/moons'
+const MINING_STRUCTURES_PATH = '/mining/structures'
 const MINING_SITES_PATH = '/mining/sites'
 const MINING_ORE_VALUE_PATH = '/mining/ore-value'
 const MINING_MY_MINING_PATH = '/mining/my-mining'
@@ -396,6 +397,12 @@ const router = createRouter({
       path: MINING_MOONS_PATH,
       name: 'mining-moons',
       component: () => import('@/views/Mining/MiningMoons.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: MINING_STRUCTURES_PATH,
+      name: 'mining-structures',
+      component: () => import('@/views/Mining/MiningStructures.vue'),
       meta: { requiresAuth: true },
     },
     {

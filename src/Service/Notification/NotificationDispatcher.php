@@ -13,6 +13,8 @@ use Psr\Log\LoggerInterface;
 
 class NotificationDispatcher
 {
+    private const array DISCORD_CATEGORIES = [Notification::CATEGORY_PLANETARY, Notification::CATEGORY_STRUCTURE_FUEL];
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly UserNotificationPreferenceRepository $preferenceRepository,
@@ -92,7 +94,7 @@ class NotificationDispatcher
             }
         }
 
-        if ($category === Notification::CATEGORY_PLANETARY) {
+        if (in_array($category, self::DISCORD_CATEGORIES, true)) {
             try {
                 $this->discordWebhookSender->send($user, $title, $message);
             } catch (\Throwable $e) {

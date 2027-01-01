@@ -7,19 +7,27 @@ namespace App\Tests\Unit\Service\Sync;
 use App\Entity\Character;
 use App\Entity\CorporationMiningExtraction;
 use App\Entity\CorporationMiningSyncState;
+use App\Entity\CorporationStructure;
 use App\Entity\EveToken;
 use App\Entity\Sde\MapSolarSystem;
+use App\Entity\StructureFuelAlert;
 use App\Entity\User;
+use App\Entity\UserNotificationPreference;
 use App\Enum\CorporationMiningSyncFailure;
+use App\Enum\StructureFuelStage;
 use App\Exception\EsiApiException;
+use App\Industry\Application\StructureHealthAssessor;
 use App\Repository\CharacterRepository;
 use App\Repository\CorporationMiningExtractionRepository;
 use App\Repository\CorporationMiningSyncStateRepository;
+use App\Repository\CorporationStructureRepository;
 use App\Repository\MiningOperationRepository;
 use App\Repository\MiningValuationProfileRepository;
 use App\Repository\MoonCompositionRepository;
 use App\Repository\MoonRefineryFollowRepository;
 use App\Repository\ReprocessingProfileRepository;
+use App\Repository\StructureFuelAlertRepository;
+use App\Repository\UserNotificationPreferenceRepository;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\Account\AuthenticatedUser;
@@ -33,6 +41,7 @@ use App\Service\Mercure\MercurePublisherService;
 use App\Service\MoonChunk\MoonChunkValueReader;
 use App\Service\MoonChunk\MoonChunkValuer;
 use App\Service\MoonChunk\MoonChunkVolumeEstimator;
+use App\Service\Notification\NotificationDispatcher;
 use App\Service\MiningValuation\MiningProfileUnitPrices;
 use App\Service\MiningValuation\MiningValuationProfileReader;
 use App\Service\OreValueService;
@@ -127,6 +136,16 @@ trait CorporationMiningExtractionHarness
     private array $sdeMoons = [];
 
     private array $loggedWarnings = [];
+
+    private array $storedStructures = [];
+
+    private array $storedFuelAlerts = [];
+
+    private array $dispatchedNotifications = [];
+
+    private array $notificationPreferences = [];
+
+    private ?\Throwable $notificationFailure = null;
 
     private function setUpCorporationMiningHarness(): void
     {
@@ -343,6 +362,109 @@ trait CorporationMiningExtractionHarness
         ];
     }
 
+    private function storeStructure(
+        int $corporationId,
+        int $structureId,
+        ?string $name,
+        ?int $typeId,
+        ?int $systemId,
+        ?string $state,
+        ?string $fuelExpiresAt,
+        array $offlineServiceNames,
+        string $syncedAt,
+    ): CorporationStructure {
+        $structure = (new CorporationStructure())
+            ->setCorporationId($corporationId)
+            ->setStructureId($structureId)
+            ->setName($name)
+            ->setTypeId($typeId)
+            ->setSystemId($systemId)
+            ->setState($state)
+            ->setFuelExpiresAt($fuelExpiresAt === null ? null : new \DateTimeImmutable($fuelExpiresAt))
+            ->setOfflineServiceNames($offlineServiceNames)
+            ->setSyncedAt(new \DateTimeImmutable($syncedAt));
+        $this->storedStructures[] = $structure;
+
+        return $structure;
+    }
+
+    private function storedStructureRows(): array
+    {
+        $rows = array_map(
+            static fn (CorporationStructure $structure): array => [
+                'corporationId' => $structure->getCorporationId(),
+                'structureId' => $structure->getStructureId(),
+                'name' => $structure->getName(),
+                'typeId' => $structure->getTypeId(),
+                'systemId' => $structure->getSystemId(),
+                'state' => $structure->getState(),
+                'fuelExpiresAt' => $structure->getFuelExpiresAt()?->setTimezone(new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
+                'offlineServiceNames' => $structure->getOfflineServiceNames(),
+                'syncedAt' => $structure->getSyncedAt()->setTimezone(new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
+            ],
+            $this->storedStructures,
+        );
+        usort($rows, static fn (array $left, array $right): int => [$left['corporationId'], $left['structureId']] <=> [$right['corporationId'], $right['structureId']]);
+
+        return $rows;
+    }
+
+    private function storeFuelAlert(User $user, int $structureId, StructureFuelStage $stage, string $fuelExpiresAt, string $sentAt): StructureFuelAlert
+    {
+        $alert = (new StructureFuelAlert())
+            ->setUser($user)
+            ->setStructureId($structureId)
+            ->setStage($stage)
+            ->setFuelExpiresAt(new \DateTimeImmutable($fuelExpiresAt))
+            ->setSentAt(new \DateTimeImmutable($sentAt));
+        $this->storedFuelAlerts[] = $alert;
+
+        return $alert;
+    }
+
+    private function storedFuelAlertRows(): array
+    {
+        $rows = array_map(
+            static fn (StructureFuelAlert $alert): array => [
+                'userId' => $alert->getUser()->getId()?->toRfc4122(),
+                'structureId' => $alert->getStructureId(),
+                'stage' => $alert->getStage()->value,
+                'fuelExpiresAt' => $alert->getFuelExpiresAt()->setTimezone(new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
+                'sentAt' => $alert->getSentAt()->setTimezone(new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
+            ],
+            $this->storedFuelAlerts,
+        );
+        usort($rows, static fn (array $left, array $right): int => [$left['userId'], $left['structureId'], $left['stage']] <=> [$right['userId'], $right['structureId'], $right['stage']]);
+
+        return $rows;
+    }
+
+    private function disableNotificationCategory(User $user, string $category): void
+    {
+        $this->notificationPreferences[$user->getId()?->toRfc4122() . ':' . $category] = (new UserNotificationPreference())->setEnabled(false);
+    }
+
+    private function notificationsTo(User $user): array
+    {
+        return array_values(array_filter(
+            $this->dispatchedNotifications,
+            static fn (array $notification): bool => $notification['user'] === $user,
+        ));
+    }
+
+    private function esiStructure(int $structureId, ?string $name, int $typeId, int $systemId, string $state, ?string $fuelExpires, ?array $services): array
+    {
+        $structure = ['structure_id' => $structureId, 'name' => $name, 'system_id' => $systemId, 'type_id' => $typeId, 'state' => $state];
+        if ($fuelExpires !== null) {
+            $structure['fuel_expires'] = $fuelExpires;
+        }
+        if ($services !== null) {
+            $structure['services'] = $services;
+        }
+
+        return $structure;
+    }
+
     private function esiCallsTo(string $endpoint): array
     {
         return array_values(array_filter($this->esiCalls, static fn (array $call): bool => $call[0] === $endpoint));
@@ -415,6 +537,38 @@ trait CorporationMiningExtractionHarness
             fn (array $criteria): ?CorporationMiningSyncState => self::matching($this->storedSyncStates, $criteria, null)[0] ?? null,
         );
 
+        $structureRepository = $this->createStub(CorporationStructureRepository::class);
+        $structureRepository->method('findBy')->willReturnCallback(
+            fn (array $criteria, ?array $orderBy = null): array => self::matching($this->storedStructures, $criteria, $orderBy),
+        );
+        $structureRepository->method('findOneBy')->willReturnCallback(
+            fn (array $criteria): ?CorporationStructure => self::matching($this->storedStructures, $criteria, null)[0] ?? null,
+        );
+        $structureRepository->method('findAll')->willReturnCallback(fn (): array => $this->storedStructures);
+
+        $fuelAlertRepository = $this->createStub(StructureFuelAlertRepository::class);
+        $fuelAlertRepository->method('findBy')->willReturnCallback(
+            fn (array $criteria, ?array $orderBy = null): array => self::matching($this->storedFuelAlerts, $criteria, $orderBy),
+        );
+        $fuelAlertRepository->method('findOneBy')->willReturnCallback(
+            fn (array $criteria): ?StructureFuelAlert => self::matching($this->storedFuelAlerts, $criteria, null)[0] ?? null,
+        );
+
+        $preferenceRepository = $this->createStub(UserNotificationPreferenceRepository::class);
+        $preferenceRepository->method('findByUserAndCategory')->willReturnCallback(
+            fn (User $user, string $category): ?UserNotificationPreference => $this->notificationPreferences[$user->getId()?->toRfc4122() . ':' . $category] ?? null,
+        );
+
+        $notificationDispatcher = $this->createStub(NotificationDispatcher::class);
+        $notificationDispatcher->method('dispatch')->willReturnCallback(
+            function (User $user, string $category, string $level, string $title, string $message, ?array $data = null, ?string $route = null): void {
+                if ($this->notificationFailure !== null) {
+                    throw $this->notificationFailure;
+                }
+                $this->dispatchedNotifications[] = ['user' => $user, 'category' => $category, 'level' => $level, 'title' => $title, 'message' => $message, 'data' => $data, 'route' => $route];
+            },
+        );
+
         $followRepository = $this->createStub(MoonRefineryFollowRepository::class);
         $followRepository->method('findBy')->willReturnCallback(
             fn (array $criteria, ?array $orderBy = null): array => self::matching($this->storedFollows, $criteria, $orderBy),
@@ -451,9 +605,17 @@ trait CorporationMiningExtractionHarness
             if ($entity instanceof CorporationMiningSyncState && !in_array($entity, $this->storedSyncStates, true)) {
                 $this->storedSyncStates[] = $entity;
             }
+            if ($entity instanceof CorporationStructure && !in_array($entity, $this->storedStructures, true)) {
+                $this->storedStructures[] = $entity;
+            }
+            if ($entity instanceof StructureFuelAlert && !in_array($entity, $this->storedFuelAlerts, true)) {
+                $this->storedFuelAlerts[] = $entity;
+            }
         });
         $entityManager->method('remove')->willReturnCallback(function (object $entity): void {
             $this->removedEntities[] = $entity;
+            $this->storedStructures = array_values(array_filter($this->storedStructures, static fn (object $stored): bool => $stored !== $entity));
+            $this->storedFuelAlerts = array_values(array_filter($this->storedFuelAlerts, static fn (object $stored): bool => $stored !== $entity));
         });
 
         $messageBus = $this->createStub(MessageBusInterface::class);
@@ -491,6 +653,11 @@ trait CorporationMiningExtractionHarness
             $extractionRepository,
             $syncStateRepository,
             $followRepository,
+            $structureRepository,
+            $fuelAlertRepository,
+            $preferenceRepository,
+            $notificationDispatcher,
+            new StructureHealthAssessor(),
             $miningOperationRepository,
             $solarSystemRepository,
             $celestialNameResolver,
@@ -585,6 +752,7 @@ trait CorporationMiningExtractionHarness
                     }
                 }
                 $buildable = str_starts_with($type, 'App\\Service\\Sync\\')
+                    || str_starts_with($type, 'App\\Service\\CorporationStructure\\')
                     || str_starts_with($type, 'App\\Service\\Mining\\')
                     || str_starts_with($type, 'App\\State\\Provider\\Mining\\');
                 if ($buildable && class_exists($type)) {

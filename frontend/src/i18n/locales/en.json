@@ -4046,12 +4046,13 @@
       "price": "Price Alerts",
       "mining_operation": "Mining Operations",
       "moon_chunk": "Moon Chunks",
+      "structure_fuel": "Structure Fuel",
       "donation": "Donations received",
       "sde_build": "SDE build"
     },
     "discord": {
       "title": "Discord",
-      "help": "The webhook URL is a secret: it is stored encrypted and never shown again. Only planetary industry alerts are sent to Discord.",
+      "help": "The webhook URL is a secret: it is stored encrypted and never shown again. Only planetary industry and structure fuel alerts are sent to Discord.",
       "urlLabel": "Webhook URL",
       "configured": "Configured",
       "notConfigured": "Not configured",
@@ -6934,15 +6935,40 @@
     "tabs": {
       "operations": "Operations",
       "moons": "Moons",
+      "structures": "Structures",
       "sites": "Sites",
       "oreValue": "Ore value",
       "myMining": "Revenue"
     },
     "pages": {
       "moons": "Moons",
+      "structures": "Structures",
       "sites": "Mining sites",
       "oreValue": "Ore value",
       "myMining": "Revenue"
+    },
+    "structures": {
+      "title": "Structure fuel",
+      "subtitle": "Fuel and services of the corporation structures, as read at the last extractions sync. Times are in EVE time (UTC).",
+      "loadError": "The structures could not be loaded.",
+      "corporation": "Corporation {id}",
+      "lastRead": "last successful read",
+      "empty": "No structure",
+      "fuelDays": "{days} d",
+      "columns": {
+        "name": "Structure",
+        "type": "Type",
+        "system": "System",
+        "fuel": "Fuel",
+        "health": "State",
+        "offlineServices": "Offline services"
+      },
+      "health": {
+        "ok": "OK",
+        "low-fuel": "Low fuel",
+        "offline-service": "Service offline",
+        "unknown": "Unknown"
+      }
     },
     "moons": {
       "tabs": {

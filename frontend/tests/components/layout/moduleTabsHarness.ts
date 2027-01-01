@@ -15,6 +15,7 @@ const NAMED_ROUTES: Record<string, string> = {
   'industry-factory': '/industry/factory',
   'mining-operations': '/mining/operations',
   'mining-moons': '/mining/moons',
+  'mining-structures': '/mining/structures',
   'mining-sites': '/mining/sites',
   'mining-ore-value': '/mining/ore-value',
   'mining-my-mining': '/mining/my-mining',
