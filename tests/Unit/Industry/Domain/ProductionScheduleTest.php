@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Industry\Domain;
 
 use App\Industry\Domain\ActivityKind;
+use App\Industry\Domain\HeldSlot;
 use App\Industry\Domain\ProductionSchedule;
 use App\Industry\Domain\Schedule;
 use App\Industry\Domain\ScheduleJob;
 use App\Industry\Domain\ScheduleWorker;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ProductionSchedule::class)]
@@ -430,6 +432,81 @@ final class ProductionScheduleTest extends TestCase
             'M' => 'W1 00:00-02:00',
             'M-after-copy' => 'W1 02:00-02:30',
         ], $this->outcomeOf($schedule)['assignments']);
+    }
+
+    #[Group('issue-2213')]
+    public function testHeldSlotKeepsTheOnlyManufacturingSlotBusyUntilItsEnd(): void
+    {
+        $schedule = ProductionSchedule::earliest(
+            [$this->manufacturing('A', ['W1' => 7200])],
+            [new ScheduleWorker('W1', 1, 0, 0, [new HeldSlot(ActivityKind::Manufacturing, $this->at('00:00'), $this->at('10:00'))])],
+            $this->at('00:00'),
+        );
+
+        self::assertEquals(['A' => 'W1 10:00-12:00'], $this->outcomeOf($schedule)['assignments']);
+    }
+
+    #[Group('issue-2213')]
+    public function testHeldSlotLeavesTheOtherSlotsOfTheSamePoolFree(): void
+    {
+        $schedule = ProductionSchedule::earliest(
+            [$this->manufacturing('A', ['W1' => 7200])],
+            [new ScheduleWorker('W1', 2, 0, 0, [new HeldSlot(ActivityKind::Manufacturing, $this->at('00:00'), $this->at('10:00'))])],
+            $this->at('00:00'),
+        );
+
+        self::assertEquals(['A' => 'W1 00:00-02:00'], $this->outcomeOf($schedule)['assignments']);
+    }
+
+    #[Group('issue-2213')]
+    public function testHeldSlotOfAnotherPoolDoesNotDelayTheJob(): void
+    {
+        $schedule = ProductionSchedule::earliest(
+            [$this->manufacturing('A', ['W1' => 3600])],
+            [new ScheduleWorker('W1', 1, 1, 1, [
+                new HeldSlot(ActivityKind::Reaction, $this->at('00:00'), $this->at('10:00')),
+                new HeldSlot(ActivityKind::Invention, $this->at('00:00'), $this->at('10:00')),
+            ])],
+            $this->at('00:00'),
+        );
+
+        self::assertEquals(['A' => 'W1 00:00-01:00'], $this->outcomeOf($schedule)['assignments']);
+    }
+
+    #[Group('issue-2213')]
+    public function testHeldLaboratorySlotDelaysACopyWhateverItsLaboratoryActivity(): void
+    {
+        $schedule = ProductionSchedule::earliest(
+            [new ScheduleJob('copy', ActivityKind::Copying, ['W1' => 3600])],
+            [new ScheduleWorker('W1', 0, 0, 1, [new HeldSlot(ActivityKind::ResearchMaterial, $this->at('00:00'), $this->at('04:00'))])],
+            $this->at('00:00'),
+        );
+
+        self::assertEquals(['copy' => 'W1 04:00-05:00'], $this->outcomeOf($schedule)['assignments']);
+    }
+
+    #[Group('issue-2213')]
+    public function testHeldSlotAlreadyEndedAtTheStartOfTheScheduleHoldsNothing(): void
+    {
+        $schedule = ProductionSchedule::earliest(
+            [$this->manufacturing('A', ['W1' => 3600])],
+            [new ScheduleWorker('W1', 1, 0, 0, [new HeldSlot(ActivityKind::Manufacturing, $this->at('00:00'), $this->at('05:00'))])],
+            $this->at('05:00'),
+        );
+
+        self::assertEquals(['A' => 'W1 05:00-06:00'], $this->outcomeOf($schedule)['assignments']);
+    }
+
+    #[Group('issue-2213')]
+    public function testHeldSlotStartedAfterTheStartOfTheScheduleHoldsNothing(): void
+    {
+        $schedule = ProductionSchedule::earliest(
+            [$this->manufacturing('A', ['W1' => 3600])],
+            [new ScheduleWorker('W1', 1, 0, 0, [new HeldSlot(ActivityKind::Manufacturing, $this->at('02:00'), $this->at('10:00'))])],
+            $this->at('00:00'),
+        );
+
+        self::assertEquals(['A' => 'W1 00:00-01:00'], $this->outcomeOf($schedule)['assignments']);
     }
 
     /**
