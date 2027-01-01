@@ -208,11 +208,8 @@ final class LaunchJobActionsTest extends TestCase
         $catalog = $this->blueprintsWithMaxRuns([self::ISHTAR_TYPE_ID => 20]);
         $types = $this->createStub(InvTypeRepository::class);
         $types->method('findNamesByTypeIds')->willReturn([self::TRITANIUM_TYPE_ID => 'Tritanium']);
-        $overheads = new LaunchSplitOverheads(
-            new InMemoryBlueprintCatalog(new Recipe(self::ISHTAR_TYPE_ID, ActivityKind::Manufacturing, new OutputPerRun(1), [new RecipeMaterial(self::TRITANIUM_TYPE_ID, new Quantity(3))], new Runs(20), 3_600)),
-            $this->launchedJobNeeds(),
-            $types,
-        );
+        $recipes = new InMemoryBlueprintCatalog(new Recipe(self::ISHTAR_TYPE_ID, ActivityKind::Manufacturing, new OutputPerRun(1), [new RecipeMaterial(self::TRITANIUM_TYPE_ID, new Quantity(3))], new Runs(20), 3_600));
+        $overheads = new LaunchSplitOverheads($recipes, $this->launchedJobNeeds($recipes), $types);
 
         $actions = $this->launchJobActions($owner, [], null, null, $catalog, new InMemoryFreeJobSlots(['Alpha' => 10]), $overheads)->actionsOf($project, $owner);
 
@@ -868,7 +865,7 @@ final class LaunchJobActionsTest extends TestCase
                     $line->getTypeId(),
                     'reaction' === $line->getActivityType() ? ActivityKind::Reaction : ActivityKind::Manufacturing,
                     new Runs($line->getRuns()),
-                    new MaterialEfficiency(0),
+                    new MaterialEfficiency($line->getMeLevel() ?? 0),
                     new TimeEfficiency(0),
                     array_map(static fn (int $quantity): Quantity => new Quantity($quantity), $this->materialNeedsByTypeId[$line->getTypeId()] ?? []),
                 );

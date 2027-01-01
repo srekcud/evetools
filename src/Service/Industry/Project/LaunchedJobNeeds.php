@@ -44,7 +44,7 @@ final readonly class LaunchedJobNeeds
             return new LaunchedNeeds([], []);
         }
 
-        $structuresById = array_column($this->structures->configuredBy($project->getOwner()->getId()?->toRfc4122() ?? throw new \LogicException('The owner of the project has no identifier.')), null, 'id');
+        $structuresById = $this->structuresOf($project);
         $needsByLineId = [];
         $materialTypeIdsByUnderivableLineId = [];
         foreach ($launchedLines as $line) {
@@ -54,7 +54,7 @@ final readonly class LaunchedJobNeeds
             }
 
             $lineId = $line->getId()->toRfc4122();
-            $needs = $this->needsOf($line, $recipe, $structuresById);
+            $needs = $this->needsOf($line, $recipe, $structuresById, new Runs($line->getRuns() ?? throw new \UnexpectedValueException(\sprintf('Job line %s has no runs.', $lineId))));
             if (null === $needs) {
                 $materialTypeIdsByUnderivableLineId[$lineId] = array_map(static fn (RecipeMaterial $material): int => $material->typeId, $recipe->materials);
                 continue;
@@ -72,7 +72,32 @@ final readonly class LaunchedJobNeeds
      */
     public function ofJobs(IndustryProject $project, IndustryProjectBomLine $line, array $jobRuns): ?array
     {
-        return null;
+        $recipe = $this->blueprints->recipeFor($line->getTypeId());
+        if (null === $recipe) {
+            return null;
+        }
+
+        $structuresById = $this->structuresOf($project);
+        $totals = [];
+        foreach ($jobRuns as $runs) {
+            $needs = $this->needsOf($line, $recipe, $structuresById, $runs);
+            if (null === $needs) {
+                return null;
+            }
+            foreach ($needs as $materialTypeId => $quantity) {
+                $totals[$materialTypeId] = ($totals[$materialTypeId] ?? 0) + $quantity;
+            }
+        }
+
+        return $totals;
+    }
+
+    /**
+     * @return array<string, ProductionStructure>
+     */
+    private function structuresOf(IndustryProject $project): array
+    {
+        return array_column($this->structures->configuredBy($project->getOwner()->getId()?->toRfc4122() ?? throw new \LogicException('The owner of the project has no identifier.')), null, 'id');
     }
 
     /**
@@ -80,7 +105,7 @@ final readonly class LaunchedJobNeeds
      *
      * @return array<int, int>|null
      */
-    private function needsOf(IndustryProjectBomLine $line, Recipe $recipe, array $structuresById): ?array
+    private function needsOf(IndustryProjectBomLine $line, Recipe $recipe, array $structuresById, Runs $runs): ?array
     {
         $isReaction = ActivityKind::Reaction === $recipe->activity;
         $materialEfficiency = $line->getMeLevel();
@@ -92,7 +117,6 @@ final readonly class LaunchedJobNeeds
         $materialModifier = null === $structureId
             ? Multiplier::one()
             : $structuresById[$structureId]->materialMultiplierFor($recipe->activity, $this->rigCategories->categoryOf($recipe->productTypeId, $recipe->activity));
-        $runs = new Runs($line->getRuns() ?? throw new \UnexpectedValueException(\sprintf('Job line %s has no runs.', $line->getId()->toRfc4122())));
 
         $needs = [];
         foreach ($recipe->materials as $material) {
