@@ -8439,12 +8439,30 @@
         "unknownNote": "Inconnu : nom non reconnu par l'API EVE, ou aucune fiche zKillboard lisible.",
         "noRecord": "Personne de reconnu dans cette liste.",
         "unresolvedTitle": "Non reconnus",
+        "markers": {
+          "label": "Repères de {group}",
+          "read": "Lire les repères",
+          "retry": "Réessayer",
+          "readFor": "Lire les repères de {group}",
+          "readTitle": "Lit la fiche de chaque pilote de ce groupe : 2 à 3 lectures zKillboard par pilote.",
+          "reading": "Lecture de {read} sur {total}...",
+          "readCount": "{read} sur {total} lus",
+          "none": "Aucun repère parmi les pilotes lus.",
+          "undetermined": "{count} pilotes sans assez de données pour écarter un cyno | {count} pilote sans assez de données pour écarter un cyno | {count} pilotes sans assez de données pour écarter un cyno",
+          "nothingReadable": "Aucune fiche zKillboard lisible dans ce groupe.",
+          "paused": "zKillboard est en pause, réessaie dans {seconds} s.",
+          "pausedNoDelay": "zKillboard est indisponible, réessaie plus tard.",
+          "failed": "Les repères n'ont pas pu être lus : {cause}",
+          "failedNoCause": "Les repères n'ont pas pu être lus.",
+          "note": "Les repères viennent de la fiche zKillboard de chaque pilote, lue seulement pour le groupe choisi. Un pilote non lu reste inconnu."
+        },
         "columns": {
           "group": "Alliance / corporation",
           "standing": "Standing",
           "pilots": "Pilotes",
           "unknown": "Inconnus",
-          "danger": "Danger max"
+          "danger": "Danger max",
+          "markers": "Repères"
         }
       },
       "card": {
