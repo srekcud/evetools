@@ -447,6 +447,21 @@ final class ProductionScheduleTest extends TestCase
     }
 
     #[Group('issue-2213')]
+    public function testTwoHeldSlotsOccupyTwoDifferentSlotsOfTheSamePool(): void
+    {
+        $schedule = ProductionSchedule::earliest(
+            [$this->manufacturing('A', ['W1' => 3600])],
+            [new ScheduleWorker('W1', 2, 0, 0, [
+                new HeldSlot(ActivityKind::Manufacturing, $this->at('00:00'), $this->at('10:00')),
+                new HeldSlot(ActivityKind::Manufacturing, $this->at('00:00'), $this->at('08:00')),
+            ])],
+            $this->at('00:00'),
+        );
+
+        self::assertEquals(['A' => 'W1 08:00-09:00'], $this->outcomeOf($schedule)['assignments']);
+    }
+
+    #[Group('issue-2213')]
     public function testHeldSlotLeavesTheOtherSlotsOfTheSamePoolFree(): void
     {
         $schedule = ProductionSchedule::earliest(
