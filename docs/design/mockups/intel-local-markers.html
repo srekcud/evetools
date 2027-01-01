@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!--
+  Maquette avant / après du scan du Local (#2205), onglet Pilotes du module Intel, 2027-01-02.
+  Cadre réel : IntelLocalScanPanel.vue (IntelCard, tableau alliance puis corporation), libellés de fr.json / en.json.
+  Ajout : colonne « Repères » avec un bouton « Lire les repères » par alliance et par corporation ; la note de danger ne change pas.
+  Données fictives : pilotes, corporations, alliances et chiffres inventés.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intel · Local scan markers · mockup</title>
+<style>
+:root{--bg:#020617;--panel:#0f172acc;--line:#1e293b;--line2:#334155;--tx:#f1f5f9;--tx2:#cbd5e1;--tx3:#94a3b8;--tx4:#64748b;--cy:#22d3ee;--warn:#fbbf24;--hot:#f87171;--blue:#60a5fa;
+--mono:ui-monospace,'JetBrains Mono',monospace;--display:Rajdhani,system-ui,sans-serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:14px var(--sans);padding:24px 32px 60px}
+h1{font:700 18px var(--display);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.lede{color:var(--tx3);font-size:13px;margin-bottom:20px}
+h2{font:700 14px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--cy);margin:28px 0 8px}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--panel);max-width:1180px;overflow:hidden}
+.card>header{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font:700 15px var(--display);letter-spacing:.08em;text-transform:uppercase}
+.bar{padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--tx3)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 12px;border-bottom:1px solid #1e293b80;font-size:13px;text-align:left;vertical-align:top}
+thead th{font:600 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--tx4);white-space:nowrap}
+.r{text-align:right;font-family:var(--mono)}
+.ally th{font:700 15px var(--display);color:var(--tx)}.ally{background:#1e293b4d}
+.corp th{font-weight:400;padding-left:28px;color:var(--tx2)}.corp small{display:block;font-size:12px;color:var(--tx3)}
+.pill{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;padding:1px 6px;border-radius:3px}
+.red{background:#f871711a;color:var(--hot)}.neu{background:#94a3b81a;color:var(--tx3)}
+.score{font:500 18px var(--mono)}.hi{color:var(--hot)}.mid{color:var(--warn)}.lo{color:var(--tx3)}
+.tag{display:inline-block;border:1px solid #fbbf2499;color:#fcd34d;border-radius:2px;padding:0 6px;margin:0 4px 4px 0;font:700 12px var(--display);letter-spacing:.08em;text-transform:uppercase}
+.tag.gate{border-color:#f8717180;color:var(--hot)}
+.btn{border:1px solid #22d3ee66;color:var(--cy);background:none;border-radius:4px;padding:2px 8px;font:600 11.5px var(--display);letter-spacing:.08em;text-transform:uppercase}
+.btn[disabled]{opacity:.5}
+.note{font-size:12px;color:var(--tx4)}.m{font-size:12px;color:var(--tx3)}.alert{font-size:12px;color:var(--warn)}
+.foot{padding:10px 14px;font-size:12px;color:var(--tx4)}
+.new{outline:1px dashed #e879f9;outline-offset:-2px}
+</style>
+</head>
+<body>
+<h1>Pilots · Local scan</h1>
+<p class="lede">Before / after of the Local scan table (tab Pilots of the Intel module). Pink dashes mark what is new. Fictional data.</p>
+
+<h2>Before (PR #2240)</h2>
+<div class="card">
+  <header><span>Local scan</span><span class="m">9</span></header>
+  <div class="bar">9 pilots pasted · unknown: 1</div>
+  <table>
+    <thead><tr><th>Alliance / corporation</th><th>Standing</th><th class="r">Pilots</th><th class="r">Unknown</th><th class="r">Highest danger</th></tr></thead>
+    <tbody>
+      <tr class="ally"><th>Pale Accord</th><td><span class="pill red">Red</span></td><td class="r">6</td><td class="r">1</td><td class="r"><span class="score hi">83</span></td></tr>
+      <tr class="corp"><th>Hollow Order<small>Aria Voss, Bran Teller, Cass Dorn, Dras Okoye</small></th><td><span class="pill red">Red</span></td><td class="r">4</td><td class="r">0</td><td class="r"><span class="score hi">83</span></td></tr>
+      <tr class="corp"><th>Kestrel Works<small>Eli Varn, Fen Asha</small></th><td><span class="pill neu">Neutral</span></td><td class="r">2</td><td class="r">1</td><td class="r"><span class="score mid">41</span></td></tr>
+      <tr class="ally"><th>Lone Wolves</th><td><span class="pill neu">Neutral</span></td><td class="r">3</td><td class="r">0</td><td class="r"><span class="score lo">22</span></td></tr>
+    </tbody>
+  </table>
+  <p class="foot">Unknown: name not recognised by the EVE API, or no readable zKillboard record.</p>
+</div>
+
+<h2>After, nothing read yet</h2>
+<div class="card">
+  <header><span>Local scan</span><span class="m">9</span></header>
+  <div class="bar">9 pilots pasted · unknown: 1</div>
+  <table>
+    <thead><tr><th>Alliance / corporation</th><th>Standing</th><th class="r">Pilots</th><th class="r">Unknown</th><th class="r">Highest danger</th><th class="new">Markers</th></tr></thead>
+    <tbody>
+      <tr class="ally"><th>Pale Accord</th><td><span class="pill red">Red</span></td><td class="r">6</td><td class="r">1</td><td class="r"><span class="score hi">83</span></td><td class="new"><button class="btn">Read markers</button></td></tr>
+      <tr class="corp"><th>Hollow Order<small>Aria Voss, Bran Teller, Cass Dorn, Dras Okoye</small></th><td><span class="pill red">Red</span></td><td class="r">4</td><td class="r">0</td><td class="r"><span class="score hi">83</span></td><td class="new"><button class="btn">Read markers</button></td></tr>
+      <tr class="corp"><th>Kestrel Works<small>Eli Varn, Fen Asha</small></th><td><span class="pill neu">Neutral</span></td><td class="r">2</td><td class="r">1</td><td class="r"><span class="score mid">41</span></td><td class="new"><button class="btn">Read markers</button></td></tr>
+      <tr class="ally"><th>Lone Wolves</th><td><span class="pill neu">Neutral</span></td><td class="r">3</td><td class="r">0</td><td class="r"><span class="score lo">22</span></td><td class="new"><button class="btn">Read markers</button></td></tr>
+    </tbody>
+  </table>
+  <p class="foot">Unknown: name not recognised by the EVE API, or no readable zKillboard record.</p>
+  <p class="foot new" style="padding-top:0">Markers come from the zKillboard sheet of each pilot, read only for the group you pick. A pilot not read stays unknown.</p>
+</div>
+
+<h2>After, Hollow Order read (alliance row untouched), Kestrel Works paused</h2>
+<div class="card">
+  <table>
+    <thead><tr><th>Alliance / corporation</th><th>Standing</th><th class="r">Pilots</th><th class="r">Unknown</th><th class="r">Highest danger</th><th>Markers</th></tr></thead>
+    <tbody>
+      <tr class="ally"><th>Pale Accord</th><td><span class="pill red">Red</span></td><td class="r">6</td><td class="r">1</td><td class="r"><span class="score hi">83</span></td><td><span class="m">4 of 6 read</span><br><button class="btn">Read markers</button></td></tr>
+      <tr class="corp"><th>Hollow Order<small>Aria Voss, Bran Teller, Cass Dorn, Dras Okoye</small></th><td><span class="pill red">Red</span></td><td class="r">4</td><td class="r">0</td><td class="r"><span class="score hi">83</span></td>
+        <td class="new"><span class="tag">Cyno · 2</span><span class="tag">Black Ops · 1</span><span class="tag gate">Interdictor · 1</span><span class="tag gate">Gate camp · 1</span><p class="note">1 pilot without enough data to rule out a cyno</p><p class="m">4 of 4 read</p></td></tr>
+      <tr class="corp"><th>Kestrel Works<small>Eli Varn, Fen Asha</small></th><td><span class="pill neu">Neutral</span></td><td class="r">2</td><td class="r">1</td><td class="r"><span class="score mid">41</span></td>
+        <td class="new"><p class="alert">zKillboard is paused, try again in 60 s.</p><button class="btn">Retry</button></td></tr>
+      <tr class="ally"><th>Lone Wolves</th><td><span class="pill neu">Neutral</span></td><td class="r">3</td><td class="r">0</td><td class="r"><span class="score lo">22</span></td><td><button class="btn" disabled>Read markers</button></td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="lede" style="margin-top:14px">While a group is read, every button is disabled and the group shows « Reading 2 of 4... ». Tag hover lists the pilots carrying the marker.</p>
+</body>
+</html>
