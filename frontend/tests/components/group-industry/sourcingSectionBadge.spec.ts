@@ -23,7 +23,7 @@ const AWAITING: ProjectContainerStation[] = ['a4b', 'd-bamj'].map((name, index) 
   locationId: 1_042_000_000_000 + index,
   solarSystemId: 30_000_001,
   container: null,
-  proposedName: `1_Srek ${name}`,
+  proposedNames: [`1_Srek ${name}`],
   awaitsContainer: true,
 }))
 

@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use App\ApiResource\Industry\Project\ProjectContainerStationResource;
 use App\ApiResource\Input\Industry\Project\PlaceProjectContainerInput;
+use App\Exception\AmbiguousContainerNameException;
 use App\Exception\ContainerNameTakenException;
 use App\Exception\LocationNotInPlanException;
 use App\Exception\StationAlreadyHasContainerException;
@@ -60,7 +61,7 @@ final readonly class PlaceProjectContainerProcessor implements ProcessorInterfac
 
         try {
             $station = $this->placer->place($project, $locationId, $data->name);
-        } catch (LocationNotInPlanException $exception) {
+        } catch (LocationNotInPlanException|AmbiguousContainerNameException $exception) {
             throw new UnprocessableEntityHttpException($exception->getMessage(), $exception);
         } catch (StationAlreadyHasContainerException|ContainerNameTakenException $exception) {
             throw new ConflictHttpException($exception->getMessage(), $exception);

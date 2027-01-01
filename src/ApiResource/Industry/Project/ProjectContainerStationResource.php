@@ -70,8 +70,11 @@ class ProjectContainerStationResource
     #[ApiProperty(required: true)]
     public ?array $container = null;
 
+    /**
+     * @var list<string>
+     */
     #[ApiProperty(required: true)]
-    public ?string $proposedName = null;
+    public array $proposedNames = [];
 
     #[ApiProperty(required: true)]
     public bool $awaitsContainer = false;
@@ -86,7 +89,7 @@ class ProjectContainerStationResource
         $resource->container = null === $station->containerId
             ? null
             : ['id' => $station->containerId, 'name' => $station->containerName ?? throw new \LogicException('A station with a container carries its name.')];
-        $resource->proposedName = $station->proposedName;
+        $resource->proposedNames = $station->proposedNames;
         $resource->awaitsContainer = $awaitsContainer;
 
         return $resource;

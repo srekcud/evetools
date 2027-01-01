@@ -6,6 +6,9 @@ namespace App\Service\Industry\Project;
 
 final readonly class ProjectContainerStation
 {
+    /**
+     * @param list<string> $proposedNames
+     */
     public function __construct(
         public string $structureId,
         public string $structureName,
@@ -13,7 +16,7 @@ final readonly class ProjectContainerStation
         public ?int $solarSystemId,
         public ?string $containerId,
         public ?string $containerName,
-        public ?string $proposedName,
+        public array $proposedNames,
     ) {
     }
 }

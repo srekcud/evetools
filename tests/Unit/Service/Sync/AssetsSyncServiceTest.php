@@ -15,6 +15,7 @@ use App\Repository\CharacterRepository;
 use App\Service\Assets\AssetSyncChangeRecorder;
 use App\Service\Industry\Project\ContainerDeliveryConfirmer;
 use App\Service\Industry\Project\MissingProjectContainerNotifier;
+use App\Service\Industry\Project\ProjectContainerLocator;
 use App\Service\ESI\AssetsService;
 use App\Service\ESI\CharacterService;
 use App\Service\ESI\CorporationRoleReader;
@@ -135,6 +136,7 @@ class AssetsSyncServiceTest extends TestCase
             $this->changeRecorder,
             $this->containerDeliveryConfirmer,
             $this->missingProjectContainerNotifier,
+            $this->createStub(ProjectContainerLocator::class),
         );
     }
 

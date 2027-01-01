@@ -30,8 +30,8 @@ final class ProjectContainerStationsTest extends TestCase
         $stations = $this->stationsOf([$stationA, $stationB])->of($project);
 
         self::assertSame([
-            ['A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID, null, 'Ishtar A'],
-            ['B', self::STATION_B_LOCATION_ID, self::AMARR_SOLAR_SYSTEM_ID, null, 'Ishtar B'],
+            ['A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID, null, ['Ishtar A']],
+            ['B', self::STATION_B_LOCATION_ID, self::AMARR_SOLAR_SYSTEM_ID, null, ['Ishtar B']],
         ], $this->summarised($stations));
         self::assertSame($stationA->getId()->toRfc4122(), $this->stationNamed($stations, 'A')->structureId);
         self::assertNull($this->stationNamed($stations, 'A')->containerId);
@@ -48,8 +48,8 @@ final class ProjectContainerStationsTest extends TestCase
         $stations = $this->stationsOf([$stationA, $stationB], [$idA, $idA, $idB, $idA])->of($project);
 
         self::assertSame([
-            ['A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID, null, 'Ishtar A'],
-            ['B', self::STATION_B_LOCATION_ID, self::AMARR_SOLAR_SYSTEM_ID, null, 'Ishtar B'],
+            ['A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID, null, ['Ishtar A']],
+            ['B', self::STATION_B_LOCATION_ID, self::AMARR_SOLAR_SYSTEM_ID, null, ['Ishtar B']],
         ], $this->summarised($stations));
     }
 
@@ -85,7 +85,7 @@ final class ProjectContainerStationsTest extends TestCase
 
         $stations = $this->stationsOf([$stationC])->of($project);
 
-        self::assertSame([['C', null, self::AMARR_SOLAR_SYSTEM_ID, null, null]], $this->summarised($stations));
+        self::assertSame([['C', null, self::AMARR_SOLAR_SYSTEM_ID, null, []]], $this->summarised($stations));
     }
 
     public function testStructureUnknownToTheOwnerAndInvalidUuidsAreIgnored(): void
@@ -101,7 +101,7 @@ final class ProjectContainerStationsTest extends TestCase
 
         $stations = $this->stationsOf([$stationA], [$foreignStructureId, 'abc'])->of($project);
 
-        self::assertSame([['A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID, null, 'Ishtar A']], $this->summarised($stations));
+        self::assertSame([['A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID, null, ['Ishtar A']]], $this->summarised($stations));
     }
 
     public function testProjectWithoutAnyPlanStructureHasNoStation(): void
@@ -121,21 +121,39 @@ final class ProjectContainerStationsTest extends TestCase
 
         $stations = $this->stationsOf([$stationA])->of($project);
 
-        self::assertSame([['A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID, 'Ishtar A', null]], $this->summarised($stations));
+        self::assertSame([['A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID, 'Ishtar A', []]], $this->summarised($stations));
         self::assertCount(1, $stations);
         self::assertSame($container->getId()->toRfc4122(), $stations[0]->containerId);
     }
 
-    public function testProposedNameIsSuffixedWhenAContainerWithoutLocationAlreadyHasIt(): void
+    #[Group('issue-2243')]
+    public function testProposesAsIsTheNameOfAContainerDeclaredWithoutLocation(): void
     {
         $project = $this->ownerWithProject('Ishtar');
         $stationA = $this->structure('A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID);
-        $project->changeProductionSettings($project->getProductionSettings()->withWorkStations(['final_products' => $this->workStation($stationA)]));
-        $project->declareContainers(['Ishtar A']);
+        $stationB = $this->structure('B', self::STATION_B_LOCATION_ID, self::AMARR_SOLAR_SYSTEM_ID);
+        $project->changeProductionSettings($project->getProductionSettings()->withWorkStations(['final_products' => $this->workStation($stationA), 'components' => $this->workStation($stationB)]));
+        $project->declareContainers(['1_Srek']);
 
-        $stations = $this->stationsOf([$stationA])->of($project);
+        $stations = $this->stationsOf([$stationA, $stationB])->of($project);
 
-        self::assertSame([['A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID, null, 'Ishtar A 2']], $this->summarised($stations));
+        self::assertSame([['A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID, null, ['1_Srek']], ['B', self::STATION_B_LOCATION_ID, self::AMARR_SOLAR_SYSTEM_ID, null, ['1_Srek']]], $this->summarised($stations));
+    }
+
+    #[Group('issue-2243')]
+    public function testProposesEveryDistinctContainerNameOfTheProjectOnce(): void
+    {
+        $project = $this->ownerWithProject('Ishtar');
+        $stationA = $this->structure('A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID);
+        $stationB = $this->structure('B', self::STATION_B_LOCATION_ID, self::AMARR_SOLAR_SYSTEM_ID);
+        $project->changeProductionSettings($project->getProductionSettings()->withWorkStations(['final_products' => $this->workStation($stationB)]));
+        $project->getContainers()->add((new IndustryProjectContainer($project, '1_Srek'))->locateAt(self::STATION_A_LOCATION_ID));
+        $project->getContainers()->add(new IndustryProjectContainer($project, '1_SREK'));
+        $project->getContainers()->add(new IndustryProjectContainer($project, '1_Srek_bis'));
+
+        $stations = $this->stationsOf([$stationA, $stationB])->of($project);
+
+        self::assertSame([['B', self::STATION_B_LOCATION_ID, self::AMARR_SOLAR_SYSTEM_ID, null, ['1_Srek', '1_Srek_bis']]], $this->summarised($stations));
     }
 
     public function testProposedNameMayReuseTheNameOfAContainerLocatedAtAnotherStation(): void
@@ -148,20 +166,7 @@ final class ProjectContainerStationsTest extends TestCase
 
         $stations = $this->stationsOf([$stationA, $stationB])->of($project);
 
-        self::assertSame([['A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID, 'Ishtar B', null], ['B', self::STATION_B_LOCATION_ID, self::AMARR_SOLAR_SYSTEM_ID, null, 'Ishtar B']], $this->summarised($stations));
-    }
-
-    public function testProposedNameSkipsEverySuffixAlreadyTakenIgnoringCase(): void
-    {
-        $project = $this->ownerWithProject('Ishtar');
-        $stationA = $this->structure('A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID);
-        $project->changeProductionSettings($project->getProductionSettings()->withWorkStations(['final_products' => $this->workStation($stationA)]));
-        $project->declareContainers(['ishtar a', 'Ishtar A 2']);
-
-        $stations = $this->stationsOf([$stationA])->of($project);
-
-        self::assertCount(1, $stations);
-        self::assertSame('Ishtar A 3', $stations[0]->proposedName);
+        self::assertSame([['A', self::STATION_A_LOCATION_ID, self::JITA_SOLAR_SYSTEM_ID, 'Ishtar B', []], ['B', self::STATION_B_LOCATION_ID, self::AMARR_SOLAR_SYSTEM_ID, null, ['Ishtar B']]], $this->summarised($stations));
     }
 
     public function testProposedNameIsTheStructureNameAloneForAProjectWithoutName(): void
@@ -173,7 +178,7 @@ final class ProjectContainerStationsTest extends TestCase
         $stations = $this->stationsOf([$stationB])->of($project);
 
         self::assertCount(1, $stations);
-        self::assertSame('B', $stations[0]->proposedName);
+        self::assertSame(['B'], $stations[0]->proposedNames);
     }
 
     public function testProposedNameIsTruncatedToTheContainerNameColumnLength(): void
@@ -186,8 +191,8 @@ final class ProjectContainerStationsTest extends TestCase
         $stations = $this->stationsOf([$stationLong])->of($project);
 
         self::assertCount(1, $stations);
-        self::assertSame(mb_substr('Ishtar '.$longStructureName, 0, self::CONTAINER_NAME_COLUMN_LENGTH), $stations[0]->proposedName);
-        self::assertSame(self::CONTAINER_NAME_COLUMN_LENGTH, mb_strlen((string) $stations[0]->proposedName));
+        self::assertSame([mb_substr('Ishtar '.$longStructureName, 0, self::CONTAINER_NAME_COLUMN_LENGTH)], $stations[0]->proposedNames);
+        self::assertSame(self::CONTAINER_NAME_COLUMN_LENGTH, mb_strlen($stations[0]->proposedNames[0]));
     }
 
     private function stationNamed(array $stations, string $structureName): ProjectContainerStation

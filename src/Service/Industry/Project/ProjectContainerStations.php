@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
-use App\Entity\IndustryProjectContainer;
 use App\Entity\IndustryStructureConfig;
 use App\Repository\IndustryProjectBomLineRepository;
 use App\Repository\IndustryStructureConfigRepository;
@@ -13,7 +12,6 @@ use App\Repository\IndustryStructureConfigRepository;
 final readonly class ProjectContainerStations
 {
     private const int CONTAINER_NAME_MAXIMUM_LENGTH = 255;
-    private const int FIRST_NAME_SUFFIX = 2;
 
     public function __construct(
         private IndustryStructureConfigRepository $structureConfigRepository,
@@ -32,14 +30,12 @@ final readonly class ProjectContainerStations
         }
 
         $containersByLocationId = [];
-        $takenNameKeys = [];
         foreach ($project->getContainers() as $container) {
-            if (null === $container->getLocationId()) {
-                $takenNameKeys[IndustryProjectContainer::keyOf($container->getName())] = true;
-            } else {
+            if (null !== $container->getLocationId()) {
                 $containersByLocationId[$container->getLocationId()] = $container;
             }
         }
+        $projectContainerNames = $project->getContainerNames();
 
         $stations = [];
         foreach ($this->planStructuresOf($project, $ownerStructuresById) as $structure) {
@@ -57,7 +53,7 @@ final readonly class ProjectContainerStations
                 $structure->getSolarSystemId(),
                 $container?->getId()->toRfc4122(),
                 $container?->getName(),
-                null === $locationId || null !== $container ? null : $this->proposedNameOf($project, $structure, $takenNameKeys),
+                null === $locationId || null !== $container ? [] : $this->proposedNamesOf($project, $structure, $projectContainerNames),
             );
         }
 
@@ -87,19 +83,19 @@ final readonly class ProjectContainerStations
     }
 
     /**
-     * @param array<string, true> $takenNameKeys
+     * @param list<string> $projectContainerNames
+     *
+     * @return list<string>
      */
-    private function proposedNameOf(IndustryProject $project, IndustryStructureConfig $structure, array $takenNameKeys): string
+    private function proposedNamesOf(IndustryProject $project, IndustryStructureConfig $structure, array $projectContainerNames): array
     {
-        $projectName = trim($project->getName() ?? '');
-        $baseName = '' === $projectName ? $structure->getName() : $projectName.' '.$structure->getName();
-
-        $proposedName = mb_substr($baseName, 0, self::CONTAINER_NAME_MAXIMUM_LENGTH);
-        for ($suffix = self::FIRST_NAME_SUFFIX; isset($takenNameKeys[IndustryProjectContainer::keyOf($proposedName)]); ++$suffix) {
-            $suffixText = ' '.$suffix;
-            $proposedName = mb_substr($baseName, 0, self::CONTAINER_NAME_MAXIMUM_LENGTH - mb_strlen($suffixText)).$suffixText;
+        if ([] !== $projectContainerNames) {
+            return $projectContainerNames;
         }
 
-        return $proposedName;
+        $projectName = trim($project->getName() ?? '');
+        $proposedName = '' === $projectName ? $structure->getName() : $projectName.' '.$structure->getName();
+
+        return [mb_substr($proposedName, 0, self::CONTAINER_NAME_MAXIMUM_LENGTH)];
     }
 }
