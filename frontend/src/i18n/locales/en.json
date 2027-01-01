@@ -2782,9 +2782,12 @@
         "slots": "Slots unknown"
       },
       "unknownCount": "{count} products left out: data missing",
+      "ownOnSale": "{count} already on sale",
+      "ownPlanned": "{count} planned in your projects",
+      "ordersUnknown": "Sell orders of {names} cannot be read: reconnect them, the units they already sell are not deducted",
       "feesUnknown": "Seller fees unknown: sync the skills and standings of your main character",
       "empty": "No profitable product to produce right now",
-      "footnote": "* Weekly profit if everything sells at the current price, net of the seller fees. Quantity = the smallest of the market (10 % of the daily volume × 7), the capital (cap ÷ unit cost) and the slots (free slots × 168 h ÷ time per unit)."
+      "footnote": "* Weekly profit if everything sells at the current price, net of the seller fees. Quantity = the smallest of the market (10 % of the daily volume × 7, minus the units you already sell or plan to sell there), the capital (cap ÷ unit cost) and the slots (free slots × 168 h ÷ time per unit)."
     },
     "sellMarkets": {
       "title": "Where to sell",

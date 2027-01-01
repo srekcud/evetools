@@ -52318,6 +52318,7 @@
                     "sellShareOfDailyVolume",
                     "salesFeesKnown",
                     "unknownProductCount",
+                    "charactersToReconnect",
                     "rows"
                 ],
                 "properties": {
@@ -52363,6 +52364,12 @@
                         "default": 0,
                         "type": "integer"
                     },
+                    "charactersToReconnect": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
                     "rows": {
                         "type": "array",
                         "items": {
@@ -52382,7 +52389,9 @@
                                 "weeklyProfit",
                                 "iskPerSlotHour",
                                 "missingSkills",
-                                "groupHint"
+                                "groupHint",
+                                "ownOnSale",
+                                "ownPlannedUnsold"
                             ],
                             "properties": {
                                 "typeId": {
@@ -52479,6 +52488,12 @@
                                 },
                                 "groupHint": {
                                     "type": "boolean"
+                                },
+                                "ownOnSale": {
+                                    "type": "integer"
+                                },
+                                "ownPlannedUnsold": {
+                                    "type": "integer"
                                 }
                             }
                         }
@@ -52499,6 +52514,7 @@
                             "sellShareOfDailyVolume",
                             "salesFeesKnown",
                             "unknownProductCount",
+                            "charactersToReconnect",
                             "rows"
                         ],
                         "properties": {
@@ -52544,6 +52560,12 @@
                                 "default": 0,
                                 "type": "integer"
                             },
+                            "charactersToReconnect": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
                             "rows": {
                                 "type": "array",
                                 "items": {
@@ -52563,7 +52585,9 @@
                                         "weeklyProfit",
                                         "iskPerSlotHour",
                                         "missingSkills",
-                                        "groupHint"
+                                        "groupHint",
+                                        "ownOnSale",
+                                        "ownPlannedUnsold"
                                     ],
                                     "properties": {
                                         "typeId": {
@@ -52660,6 +52684,12 @@
                                         },
                                         "groupHint": {
                                             "type": "boolean"
+                                        },
+                                        "ownOnSale": {
+                                            "type": "integer"
+                                        },
+                                        "ownPlannedUnsold": {
+                                            "type": "integer"
                                         }
                                     }
                                 }
