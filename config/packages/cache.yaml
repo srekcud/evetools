@@ -41,6 +41,9 @@ framework:
             intel_relay.cache:
                 adapter: cache.adapter.redis
                 default_lifetime: 1800
+            intel_alert.cache:
+                adapter: cache.adapter.redis
+                default_lifetime: 60
             sde.cache:
                 adapter: cache.adapter.system
             stored_plan.cache:
@@ -78,6 +81,8 @@ when@test:
                 corporation_structures.cache:
                     adapter: cache.adapter.array
                 intel_relay.cache:
+                    adapter: cache.adapter.filesystem
+                intel_alert.cache:
                     adapter: cache.adapter.filesystem
                 sde.cache:
                     adapter: cache.adapter.array

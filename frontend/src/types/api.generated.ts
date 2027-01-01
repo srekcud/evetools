@@ -3455,6 +3455,26 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/intel/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a hostile intel report through the Web push and Discord channels of the pilot
+         * @description Send a hostile intel report through the Web push and Discord channels of the pilot
+         */
+        post: operations["api_intelalerts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/intel/bridges": {
         parameters: {
             query?: never;
@@ -12177,6 +12197,23 @@ export type components = {
                 status: "awaiting_sales" | "forecast" | "provisional" | "final" | "unknown";
             };
             projectId: string;
+        };
+        IntelAlert: {
+            /** @default intel-alert */
+            id: string;
+            /** @default false */
+            sent: boolean;
+        };
+        "IntelAlert.IntelAlertInput": {
+            channel: unknown;
+            hostileCount?: unknown;
+            solarSystemId: unknown;
+        };
+        "IntelAlert.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @default intel-alert */
+            id: string;
+            /** @default false */
+            sent: boolean;
         };
         IntelBridge: {
             allianceId: number | null;
@@ -33036,6 +33073,66 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                     "application/ld+json": components["schemas"]["Error.jsonld"];
                     "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_intelalerts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new IntelAlert resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntelAlert.IntelAlertInput"];
+                "application/ld+json": components["schemas"]["IntelAlert.IntelAlertInput"];
+            };
+        };
+        responses: {
+            /** @description IntelAlert resource created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntelAlert"];
+                    "application/ld+json": components["schemas"]["IntelAlert.jsonld"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
                 };
             };
         };
