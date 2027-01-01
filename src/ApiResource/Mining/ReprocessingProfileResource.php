@@ -35,6 +35,7 @@ use App\State\Provider\Mining\ReprocessingProfileProvider;
             deserialize: false,
         ),
     ],
+    normalizationContext: ['skip_null_values' => false],
     security: "is_granted('ROLE_USER')",
 )]
 class ReprocessingProfileResource
