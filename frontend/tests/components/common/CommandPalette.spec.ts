@@ -304,6 +304,7 @@ describe('CommandPalette', () => {
         'Industry › Production › Slots',
         'Industry › Production › Stockpile',
         'Industry › Production › Blueprints',
+        'Industry › Production › Doctrines',
       ])
     })
 
