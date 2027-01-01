@@ -101939,7 +101939,8 @@
                     "shoppingList",
                     "importsWithoutPlan",
                     "failedProducts",
-                    "missingPriceTypeIds"
+                    "missingPriceTypeIds",
+                    "incomingSources"
                 ],
                 "properties": {
                     "targetCount": {
@@ -101997,6 +101998,8 @@
                                                 "deficitCost",
                                                 "stage",
                                                 "sourceProductTypeId",
+                                                "inProduction",
+                                                "onSale",
                                                 "locations",
                                                 "suggestedProjectRuns",
                                                 "priceSources"
@@ -102066,6 +102069,12 @@
                                                         "integer",
                                                         "null"
                                                     ]
+                                                },
+                                                "inProduction": {
+                                                    "type": "integer"
+                                                },
+                                                "onSale": {
+                                                    "type": "integer"
                                                 },
                                                 "locations": {
                                                     "type": "array",
@@ -102248,6 +102257,8 @@
                                                 "deficitCost",
                                                 "stage",
                                                 "sourceProductTypeId",
+                                                "inProduction",
+                                                "onSale",
                                                 "locations",
                                                 "suggestedProjectRuns",
                                                 "priceSources"
@@ -102317,6 +102328,12 @@
                                                         "integer",
                                                         "null"
                                                     ]
+                                                },
+                                                "inProduction": {
+                                                    "type": "integer"
+                                                },
+                                                "onSale": {
+                                                    "type": "integer"
                                                 },
                                                 "locations": {
                                                     "type": "array",
@@ -102499,6 +102516,8 @@
                                                 "deficitCost",
                                                 "stage",
                                                 "sourceProductTypeId",
+                                                "inProduction",
+                                                "onSale",
                                                 "locations",
                                                 "suggestedProjectRuns",
                                                 "priceSources"
@@ -102568,6 +102587,12 @@
                                                         "integer",
                                                         "null"
                                                     ]
+                                                },
+                                                "inProduction": {
+                                                    "type": "integer"
+                                                },
+                                                "onSale": {
+                                                    "type": "integer"
                                                 },
                                                 "locations": {
                                                     "type": "array",
@@ -102750,6 +102775,8 @@
                                                 "deficitCost",
                                                 "stage",
                                                 "sourceProductTypeId",
+                                                "inProduction",
+                                                "onSale",
                                                 "locations",
                                                 "suggestedProjectRuns",
                                                 "priceSources"
@@ -102819,6 +102846,12 @@
                                                         "integer",
                                                         "null"
                                                     ]
+                                                },
+                                                "inProduction": {
+                                                    "type": "integer"
+                                                },
+                                                "onSale": {
+                                                    "type": "integer"
                                                 },
                                                 "locations": {
                                                     "type": "array",
@@ -103063,6 +103096,8 @@
                                 "deficitCost",
                                 "stage",
                                 "sourceProductTypeId",
+                                "inProduction",
+                                "onSale",
                                 "locations",
                                 "suggestedProjectRuns",
                                 "priceSources"
@@ -103132,6 +103167,12 @@
                                         "integer",
                                         "null"
                                     ]
+                                },
+                                "inProduction": {
+                                    "type": "integer"
+                                },
+                                "onSale": {
+                                    "type": "integer"
                                 },
                                 "locations": {
                                     "type": "array",
@@ -103407,6 +103448,32 @@
                                 }
                             }
                         }
+                    },
+                    "incomingSources": {
+                        "type": "object",
+                        "required": [
+                            "runningJobs",
+                            "sellOrders",
+                            "charactersToReconnect",
+                            "jobsWithUnknownOutput"
+                        ],
+                        "properties": {
+                            "runningJobs": {
+                                "type": "boolean"
+                            },
+                            "sellOrders": {
+                                "type": "boolean"
+                            },
+                            "charactersToReconnect": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "jobsWithUnknownOutput": {
+                                "type": "integer"
+                            }
+                        }
                     }
                 }
             },
@@ -103426,7 +103493,8 @@
                             "shoppingList",
                             "importsWithoutPlan",
                             "failedProducts",
-                            "missingPriceTypeIds"
+                            "missingPriceTypeIds",
+                            "incomingSources"
                         ],
                         "properties": {
                             "targetCount": {
@@ -103484,6 +103552,8 @@
                                                         "deficitCost",
                                                         "stage",
                                                         "sourceProductTypeId",
+                                                        "inProduction",
+                                                        "onSale",
                                                         "locations",
                                                         "suggestedProjectRuns",
                                                         "priceSources"
@@ -103553,6 +103623,12 @@
                                                                 "integer",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "inProduction": {
+                                                            "type": "integer"
+                                                        },
+                                                        "onSale": {
+                                                            "type": "integer"
                                                         },
                                                         "locations": {
                                                             "type": "array",
@@ -103735,6 +103811,8 @@
                                                         "deficitCost",
                                                         "stage",
                                                         "sourceProductTypeId",
+                                                        "inProduction",
+                                                        "onSale",
                                                         "locations",
                                                         "suggestedProjectRuns",
                                                         "priceSources"
@@ -103804,6 +103882,12 @@
                                                                 "integer",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "inProduction": {
+                                                            "type": "integer"
+                                                        },
+                                                        "onSale": {
+                                                            "type": "integer"
                                                         },
                                                         "locations": {
                                                             "type": "array",
@@ -103986,6 +104070,8 @@
                                                         "deficitCost",
                                                         "stage",
                                                         "sourceProductTypeId",
+                                                        "inProduction",
+                                                        "onSale",
                                                         "locations",
                                                         "suggestedProjectRuns",
                                                         "priceSources"
@@ -104055,6 +104141,12 @@
                                                                 "integer",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "inProduction": {
+                                                            "type": "integer"
+                                                        },
+                                                        "onSale": {
+                                                            "type": "integer"
                                                         },
                                                         "locations": {
                                                             "type": "array",
@@ -104237,6 +104329,8 @@
                                                         "deficitCost",
                                                         "stage",
                                                         "sourceProductTypeId",
+                                                        "inProduction",
+                                                        "onSale",
                                                         "locations",
                                                         "suggestedProjectRuns",
                                                         "priceSources"
@@ -104306,6 +104400,12 @@
                                                                 "integer",
                                                                 "null"
                                                             ]
+                                                        },
+                                                        "inProduction": {
+                                                            "type": "integer"
+                                                        },
+                                                        "onSale": {
+                                                            "type": "integer"
                                                         },
                                                         "locations": {
                                                             "type": "array",
@@ -104550,6 +104650,8 @@
                                         "deficitCost",
                                         "stage",
                                         "sourceProductTypeId",
+                                        "inProduction",
+                                        "onSale",
                                         "locations",
                                         "suggestedProjectRuns",
                                         "priceSources"
@@ -104619,6 +104721,12 @@
                                                 "integer",
                                                 "null"
                                             ]
+                                        },
+                                        "inProduction": {
+                                            "type": "integer"
+                                        },
+                                        "onSale": {
+                                            "type": "integer"
                                         },
                                         "locations": {
                                             "type": "array",
@@ -104892,6 +105000,32 @@
                                                 "type": "number"
                                             }
                                         }
+                                    }
+                                }
+                            },
+                            "incomingSources": {
+                                "type": "object",
+                                "required": [
+                                    "runningJobs",
+                                    "sellOrders",
+                                    "charactersToReconnect",
+                                    "jobsWithUnknownOutput"
+                                ],
+                                "properties": {
+                                    "runningJobs": {
+                                        "type": "boolean"
+                                    },
+                                    "sellOrders": {
+                                        "type": "boolean"
+                                    },
+                                    "charactersToReconnect": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "jobsWithUnknownOutput": {
+                                        "type": "integer"
                                     }
                                 }
                             }

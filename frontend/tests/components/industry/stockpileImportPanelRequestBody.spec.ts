@@ -51,6 +51,7 @@ const EMPTY_STOCKPILE_STATUS: StockpileStatus = {
   importsWithoutPlan: [],
   failedProducts: [],
   missingPriceTypeIds: [],
+  incomingSources: { runningJobs: false, sellOrders: false, charactersToReconnect: [], jobsWithUnknownOutput: 0 },
 }
 
 function respondByUrl(url: string): Promise<unknown> {

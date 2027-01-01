@@ -11,6 +11,18 @@ export const INDUSTRY_FACTORY_PROJECT_STOCK_ENDPOINT = '/industry/factory/projec
 export const INDUSTRY_PERSONAL_STOCK_CONTAINERS_ENDPOINT = '/industry/settings/personal-stock-containers'
 export const INDUSTRY_BLUEPRINTS_ENDPOINT = '/industry/blueprints'
 
+export interface StockpileIncomingSources {
+  runningJobs: boolean
+  sellOrders: boolean
+}
+
+export function stockpileStatusEndpoint(sources: StockpileIncomingSources): string {
+  const parameters: string[] = []
+  if (sources.runningJobs) parameters.push('runningJobs=1')
+  if (sources.sellOrders) parameters.push('sellOrders=1')
+  return parameters.length === 0 ? INDUSTRY_STOCKPILE_STATUS_ENDPOINT : `${INDUSTRY_STOCKPILE_STATUS_ENDPOINT}?${parameters.join('&')}`
+}
+
 export interface BlueprintLibraryFilters {
   page?: number
   scope?: 'personal' | 'corporation' | null

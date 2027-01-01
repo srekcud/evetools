@@ -32,7 +32,7 @@ const oreItem: ItemWithRemainingTarget = {
   unitPrice: 2,
   stockValue: 0,
   deficitCost: 700,
-  sourceProductTypeId: 3001,
+  sourceProductTypeId: 3001, inProduction: 0, onSale: 0,
   locations: [],
 }
 
@@ -52,7 +52,7 @@ const frameItem: ItemWithRemainingTarget = {
   unitPrice: 50,
   stockValue: 250,
   deficitCost: 250,
-  sourceProductTypeId: 3001,
+  sourceProductTypeId: 3001, inProduction: 0, onSale: 0,
   locations: [],
 }
 
