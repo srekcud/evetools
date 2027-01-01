@@ -141,6 +141,48 @@ final class PersonalStockReaderStationsTest extends TestCase
         self::assertSame([[], [], AssetsReadState::Ok], [$stock->quantitiesByTypeId, $stock->locationsByTypeId, $stock->assetsReadState]);
     }
 
+    public function testATypeWhollyOutsideTheListDoesNotHideTheTypesAfterIt(): void
+    {
+        $this->hangarLocations = [
+            self::PYERITE => [
+                'total' => self::HANGAR_PYERITE_AT_B,
+                'locations' => [
+                    ['locationId' => self::STATION_B, 'locationName' => 'Amarr VIII', 'systemName' => 'Amarr', 'quantity' => self::HANGAR_PYERITE_AT_B],
+                ],
+            ],
+            self::TRITANIUM => [
+                'total' => self::HANGAR_TRITANIUM_AT_A,
+                'locations' => [
+                    ['locationId' => self::STATION_A, 'locationName' => 'Jita IV', 'systemName' => 'Jita', 'quantity' => self::HANGAR_TRITANIUM_AT_A],
+                ],
+            ],
+        ];
+        $this->restrictTo([self::STATION_A]);
+
+        $stock = $this->personalStockReader->of($this->user);
+
+        self::assertSame([self::TRITANIUM => self::HANGAR_TRITANIUM_AT_A], $stock->quantitiesByTypeId);
+    }
+
+    public function testTheKeptLocationsOfATypeStayAListStartingAtTheFirstKeptOne(): void
+    {
+        $this->hangarLocations = [
+            self::TRITANIUM => [
+                'total' => self::HANGAR_TRITANIUM_AT_A + self::HANGAR_TRITANIUM_AT_B,
+                'locations' => [
+                    ['locationId' => self::STATION_B, 'locationName' => 'Amarr VIII', 'systemName' => 'Amarr', 'quantity' => self::HANGAR_TRITANIUM_AT_B],
+                    ['locationId' => self::STATION_A, 'locationName' => 'Jita IV', 'systemName' => 'Jita', 'quantity' => self::HANGAR_TRITANIUM_AT_A],
+                ],
+            ],
+        ];
+        $this->restrictTo([self::STATION_A]);
+
+        $locations = $this->personalStockReader->of($this->user)->locationsByTypeId[self::TRITANIUM]['locations'];
+
+        self::assertSame([[self::STATION_A, self::HANGAR_TRITANIUM_AT_A]], $this->locationQuantitiesOf($locations));
+        self::assertArrayHasKey(0, $locations);
+    }
+
     private function declareTritaniumContainerAtC(): void
     {
         $container = $this->cacheContainer('Perso C', $this->officeAtC);

@@ -123,7 +123,7 @@ trait StagesCorporationAssets
         $declaredContainers = $this->createStub(PersonalStockContainerRepository::class);
         $declaredContainers->method('findByUser')->willReturnCallback(fn (): array => $this->declaredContainers);
         $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
-        $settingsRepository->method('findOneBy')->willReturnCallback(fn (): ?IndustryUserSettings => $this->stagedUserSettings);
+        $settingsRepository->method('findOneBy')->willReturnCallback(fn (array $criteria): ?IndustryUserSettings => isset($criteria['user']) && $criteria['user'] === $this->stagedUserSettings?->getUser() ? $this->stagedUserSettings : null);
         $this->personalStockReader = new PersonalStockReader(
             $assetRepository,
             $declaredContainers,

@@ -92,7 +92,7 @@ final class UpdatePersonalStockStationsProcessorTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($this->user);
         $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
-        $settingsRepository->method('findOneBy')->willReturn($storedSettings);
+        $settingsRepository->method('findOneBy')->willReturnCallback(fn (array $criteria): ?IndustryUserSettings => ($criteria['user'] ?? null) === $this->user ? $storedSettings : null);
         $assetRepository = $this->createStub(CachedAssetRepository::class);
         $assetRepository->method('getPersonalLocationsOfUser')->willReturn([
             ['locationId' => self::AMARR_STATION_ID, 'locationName' => 'Amarr VIII (Oris) - Emperor Family Academy', 'systemName' => 'Amarr'],

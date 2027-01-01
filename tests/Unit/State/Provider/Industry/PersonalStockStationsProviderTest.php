@@ -74,7 +74,7 @@ final class PersonalStockStationsProviderTest extends TestCase
         $security = $this->createStub(Security::class);
         $security->method('getUser')->willReturn($user);
         $settingsRepository = $this->createStub(IndustryUserSettingsRepository::class);
-        $settingsRepository->method('findOneBy')->willReturn($settings);
+        $settingsRepository->method('findOneBy')->willReturnCallback(static fn (array $criteria): ?IndustryUserSettings => ($criteria['user'] ?? null) === $user ? $settings : null);
         $assetRepository = $this->createStub(CachedAssetRepository::class);
         $assetRepository->method('getPersonalLocationsOfUser')->willReturn($personalLocations);
 
