@@ -38,6 +38,7 @@ Routes (`/api`, ROLE_USER) : `GET /intel/solar-systems`, `/intel/ships`, `/intel
 | Stores | `stores/intelReports.ts` (500 derniers rapports, `source` local ou relais), `intelMap.ts`, `intelCompanion.ts`, `intelRelay.ts` (réglages `intel.relay`, réception, lecture du tampon) |
 | Relais | `intel/relay.ts` (clé de doublon, charge utile, péremption), `intel/relaySettings.ts`, `composables/useIntelRelay.ts` (envoi par lots, élagage), carte `components/intel/IntelRelayCard.vue` ; message Mercure routé par `stores/sync.ts` |
 | Page | `views/Intel/{IntelMap,IntelPilots,IntelBridges,IntelSources}.vue`, `components/intel/` |
+| Scan du Local (#2205) | `intel/localScan.ts` (découpage du collage : lignes non vides, doublons sans casse, 100 noms au plus ; agrégat alliance puis corporation avec nombre, note max, standing le plus sévère, inconnus), `stores/intelLocalScan.ts` (résolution par lots de 50 puis `loadDangers` de `intelPilots.ts`, qui relance tant que des pilotes restent `pending`), `components/intel/IntelLocalScanPanel.vue` dans l'onglet Pilotes. Aucun appel serveur nouveau, liste ni stockée ni conservée hors mémoire de l'onglet ; un nom non reconnu ou sans fiche zKillboard lisible compte dans les inconnus. Repères (cyno, interdicteur) absents : ils ne viennent que de la fiche (2 à 3 lectures zKillboard par pilote) |
 | Compagnon | `components/intel/IntelCompanion*.vue`, hôte monté dans `App.vue`, tailles Barre / Compact / Détail |
 | Alertes locales | `composables/useIntelAlerts.ts`, réglages `localStorage` `intel.alerts` |
 
