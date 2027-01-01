@@ -4059,11 +4059,12 @@
       "mining_operation": "Opérations de minage",
       "moon_chunk": "Chunks lunaires",
       "donation": "Dons reçus",
+      "intel": "Alertes Intel",
       "sde_build": "Build SDE"
     },
     "discord": {
       "title": "Discord",
-      "help": "L'URL du webhook est un secret : elle est chiffrée et ne s'affiche plus jamais. Seules les alertes d'industrie planétaire sont envoyées sur Discord.",
+      "help": "L'URL du webhook est un secret : elle est chiffrée et ne s'affiche plus jamais. Seules les alertes d'industrie planétaire et les alertes Intel sont envoyées sur Discord.",
       "urlLabel": "URL du webhook",
       "configured": "Configuré",
       "notConfigured": "Non configuré",
