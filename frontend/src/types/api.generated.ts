@@ -3599,6 +3599,26 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/intel/route-danger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gate camp hints read from the last hour of zKillboard killmails of solar systems
+         * @description Gate camp hints read from the last hour of zKillboard killmails of solar systems
+         */
+        get: operations["api_intelroute-danger_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/intel/ships": {
         parameters: {
             query?: never;
@@ -12439,6 +12459,34 @@ export type components = {
                 }[];
                 viaAnsiblexGate: boolean;
             } | null;
+        };
+        IntelRouteDanger: {
+            /** @default route-danger */
+            id: string;
+            retryAfterSeconds: number | null;
+            systems: {
+                hints: ("interdictor" | "smartbomb" | "gate_kill")[] | null;
+                killCount: number | null;
+                lastKillAt: string | null;
+                readAt: string | null;
+                solarSystemId: number;
+                /** @enum {string} */
+                state: "ready" | "pending" | "unknown";
+            }[];
+        };
+        "IntelRouteDanger.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @default route-danger */
+            id: string;
+            retryAfterSeconds: number | null;
+            systems: {
+                hints: ("interdictor" | "smartbomb" | "gate_kill")[] | null;
+                killCount: number | null;
+                lastKillAt: string | null;
+                readAt: string | null;
+                solarSystemId: number;
+                /** @enum {string} */
+                state: "ready" | "pending" | "unknown";
+            }[];
         };
         IntelShip: {
             /** @default ships */
@@ -33228,6 +33276,52 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["IntelRoute"];
                     "application/ld+json": components["schemas"]["IntelRoute.jsonld"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "api_intelroute-danger_get": {
+        parameters: {
+            query: {
+                /** @description Comma separated solar system ids, at most 20 */
+                ids: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description IntelRouteDanger resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntelRouteDanger"];
+                    "application/ld+json": components["schemas"]["IntelRouteDanger.jsonld"];
                 };
             };
             /** @description Forbidden */

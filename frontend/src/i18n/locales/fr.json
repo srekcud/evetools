@@ -8253,6 +8253,14 @@
       "reasonUnknownCount": "passe par {system} : hostiles il y a {minutes} min",
       "traffic": "{system} : dernière heure, {ships} vaisseaux et {pods} capsules détruits, {jumps} sauts",
       "trafficUnknown": "Les kills et les sauts de la dernière heure sont inconnus : l'API EVE n'a pas répondu.",
+      "camp": "{system} : camp possible ({hints}), dernier kill il y a {minutes} min, {kills} kills dans la dernière heure (zKillboard lu il y a {readMinutes} min, les kills de moins de 5 min sont retenus)",
+      "campsUnknown": "Les camps de portail sont inconnus pour {count} système de la route : zKillboard n'a pas répondu. | Les camps de portail sont inconnus pour {count} système de la route : zKillboard n'a pas répondu. | Les camps de portail sont inconnus pour {count} systèmes de la route : zKillboard n'a pas répondu.",
+      "campsUnchecked": "{count} système de plus sur la route n'est pas vérifié pour les camps de portail. | {count} système de plus sur la route n'est pas vérifié pour les camps de portail. | {count} systèmes de plus sur la route ne sont pas vérifiés pour les camps de portail.",
+      "campHint": {
+        "interdictor": "interdicteur",
+        "smartbomb": "smartbomb",
+        "gate_kill": "kill à une porte"
+      },
       "avoids": "évite {systems}",
       "post": "Poser la route en jeu",
       "reverse": "Inverser",

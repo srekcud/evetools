@@ -99,6 +99,30 @@ class InvTypeRepository extends ServiceEntityRepository
      * @param int[] $typeIds
      * @return array<int, string>
      */
+    public function findGroupNamesByTypeIds(array $typeIds): array
+    {
+        if ($typeIds === []) {
+            return [];
+        }
+
+        $groupNames = [];
+        foreach ($this->createQueryBuilder('t')
+            ->select('t.typeId', 'g.groupName')
+            ->join('t.group', 'g')
+            ->where('t.typeId IN (:typeIds)')
+            ->setParameter('typeIds', array_values($typeIds))
+            ->getQuery()
+            ->getArrayResult() as $row) {
+            $groupNames[(int) $row['typeId']] = (string) $row['groupName'];
+        }
+
+        return $groupNames;
+    }
+
+    /**
+     * @param int[] $typeIds
+     * @return array<int, string>
+     */
     public function findNamesByTypeIds(array $typeIds): array
     {
         if ($typeIds === []) {

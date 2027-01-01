@@ -8253,6 +8253,14 @@
       "reasonUnknownCount": "passes through {system}: hostiles {minutes} min ago",
       "traffic": "{system}: last hour, {ships} ships and {pods} pods killed, {jumps} jumps",
       "trafficUnknown": "Kills and jumps of the last hour are unknown: the EVE API did not answer.",
+      "camp": "{system}: possible camp ({hints}), last kill {minutes} min ago, {kills} kills in the last hour (zKillboard read {readMinutes} min ago, kills under 5 min old are withheld)",
+      "campsUnknown": "Gate camps are unknown for {count} system of the route: zKillboard did not answer. | Gate camps are unknown for {count} system of the route: zKillboard did not answer. | Gate camps are unknown for {count} systems of the route: zKillboard did not answer.",
+      "campsUnchecked": "{count} more system of the route is not checked for gate camps. | {count} more system of the route is not checked for gate camps. | {count} more systems of the route are not checked for gate camps.",
+      "campHint": {
+        "interdictor": "interdictor",
+        "smartbomb": "smartbomb",
+        "gate_kill": "kill at a gate"
+      },
       "avoids": "avoids {systems}",
       "post": "Set the route in game",
       "reverse": "Reverse",
