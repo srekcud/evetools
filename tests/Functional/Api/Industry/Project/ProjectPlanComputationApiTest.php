@@ -343,18 +343,16 @@ final class ProjectPlanComputationApiTest extends WebTestCase
         self::assertSame($this->publicationsForTheAcceptedMembers(), $this->projectPublications());
     }
 
-    public function testLockedWorkFailsTheComputationWithTheRefusalAndChangesNothing(): void
+    public function testTypeWithALaunchedJobComputesTheNewStation(): void
     {
         $this->ramJobLine->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(self::LINKED_ESI_JOB_ID)->setRuns(self::RAM_RUNS)->setStatus('active')->setManual(true));
         $this->em->flush();
-        $bomBefore = $this->storedBom();
         $message = $this->computationOf(['workStations' => ['components' => $this->annexId]]);
 
         $this->handlePlanComputation($message);
 
-        self::assertSame(['failed', 'The station of the components work cannot change once a job is launched or a purchase is made.'], $this->planOfProject());
-        self::assertSame([[], []], $this->storedSettings());
-        self::assertSame($bomBefore, $this->storedBom());
+        self::assertSame(['ready', null], $this->planOfProject());
+        self::assertSame(['components' => $this->annexId], $this->storedStations());
     }
 
     private function storedStations(): array

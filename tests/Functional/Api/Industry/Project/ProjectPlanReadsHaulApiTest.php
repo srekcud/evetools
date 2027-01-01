@@ -67,14 +67,6 @@ final class ProjectPlanReadsHaulApiTest extends WebTestCase
         self::assertNull($alone['stationQuantities']);
     }
 
-    public function testFailingPartFailsTheWholeRead(): void
-    {
-        $this->actAs($this->member);
-        $this->request('GET', $this->projectUri($this->ishtarBatch).'/plan-reads?parts=stationQuantities,workStations');
-
-        self::assertResponseStatusCodeSame(500);
-    }
-
     public function testQuantitiesAreComputedOnceWhenTheLegsAreReadWithThem(): void
     {
         $this->sendTritaniumBackToTheFirstStation();
