@@ -8,12 +8,14 @@ use App\Industry\Application\BuildSlotHours;
 use App\Industry\Application\CourierHub;
 use App\Industry\Application\DeliveredSourcing;
 use App\Industry\Application\DeliveredSourcingLine;
+use App\Industry\Application\DeliveredSourcingOption;
 use App\Industry\Application\DeliveredSourcingPlanner;
 use App\Industry\Application\FavoriteSystems;
 use App\Industry\Application\PlannedProduction;
 use App\Industry\Application\SlotHourPricing;
 use App\Industry\Application\SlotHourSkills;
 use App\Industry\Application\SourcingChoice;
+use App\Industry\Application\SourcingValuation;
 use App\Industry\Application\StructureChoice;
 use App\Industry\Application\StructureChoiceStatus;
 use App\Industry\Application\WorkTypeClassifier;
@@ -44,6 +46,10 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DeliveredSourcingPlanner::class)]
 #[CoversClass(DeliveredSourcingLine::class)]
+#[CoversClass(DeliveredSourcingOption::class)]
+#[CoversClass(SourcingValuation::class)]
+#[CoversClass(SlotHourPricing::class)]
+#[CoversClass(SlotHourSkills::class)]
 final class DeliveredSourcingPlannerSlotHoursTest extends TestCase
 {
     private const int TARGET_PRODUCT = 12005;
@@ -118,18 +124,49 @@ final class DeliveredSourcingPlannerSlotHoursTest extends TestCase
         self::assertFalse($line->bought);
     }
 
+    public function testWithoutTheDurationCalculatorThePricingFindsNoHoursAndTheComparisonStaysInIsk(): void
+    {
+        $result = $this->plan(new SlotHourPricing(new Isk(50_000.0), new SlotHourSkills(0, 0, null)), withDurations: false);
+
+        $line = $this->componentLineOf($result);
+        $build = $line->option(SourcingChoice::Build);
+        self::assertSame(SourcingChoice::Build, $line->recommended);
+        self::assertNotNull($build);
+        self::assertNull($build->slotHours);
+        self::assertNull($build->slotCost);
+    }
+
+    public function testAFreeSlotHourLeavesTheTotalsUntouchedAndTheTieGoesToBuilding(): void
+    {
+        $result = $this->plan(new SlotHourPricing(new Isk(0.0), new SlotHourSkills(0, 0, null)));
+
+        $line = $this->componentLineOf($result);
+        self::assertSame(SourcingChoice::Build, $line->recommended);
+        self::assertSame(0.0, $line->option(SourcingChoice::Build)?->slotCost?->amount);
+    }
+
+    public function testTheHoursOfAComponentBuiltByTwoJobsAreTheirSum(): void
+    {
+        $result = $this->plan(new SlotHourPricing(new Isk(50_000.0), new SlotHourSkills(0, 0, null)), componentRunsByJob: [6, 4]);
+
+        $build = $this->componentLineOf($result)->option(SourcingChoice::Build);
+        self::assertSame(10.0, $build?->slotHours);
+        self::assertSame(500_000.0, $build->slotCost?->amount);
+    }
+
     /**
      * @param array<int, bool> $buys
+     * @param list<int>        $componentRunsByJob
      */
-    private function plan(?SlotHourPricing $slotHourPricing, array $buys = []): DeliveredSourcing
+    private function plan(?SlotHourPricing $slotHourPricing, array $buys = [], bool $withDurations = true, array $componentRunsByJob = [self::COMPONENT_RUNS]): DeliveredSourcing
     {
         $targetJob = $this->job(self::TARGET_PRODUCT, 1, [self::COMPONENT => 10]);
-        $componentJob = $this->job(self::COMPONENT, self::COMPONENT_RUNS, [self::LEAF => 100]);
+        $componentJobs = array_map(fn (int $runs): Job => $this->job(self::COMPONENT, $runs, [self::LEAF => 100 / \count($componentRunsByJob)]), $componentRunsByJob);
         $allBuilt = new PlannedProduction(
             new Plan(
-                [$targetJob, $componentJob],
+                [$targetJob, ...$componentJobs],
                 [self::LEAF => new Quantity(100)],
-                [self::COMPONENT => new Intermediate(new Quantity(10), new Quantity(0), new Quantity(10), new Quantity(0), [$componentJob])],
+                [self::COMPONENT => new Intermediate(new Quantity(10), new Quantity(0), new Quantity(10), new Quantity(0), $componentJobs)],
             ),
             $this->stationChoices(),
         );
@@ -146,7 +183,7 @@ final class DeliveredSourcingPlannerSlotHoursTest extends TestCase
             new InMemoryStructureMarketPrices([], null, []),
             new InMemoryItemVolumes([self::LEAF => 0.0, self::COMPONENT => 0.0]),
             new WorkTypeClassifier(new InMemoryShipProducts()),
-            new BuildSlotHours(new InMemoryRigCategories()),
+            $withDurations ? new BuildSlotHours(new InMemoryRigCategories()) : null,
         );
 
         return $planner->plan(

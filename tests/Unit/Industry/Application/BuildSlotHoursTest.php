@@ -56,6 +56,11 @@ final class BuildSlotHoursTest extends TestCase
         self::assertNull($this->hoursOf($this->job(ActivityKind::Reaction, 4, 0), null, new SlotHourSkills(5, 5, null)));
     }
 
+    public function testAnActivityOtherThanManufacturingOrReactionHasNoSlotHours(): void
+    {
+        self::assertNull($this->hoursOf($this->job(ActivityKind::Copying, 3, 0), null, new SlotHourSkills(5, 5, 5)));
+    }
+
     private function hoursOf(Job $job, ?ProductionStructure $builder, SlotHourSkills $skills): ?float
     {
         $recipe = new Recipe(self::PRODUCT, $job->activity, new OutputPerRun(1), [], new Runs(300), self::BASE_TIME_SECONDS);
