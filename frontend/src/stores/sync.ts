@@ -61,6 +61,7 @@ export const useSyncStore = defineStore('sync', () => {
   const miningOperationEvents = ref<Record<string, MiningOperationEvent>>({})
   const alertMessages = ref<Record<string, AlertMessage>>({})
   const adminHealthSignals = ref<Record<string, string>>({})
+  const structureTimersSignal = ref(0)
   const terminalEventCounts = ref<Record<string, number>>({})
   const errorEventCounts = ref<Record<string, number>>({})
   const reconnectAttempts = ref(0)
@@ -246,6 +247,11 @@ export const useSyncStore = defineStore('sync', () => {
             return
           }
 
+          if (data.structureTimers && !data.syncType) {
+            structureTimersSignal.value += 1
+            return
+          }
+
           if (data.adminHealth && !data.syncType) {
             adminHealthSignals.value = {
               ...adminHealthSignals.value,
@@ -415,6 +421,7 @@ export const useSyncStore = defineStore('sync', () => {
     syncStatus,
     alertMessages,
     adminHealthSignals,
+    structureTimersSignal,
     terminalEventCounts,
     errorEventCounts,
     reconnectAttempts,
