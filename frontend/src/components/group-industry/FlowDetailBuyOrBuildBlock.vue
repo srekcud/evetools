@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useGroupProjectStore } from '@/stores/group-industry/project'
-import { useProjectSetupStore } from '@/stores/group-industry/projectSetup'
+import { REALIZED_SLOT_HOUR, useProjectSetupStore } from '@/stores/group-industry/projectSetup'
 import type { BomItem, SetupSourcingChoice, SourcingOption, SourcingRow } from '@/stores/group-industry/types'
 import { projectRefusalMessage } from '@/utils/projectRefusal'
 import { sourcingComparisonOf, sourcingRowOfDecisions } from './projectFlowCardDetail'
@@ -23,6 +23,10 @@ const { detailText, iskOrUnknown, numberOrUnknown } = useFlowDetailFormat()
 const setupStore = useProjectSetupStore()
 const projectStore = useGroupProjectStore()
 
+const slotHourOn = ref(setupStore.slotHourOption !== '')
+const slotHourMode = ref<'realized' | 'entered'>(setupStore.slotHourOption === '' || setupStore.slotHourOption === REALIZED_SLOT_HOUR ? 'realized' : 'entered')
+const slotHourEntered = ref(setupStore.slotHourOption === REALIZED_SLOT_HOUR ? '' : setupStore.slotHourOption)
+const isApplyingSlotHour = ref(false)
 const isAwaitingConfirmation = ref(false)
 const isSwitching = ref(false)
 const switchError = ref<string | null>(null)
@@ -51,6 +55,37 @@ function gapText(gap: number | null): string {
   return gap > 0 ? `+ ${iskOrUnknown(gap)}` : iskOrUnknown(gap)
 }
 
+const slotHourUnavailableText = computed(() => {
+  const reason = setupStore.decisions?.slotHourUnavailableReason ?? null
+  return reason === null ? null : detailText(`buyOrBuild.slotHour.unavailable.${reason}`)
+})
+const slotHourEnteredIsValid = computed(() => slotHourMode.value === 'realized' || (slotHourEntered.value !== '' && Number(slotHourEntered.value) >= 0))
+const slotHourOptionToApply = computed(() => {
+  if (!slotHourOn.value) return ''
+  return slotHourMode.value === 'realized' ? REALIZED_SLOT_HOUR : slotHourEntered.value
+})
+
+function slotHourFigureOf(option: SourcingOption): string | null {
+  if (setupStore.decisions?.slotHourValue === null || setupStore.decisions?.slotHourValue === undefined) return null
+  if (option.slotHours === null || option.slotCost === null) return detailText('buyOrBuild.slotHour.hoursUnknown')
+  return detailText('buyOrBuild.slotHour.figure', {
+    hours: numberOrUnknown(option.slotHours, 1),
+    value: iskOrUnknown(setupStore.decisions.slotHourValue),
+    cost: iskOrUnknown(option.slotCost),
+  })
+}
+
+async function applySlotHour(): Promise<void> {
+  if (!slotHourEnteredIsValid.value) return
+  isApplyingSlotHour.value = true
+  try {
+    setupStore.rememberSlotHourOption(slotHourOptionToApply.value)
+    await setupStore.fetchSourcingDecisions(props.projectId, undefined, true)
+  } finally {
+    isApplyingSlotHour.value = false
+  }
+}
+
 function askToSwitch(): void {
   isAwaitingConfirmation.value = true
 }
@@ -72,7 +107,7 @@ async function confirmSwitch(sourcingRow: SourcingRow): Promise<void> {
   try {
     await projectStore.updateProject(props.projectId, { blacklistTypeIds })
     props.afterSwitch()
-    await setupStore.fetchSourcingDecisions(props.projectId)
+    await setupStore.fetchSourcingDecisions(props.projectId, undefined, true)
   } catch (error) {
     switchError.value = failureMessageOf(error)
   } finally {
@@ -127,8 +162,48 @@ async function confirmSwitch(sourcingRow: SourcingRow): Promise<void> {
             class="rounded-sm border border-amber-500/40 bg-amber-500/10 px-1.5 text-xs text-amber-300"
           >{{ detailText('buyOrBuild.recommended') }}</span>
           <span v-if="!option.eligible" class="text-amber-400">{{ stockText(option) }}</span>
+          <span
+            v-if="choice === 'build' && slotHourFigureOf(option) !== null"
+            :data-testid="`flow-detail-buy-or-build-slot-hour-${choice}`"
+            class="w-full text-xs text-slate-400"
+          >{{ slotHourFigureOf(option) }}</span>
         </li>
       </ul>
+
+      <div data-testid="flow-detail-slot-hour" class="mt-2 space-y-1 border-t border-slate-800 pt-2 text-slate-300">
+        <label class="flex items-center gap-2">
+          <input v-model="slotHourOn" type="checkbox" data-testid="flow-detail-slot-hour-toggle" :disabled="isApplyingSlotHour" @change="applySlotHour">
+          <span>{{ detailText('buyOrBuild.slotHour.toggle') }}</span>
+        </label>
+        <div v-if="slotHourOn" class="flex flex-wrap items-center gap-x-3 gap-y-1 pl-6">
+          <label class="flex items-center gap-1">
+            <input v-model="slotHourMode" type="radio" value="realized" data-testid="flow-detail-slot-hour-realized">
+            <span>{{ detailText('buyOrBuild.slotHour.realized') }}</span>
+          </label>
+          <label class="flex items-center gap-1">
+            <input v-model="slotHourMode" type="radio" value="entered" data-testid="flow-detail-slot-hour-entered">
+            <span>{{ detailText('buyOrBuild.slotHour.entered') }}</span>
+          </label>
+          <input
+            v-if="slotHourMode === 'entered'"
+            v-model="slotHourEntered"
+            type="number"
+            min="0"
+            step="1000"
+            data-testid="flow-detail-slot-hour-input"
+            :aria-label="detailText('buyOrBuild.slotHour.inputLabel')"
+            class="w-32 rounded-sm border border-slate-600 bg-slate-900 px-1.5 py-0.5 text-right tabular-nums"
+          >
+          <button
+            type="button"
+            data-testid="flow-detail-slot-hour-apply"
+            :disabled="isApplyingSlotHour || !slotHourEnteredIsValid"
+            class="rounded-sm border border-cyan-500/40 px-2 py-0.5 text-cyan-300 hover:bg-cyan-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+            @click="applySlotHour"
+          >{{ detailText('buyOrBuild.slotHour.apply') }}</button>
+        </div>
+        <p v-if="slotHourUnavailableText !== null" data-testid="flow-detail-slot-hour-unavailable" role="status" class="pl-6 text-amber-300">{{ slotHourUnavailableText }}</p>
+      </div>
 
       <div
         v-if="switchError !== null"

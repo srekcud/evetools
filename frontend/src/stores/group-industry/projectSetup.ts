@@ -12,12 +12,32 @@ export type SetupSaveInput = {
 
 type SourcingQuery = { buy: number[]; build: number[] }
 
-function queryStringOf(query: SourcingQuery | undefined): string {
-  if (query === undefined) return ''
+export const SLOT_HOUR_STORAGE_KEY = 'evetools_sourcing_slot_hour_value'
+export const REALIZED_SLOT_HOUR = 'realized'
+
+function queryStringOf(query: SourcingQuery | undefined, slotHourOption: string): string {
   const parts: string[] = []
-  if (query.buy.length > 0) parts.push(`buy=${query.buy.join(',')}`)
-  if (query.build.length > 0) parts.push(`build=${query.build.join(',')}`)
+  if (query !== undefined && query.buy.length > 0) parts.push(`buy=${query.buy.join(',')}`)
+  if (query !== undefined && query.build.length > 0) parts.push(`build=${query.build.join(',')}`)
+  if (slotHourOption !== '') parts.push(`slotHourValue=${encodeURIComponent(slotHourOption)}`)
   return parts.length === 0 ? '' : `?${parts.join('&')}`
+}
+
+function readStoredSlotHourOption(): string {
+  try {
+    return localStorage.getItem(SLOT_HOUR_STORAGE_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function writeStoredSlotHourOption(option: string): void {
+  try {
+    if (option === '') localStorage.removeItem(SLOT_HOUR_STORAGE_KEY)
+    else localStorage.setItem(SLOT_HOUR_STORAGE_KEY, option)
+  } catch {
+    return
+  }
 }
 
 export const useProjectSetupStore = defineStore('group-project-setup', () => {
@@ -28,6 +48,7 @@ export const useProjectSetupStore = defineStore('group-project-setup', () => {
   const decisionsError = ref<string | null>(null)
   const saveError = ref<string | null>(null)
   const saving = ref(false)
+  const slotHourOption = ref(readStoredSlotHourOption())
   let latestDecisionsRequest = 0
   let latestWorkStationsRequest = 0
   let baselineProjectId: string | null = null
@@ -67,8 +88,14 @@ export const useProjectSetupStore = defineStore('group-project-setup', () => {
     return adoptWorkStations(() => apiRequest<ProjectWorkStations>(`/industry/projects/${projectId}/work-stations`))
   }
 
-  function fetchSourcingDecisions(projectId: string, query?: SourcingQuery): Promise<void> {
-    return adoptDecisions(projectId, () => apiRequest<SourcingDecisions>(`/industry/projects/${projectId}/sourcing-decisions${queryStringOf(query)}`))
+  function fetchSourcingDecisions(projectId: string, query?: SourcingQuery, withSlotHours = false): Promise<void> {
+    const option = withSlotHours ? slotHourOption.value : ''
+    return adoptDecisions(projectId, () => apiRequest<SourcingDecisions>(`/industry/projects/${projectId}/sourcing-decisions${queryStringOf(query, option)}`))
+  }
+
+  function rememberSlotHourOption(option: string): void {
+    slotHourOption.value = option
+    writeStoredSlotHourOption(option)
   }
 
   async function fetchSetupParts(projectId: string, parts: readonly SetupPlanPart[]): Promise<void> {
@@ -97,5 +124,5 @@ export const useProjectSetupStore = defineStore('group-project-setup', () => {
     }
   }
 
-  return { workStations, decisions, baselineTotal, workStationsError, decisionsError, saveError, saving, fetchWorkStations, fetchSourcingDecisions, fetchSetupParts, saveSetup }
+  return { workStations, decisions, baselineTotal, workStationsError, decisionsError, saveError, saving, slotHourOption, fetchWorkStations, fetchSourcingDecisions, rememberSlotHourOption, fetchSetupParts, saveSetup }
 })

@@ -4388,6 +4388,19 @@
             "confirmToBuild": "{name} sera fabriqué au lieu d'être acheté. La BOM sera recalculée ; une ligne qui a un job lié, un achat ou un apport ne peut pas être retirée.",
             "confirm": "Confirmer",
             "error": "Le composant n'a pas pu être basculé"
+          },
+          "slotHour": {
+            "toggle": "Compter la valeur d'une heure de slot dans la comparaison",
+            "realized": "Mon ISK/h réalisé (30 jours)",
+            "entered": "Valeur saisie",
+            "inputLabel": "ISK par heure de slot",
+            "apply": "Appliquer",
+            "figure": "slot : {hours} h × {value}/h = {cost}",
+            "hoursUnknown": "heures de slot inconnues (compétences non synchronisées)",
+            "unavailable": {
+              "isk_per_hour_unknown": "Votre ISK/h réalisé est inconnu : la comparaison reste en ISK.",
+              "isk_per_hour_not_positive": "Votre ISK/h réalisé n'est pas positif : la comparaison reste en ISK."
+            }
           }
         },
         "fields": {

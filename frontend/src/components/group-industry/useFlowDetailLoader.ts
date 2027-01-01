@@ -46,7 +46,7 @@ export function useFlowDetailLoader({ projectId, kinds, canRecordSales }: FlowDe
   const inventionStore = useGroupInventionStore()
 
   const readers: Record<DetailStoreKey, StoreReader> = {
-    sourcingDecisions: { read: projectId => setupStore.fetchSourcingDecisions(projectId), error: () => setupStore.decisionsError },
+    sourcingDecisions: { read: projectId => setupStore.fetchSourcingDecisions(projectId, undefined, true), error: () => setupStore.decisionsError },
     sourcing: { read: sourcingStore.fetchMaterialSourcing, error: () => sourcingStore.error },
     courier: { read: courierStore.fetchCourier, error: () => courierStore.error },
     lineBlueprints: { read: lineBlueprintsStore.fetchLineBlueprints, error: () => lineBlueprintsStore.error },

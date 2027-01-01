@@ -2500,7 +2500,7 @@ export type paths = {
         };
         /**
          * Decide buy or build for each intermediate of the project, from the base materials up
-         * @description Returns one row per base material and per intermediate with the build, Jita plus import and capital market options at their delivered cost, the recommended and the chosen option, and the totals of the recalculated plan. The optional buy and build query parameters (comma separated type ids) replace the stored choices for this reading only.
+         * @description Returns one row per base material and per intermediate with the build, Jita plus import and capital market options at their delivered cost, the recommended and the chosen option, and the totals of the recalculated plan. The optional buy and build query parameters (comma separated type ids) replace the stored choices for this reading only. The optional slotHourValue query parameter (ISK per slot hour, or realized for the reader's own ISK per hour of the last 30 days) adds the value of the slot hours of a build to its cost in the comparison; it is off by default and changes no plan.
          */
         get: operations["api_industryprojects_projectIdsourcing-decisions_get"];
         put?: never;
@@ -18612,6 +18612,8 @@ export type components = {
                             perUnit: number | null;
                             perUnitIfSurplusReused: number | null;
                             price: number | null;
+                            slotCost: number | null;
+                            slotHours: number | null;
                             structureId: string | null;
                             total: number | null;
                             transport: number | null;
@@ -18628,6 +18630,8 @@ export type components = {
                             perUnit: number | null;
                             perUnitIfSurplusReused: number | null;
                             price: number | null;
+                            slotCost: number | null;
+                            slotHours: number | null;
                             structureId: string | null;
                             total: number | null;
                             transport: number | null;
@@ -18644,6 +18648,8 @@ export type components = {
                             perUnit: number | null;
                             perUnitIfSurplusReused: number | null;
                             price: number | null;
+                            slotCost: number | null;
+                            slotHours: number | null;
                             structureId: string | null;
                             total: number | null;
                             transport: number | null;
@@ -18661,6 +18667,9 @@ export type components = {
                     typeName: string | null;
                     volumePerUnit: number | null;
                 }[];
+                /** @enum {string|null} */
+                slotHourUnavailableReason: "isk_per_hour_unknown" | "isk_per_hour_not_positive" | null;
+                slotHourValue: number | null;
                 totals: {
                     installation: number | null;
                     missingData: {
@@ -18827,6 +18836,8 @@ export type components = {
                             perUnit: number | null;
                             perUnitIfSurplusReused: number | null;
                             price: number | null;
+                            slotCost: number | null;
+                            slotHours: number | null;
                             structureId: string | null;
                             total: number | null;
                             transport: number | null;
@@ -18843,6 +18854,8 @@ export type components = {
                             perUnit: number | null;
                             perUnitIfSurplusReused: number | null;
                             price: number | null;
+                            slotCost: number | null;
+                            slotHours: number | null;
                             structureId: string | null;
                             total: number | null;
                             transport: number | null;
@@ -18859,6 +18872,8 @@ export type components = {
                             perUnit: number | null;
                             perUnitIfSurplusReused: number | null;
                             price: number | null;
+                            slotCost: number | null;
+                            slotHours: number | null;
                             structureId: string | null;
                             total: number | null;
                             transport: number | null;
@@ -18876,6 +18891,9 @@ export type components = {
                     typeName: string | null;
                     volumePerUnit: number | null;
                 }[];
+                /** @enum {string|null} */
+                slotHourUnavailableReason: "isk_per_hour_unknown" | "isk_per_hour_not_positive" | null;
+                slotHourValue: number | null;
                 totals: {
                     installation: number | null;
                     missingData: {
@@ -19505,6 +19523,8 @@ export type components = {
                         perUnit: number | null;
                         perUnitIfSurplusReused: number | null;
                         price: number | null;
+                        slotCost: number | null;
+                        slotHours: number | null;
                         structureId: string | null;
                         total: number | null;
                         transport: number | null;
@@ -19521,6 +19541,8 @@ export type components = {
                         perUnit: number | null;
                         perUnitIfSurplusReused: number | null;
                         price: number | null;
+                        slotCost: number | null;
+                        slotHours: number | null;
                         structureId: string | null;
                         total: number | null;
                         transport: number | null;
@@ -19537,6 +19559,8 @@ export type components = {
                         perUnit: number | null;
                         perUnitIfSurplusReused: number | null;
                         price: number | null;
+                        slotCost: number | null;
+                        slotHours: number | null;
                         structureId: string | null;
                         total: number | null;
                         transport: number | null;
@@ -19554,6 +19578,9 @@ export type components = {
                 typeName: string | null;
                 volumePerUnit: number | null;
             }[];
+            /** @enum {string|null} */
+            slotHourUnavailableReason: "isk_per_hour_unknown" | "isk_per_hour_not_positive" | null;
+            slotHourValue: number | null;
             totals: {
                 installation: number | null;
                 missingData: {
@@ -19590,6 +19617,8 @@ export type components = {
                         perUnit: number | null;
                         perUnitIfSurplusReused: number | null;
                         price: number | null;
+                        slotCost: number | null;
+                        slotHours: number | null;
                         structureId: string | null;
                         total: number | null;
                         transport: number | null;
@@ -19606,6 +19635,8 @@ export type components = {
                         perUnit: number | null;
                         perUnitIfSurplusReused: number | null;
                         price: number | null;
+                        slotCost: number | null;
+                        slotHours: number | null;
                         structureId: string | null;
                         total: number | null;
                         transport: number | null;
@@ -19622,6 +19653,8 @@ export type components = {
                         perUnit: number | null;
                         perUnitIfSurplusReused: number | null;
                         price: number | null;
+                        slotCost: number | null;
+                        slotHours: number | null;
                         structureId: string | null;
                         total: number | null;
                         transport: number | null;
@@ -19639,6 +19672,9 @@ export type components = {
                 typeName: string | null;
                 volumePerUnit: number | null;
             }[];
+            /** @enum {string|null} */
+            slotHourUnavailableReason: "isk_per_hour_unknown" | "isk_per_hour_not_positive" | null;
+            slotHourValue: number | null;
             totals: {
                 installation: number | null;
                 missingData: {
