@@ -25,5 +25,5 @@ export const categoryColors: Record<NotificationCategory, string> = {
   donation: 'text-lime-400',
   intel: 'text-red-400',
   sde_build: 'text-rose-400',
-  structure_alert: 'text-red-400',
+  structure_alert: 'text-fuchsia-400',
 }

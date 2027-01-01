@@ -160,7 +160,7 @@ describe('NotificationDropdown category filters', () => {
     const wrapper = mountDropdown()
     const pills = wrapper.findAll('button[aria-pressed]')
 
-    expect(pills.length).toBe(11)
+    expect(pills.length).toBe(12)
     expect(pills.filter(pill => pill.attributes('aria-pressed') === 'true').map(pill => pill.text())).toEqual(['All'])
 
     await pills.find(pill => pill.text() === en.notificationHub.categories.industry)?.trigger('click')
