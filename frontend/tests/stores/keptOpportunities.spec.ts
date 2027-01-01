@@ -31,6 +31,7 @@ const ANSWER: ProductionOpportunitiesResponse = {
   sellShareOfDailyVolume: 0.1,
   salesFeesKnown: true,
   unknownProductCount: 0,
+  charactersToReconnect: [],
   rows: [],
 }
 
