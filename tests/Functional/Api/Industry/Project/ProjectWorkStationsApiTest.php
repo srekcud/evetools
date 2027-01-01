@@ -59,6 +59,7 @@ final class ProjectWorkStationsApiTest extends WebTestCase
     private const float CENTS = 0.01;
     private const int ISHTAR_JOB_ID = 128_500_001;
     private const int WORKSHOP_LOCATION_ID = 1_035_000_000_501;
+    private const int ANNEX_LOCATION_ID = 1_035_000_000_502;
     private const int UNKNOWN_FACILITY_ID = 1_035_000_000_999;
 
     private const array RESOURCE_KEYS = ['courierHubSolarSystemId', 'courierHubSolarSystemName', 'courierIskPerCubicMeter', 'id', 'jumpBridgeIskPerCubicMeter', 'structuresToSpecify', 'workTypes'];
@@ -485,6 +486,26 @@ final class ProjectWorkStationsApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(200);
         self::assertSame($workshopId, $this->bomLineOf(self::RAM_STARSHIP_TECH_TYPE_ID)->getPlannedStructureId());
+    }
+
+    public function testLaunchedLineFollowsTheStructureOfItsLatestMatchedJob(): void
+    {
+        $workshopId = $this->workshop->getId()->toRfc4122();
+        $annexId = $this->annex->getId()->toRfc4122();
+        $this->workshop->setLocationId(self::WORKSHOP_LOCATION_ID);
+        $this->annex->setLocationId(self::ANNEX_LOCATION_ID);
+        $this->em->flush();
+        $this->patchWorkStations(['components' => $workshopId]);
+        self::assertResponseStatusCodeSame(200);
+        $line = $this->bomLineOf(self::RAM_STARSHIP_TECH_TYPE_ID);
+        $line->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(self::ISHTAR_JOB_ID)->setRuns(1)->setStatus('delivered')->setManual(true)->setFacilityId(self::WORKSHOP_LOCATION_ID)->setMatchedAt(new \DateTimeImmutable('2027-01-01 10:00:00')));
+        $line->addJobMatch((new IndustryProjectJobMatch())->setEsiJobId(self::ISHTAR_JOB_ID + 1)->setRuns(1)->setStatus('active')->setManual(true)->setFacilityId(self::ANNEX_LOCATION_ID)->setMatchedAt(new \DateTimeImmutable('2027-01-02 10:00:00')));
+        $this->em->flush();
+
+        $this->patchWorkStations(['components' => $workshopId, 'final_products' => $workshopId]);
+
+        self::assertResponseStatusCodeSame(200);
+        self::assertSame($annexId, $this->bomLineOf(self::RAM_STARSHIP_TECH_TYPE_ID)->getPlannedStructureId());
     }
 
     public function testLaunchedLineMovesToTheStructureWhereItsJobRunsWhenThePlanPointedElsewhere(): void
