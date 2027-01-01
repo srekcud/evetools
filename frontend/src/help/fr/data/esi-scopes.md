@@ -19,7 +19,7 @@ Ce tableau est généré depuis le code par `app:help:generate-tables` : ne le m
 | `esi-characters.read_blueprints.v1` | Blueprints personnels, pour la bibliothèque de blueprints et le ME/TE des projets. |
 | `esi-corporations.read_blueprints.v1` | Blueprints de la corporation, pour la bibliothèque de blueprints. |
 | `esi-skills.read_skills.v1` | Compétences d'un personnage : durées d'entraînement, niveau de retraitement. |
-| `esi-skills.read_skillqueue.v1` | Demandé à l'avance : aucune fonction ne lit encore la file d'entraînement. |
+| `esi-skills.read_skillqueue.v1` | File d'entraînement d'un personnage : compétence en cours, fin d'entraînement et taille de la file, sur la page Personnages. |
 | `esi-location.read_location.v1` | Position actuelle d'un personnage (système, station ou structure), lue à la demande avec un cache court et jamais montrée aux autres membres. |
 | `esi-location.read_ship_type.v1` | Vaisseau actuel d'un personnage, pour les opérations de minage. |
 | `esi-location.read_online.v1` | État en ligne d'un personnage et dernière connexion, lus avec sa position, jamais montrés aux autres membres. |
