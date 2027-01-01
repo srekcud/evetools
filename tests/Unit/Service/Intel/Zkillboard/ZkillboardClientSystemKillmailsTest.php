@@ -113,6 +113,18 @@ final class ZkillboardClientSystemKillmailsTest extends TestCase
         $this->assertCount(1, $requests);
     }
 
+    public function testAbsurdRetryAfterIsCappedToOneHour(): void
+    {
+        $client = $this->clientAnswering([new MockResponse('', ['http_code' => 429, 'response_headers' => ['Retry-After: 99999999999']])]);
+
+        try {
+            $client->fetchSystemKillmails(self::SYSTEM_ID);
+            $this->fail('Expected the zKillboard limit to be reported');
+        } catch (ZkillboardUnavailableException $exception) {
+            $this->assertSame(3600, $exception->retryAfterSeconds);
+        }
+    }
+
     public function testServerErrorIsUnavailableWithTheDefaultRetryAfter(): void
     {
         $client = $this->clientAnswering([new MockResponse('', ['http_code' => 500])]);

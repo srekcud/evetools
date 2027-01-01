@@ -9,6 +9,9 @@ use App\Entity\EveToken;
 use App\Entity\Sde\InvCategory;
 use App\Entity\Sde\InvGroup;
 use App\Entity\Sde\InvType;
+use App\Entity\Sde\MapConstellation;
+use App\Entity\Sde\MapRegion;
+use App\Entity\Sde\MapSolarSystem;
 use App\Entity\User;
 use App\Service\ESI\EsiClient;
 use App\Service\Intel\Zkillboard\ZkillboardClient;
@@ -33,6 +36,9 @@ final class IntelRouteDangerApiTest extends WebTestCase
     private const int HIC_TYPE_ID = 990_203_001;
     private const int HIC_GROUP_ID = 990_203_001;
     private const int SHIP_CATEGORY_ID = 990_203_001;
+    private const int UNKNOWN_SYSTEM_ID = 30_203_999;
+    private const int REGION_ID = 10_203_001;
+    private const int CONSTELLATION_ID = 20_203_001;
 
     private KernelBrowser $client;
     private EntityManagerInterface $em;
@@ -76,9 +82,21 @@ final class IntelRouteDangerApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
+    public function testAnUnknownSolarSystemIsRefusedWith422BeforeAnyRead(): void
+    {
+        $this->client->loginUser($this->persistUser(), 'api');
+        $this->persistSolarSystem();
+        $this->stubZkillboard([]);
+
+        $this->client->request('GET', self::ENDPOINT.'?ids='.self::SYSTEM_ID.','.self::UNKNOWN_SYSTEM_ID, server: ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertResponseStatusCodeSame(422);
+    }
+
     public function testAKillAtAStargateWithAHeavyInterdictionCruiserIsReportedWithItsHints(): void
     {
         $this->client->loginUser($this->persistUser(), 'api');
+        $this->persistSolarSystem();
         $this->persistHeavyInterdictionCruiser();
         $this->esiClient->method('getWithCache')->willReturn(['stargates' => [self::GATE_ID]]);
         $this->stubZkillboard([new MockResponse(json_encode([[
@@ -107,6 +125,7 @@ final class IntelRouteDangerApiTest extends WebTestCase
     public function testZkillboardPauseGivesUnknownNotSafeWithTheRetryAfter(): void
     {
         $this->client->loginUser($this->persistUser(), 'api');
+        $this->persistSolarSystem();
         $this->stubZkillboard([new MockResponse('', ['http_code' => 429, 'response_headers' => ['Retry-After: 30']])]);
 
         $this->client->request('GET', self::ENDPOINT.'?ids='.self::SYSTEM_ID, server: ['HTTP_ACCEPT' => 'application/json']);
@@ -127,6 +146,20 @@ final class IntelRouteDangerApiTest extends WebTestCase
             return array_shift($answers) ?? new MockResponse('', ['http_code' => 429, 'response_headers' => ['Retry-After: 30']]);
         });
         self::getContainer()->set(ZkillboardClient::class, new ZkillboardClient($httpClient, new ArrayAdapter(), new MockClock('2027-01-01 12:00:00'), 'https://zkillboard.test'));
+    }
+
+    private function persistSolarSystem(): void
+    {
+        $region = (new MapRegion())->setRegionId(self::REGION_ID)->setRegionName('Placid Reach');
+        $constellation = (new MapConstellation())->setConstellationId(self::CONSTELLATION_ID)->setConstellationName('Quiet Marches')->setRegion($region);
+        $this->em->persist($region);
+        $this->em->persist($constellation);
+        $this->em->persist((new MapSolarSystem())
+            ->setSolarSystemId(self::SYSTEM_ID)
+            ->setSolarSystemName('Arden')
+            ->setConstellation($constellation)
+            ->setRegionId(self::REGION_ID));
+        $this->em->flush();
     }
 
     private function persistHeavyInterdictionCruiser(): void
