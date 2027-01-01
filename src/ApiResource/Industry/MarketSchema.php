@@ -50,7 +50,7 @@ final class MarketSchema
             'type' => 'object',
             'required' => [
                 'typeId', 'typeName', 'categoryLabel', 'market', 'sellPrice', 'dailyVolume', 'unitCost', 'profitPerUnit',
-                'marginPercent', 'weeklyQuantity', 'limitedBy', 'weeklyProfit', 'iskPerSlotHour', 'missingSkills', 'groupHint',
+                'marginPercent', 'weeklyQuantity', 'limitedBy', 'weeklyProfit', 'iskPerSlotHour', 'missingSkills', 'groupHint', 'ownOnSale', 'ownPlannedUnsold',
             ],
             'properties' => [
                 'typeId' => ['type' => 'integer'],
@@ -79,6 +79,8 @@ final class MarketSchema
                     ],
                 ],
                 'groupHint' => ['type' => 'boolean'],
+                'ownOnSale' => ['type' => 'integer'],
+                'ownPlannedUnsold' => ['type' => 'integer'],
             ],
         ],
     ];

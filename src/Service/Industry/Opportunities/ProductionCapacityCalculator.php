@@ -13,9 +13,9 @@ final readonly class ProductionCapacityCalculator
     private const int SECONDS_PER_HOUR = 3600;
     private const int ROUNDING_PRECISION = 6;
 
-    public function weekly(float $dailyVolume, float $unitCost, ?int $capitalCap, int $freeSlots, float $secondsPerUnit): WeeklyCapacity
+    public function weekly(float $dailyVolume, float $unitCost, ?int $capitalCap, int $freeSlots, float $secondsPerUnit, int $committedUnits = 0): WeeklyCapacity
     {
-        $marketLimit = $this->marketLimit($dailyVolume);
+        $marketLimit = max(0, $this->marketLimit($dailyVolume) - $committedUnits);
         $capitalLimit = $this->capitalLimit($capitalCap, $unitCost);
         $slotsLimit = $this->wholeUnits($freeSlots * self::SLOT_HOURS_PER_WEEK * self::SECONDS_PER_HOUR / $this->positive($secondsPerUnit));
 
@@ -30,7 +30,7 @@ final readonly class ProductionCapacityCalculator
             $limitedBy = CapacityLimit::Slots;
         }
 
-        return new WeeklyCapacity($quantity, $limitedBy, $marketLimit, $capitalLimit, $slotsLimit);
+        return new WeeklyCapacity($quantity, $limitedBy, $marketLimit, $capitalLimit, $slotsLimit, $committedUnits);
     }
 
     public function marketLimit(float $dailyVolume): int

@@ -54,6 +54,10 @@ class ProductionOpportunitiesResource
     #[ApiProperty(required: true)]
     public int $unknownProductCount = 0;
 
+    /** @var list<string> */
+    #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => ['type' => 'string']])]
+    public array $charactersToReconnect = [];
+
     /** @var list<array<string, mixed>> */
     #[ApiProperty(required: true, schema: MarketSchema::OPPORTUNITY_ROWS)]
     public array $rows = [];
