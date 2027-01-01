@@ -1003,6 +1003,94 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/industry/doctrines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my fleet doctrines
+         * @description Lists the fleet doctrines of the user, each fit with the number of the characters of the user that can fly it, cannot, or whose skills are unknown
+         */
+        get: operations["api_industrydoctrines_get_collection"];
+        put?: never;
+        /**
+         * Create a fleet doctrine from EFT fits
+         * @description Reads the pasted EFT text, one fit per header, and stores them in a new doctrine; a hull that is not a published ship refuses the whole paste
+         */
+        post: operations["api_industrydoctrines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/industry/doctrines/{doctrineId}/fits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a fit of a fleet doctrine
+         * @description Deletes the fit; the last fit of a doctrine cannot be deleted, delete the doctrine instead
+         */
+        delete: operations["api_industrydoctrines_doctrineIdfits_id_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/industry/doctrines/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a fleet doctrine
+         * @description Gives the fits of the doctrine, the skills each fit requires and, for each character of the user, whether it can fly the fit and the skills it lacks
+         */
+        get: operations["api_industrydoctrines_id_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a fleet doctrine
+         * @description Deletes the doctrine with its fits
+         */
+        delete: operations["api_industrydoctrines_id_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/industry/doctrines/{id}/fits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add EFT fits to a fleet doctrine
+         * @description Reads the pasted EFT text and appends its fits to the doctrine, within the limit of fits of a doctrine
+         */
+        post: operations["api_industrydoctrines_idfits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/industry/factory/project-stock": {
         parameters: {
             query?: never;
@@ -9700,6 +9788,147 @@ export type components = {
             id?: string;
             messageClass?: string | null;
             retryCount?: number | null;
+        };
+        /** @description A fleet doctrine of the user: EFT fits with their skill requirements and the flying verdict of each character of the user */
+        FleetDoctrine: {
+            createdAt: string;
+            fits: {
+                countByVerdict: {
+                    can_fly: number;
+                    cannot_fly: number;
+                    unknown: number;
+                };
+                entries: {
+                    /** @enum {string} */
+                    kind: "module" | "charge" | "drone";
+                    typeId: number;
+                    typeName: string;
+                }[];
+                hullName: string;
+                hullTypeId: number;
+                id: string;
+                name: string;
+                pilots: {
+                    characterId: number;
+                    characterName: string;
+                    gaps: {
+                        heldLevel: number | null;
+                        requiredLevel: number;
+                        skillId: number;
+                        skillName: string | null;
+                    }[];
+                    /** @enum {string} */
+                    verdict: "can_fly" | "unknown" | "cannot_fly";
+                }[];
+                requirements: {
+                    level: number;
+                    skillId: number;
+                    skillName: string | null;
+                }[];
+                unresolvedNames: string[];
+            }[];
+            id: string;
+            /** @default  */
+            name: string;
+        };
+        /** @description A fleet doctrine of the user: EFT fits with their skill requirements and the flying verdict of each character of the user */
+        "FleetDoctrine.AddFleetDoctrineFitsInput": {
+            eft: string | null;
+        };
+        /** @description A fleet doctrine of the user: EFT fits with their skill requirements and the flying verdict of each character of the user */
+        "FleetDoctrine.CreateFleetDoctrineInput": {
+            eft: string | null;
+            name: string | null;
+        };
+        /** @description A fleet doctrine of the user: EFT fits with their skill requirements and the flying verdict of each character of the user */
+        "FleetDoctrine.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            createdAt: string;
+            fits: {
+                countByVerdict: {
+                    can_fly: number;
+                    cannot_fly: number;
+                    unknown: number;
+                };
+                entries: {
+                    /** @enum {string} */
+                    kind: "module" | "charge" | "drone";
+                    typeId: number;
+                    typeName: string;
+                }[];
+                hullName: string;
+                hullTypeId: number;
+                id: string;
+                name: string;
+                pilots: {
+                    characterId: number;
+                    characterName: string;
+                    gaps: {
+                        heldLevel: number | null;
+                        requiredLevel: number;
+                        skillId: number;
+                        skillName: string | null;
+                    }[];
+                    /** @enum {string} */
+                    verdict: "can_fly" | "unknown" | "cannot_fly";
+                }[];
+                requirements: {
+                    level: number;
+                    skillId: number;
+                    skillName: string | null;
+                }[];
+                unresolvedNames: string[];
+            }[];
+            id: string;
+            /** @default  */
+            name: string;
+        };
+        /** @description An EFT fit of a fleet doctrine */
+        FleetDoctrineFit: {
+            id: string;
+            /** @default  */
+            name: string;
+        };
+        /** @description An EFT fit of a fleet doctrine */
+        "FleetDoctrineFit.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            id: string;
+            /** @default  */
+            name: string;
+        };
+        /** @description A fleet doctrine of the user with the number of pilots by flying verdict of each fit */
+        FleetDoctrineSummary: {
+            createdAt: string;
+            fits: {
+                countByVerdict: {
+                    can_fly: number;
+                    cannot_fly: number;
+                    unknown: number;
+                };
+                hullName: string;
+                hullTypeId: number;
+                id: string;
+                name: string;
+            }[];
+            id: string;
+            /** @default  */
+            name: string;
+        };
+        /** @description A fleet doctrine of the user with the number of pilots by flying verdict of each fit */
+        "FleetDoctrineSummary.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            createdAt: string;
+            fits: {
+                countByVerdict: {
+                    can_fly: number;
+                    cannot_fly: number;
+                    unknown: number;
+                };
+                hullName: string;
+                hullTypeId: number;
+                id: string;
+                name: string;
+            }[];
+            id: string;
+            /** @default  */
+            name: string;
         };
         FollowedRefinery: {
             /** @default 0 */
@@ -25757,6 +25986,297 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                     "application/ld+json": components["schemas"]["Error.jsonld"];
                     "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_industrydoctrines_get_collection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FleetDoctrineSummary collection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDoctrineSummary"][];
+                    "application/ld+json": components["schemas"]["HydraCollectionBaseSchemaNoPagination"] & {
+                        member: components["schemas"]["FleetDoctrineSummary.jsonld"][];
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_industrydoctrines_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new FleetDoctrine resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FleetDoctrine.CreateFleetDoctrineInput"];
+                "application/ld+json": components["schemas"]["FleetDoctrine.CreateFleetDoctrineInput"];
+            };
+        };
+        responses: {
+            /** @description FleetDoctrine resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDoctrine"];
+                    "application/ld+json": components["schemas"]["FleetDoctrine.jsonld"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    api_industrydoctrines_doctrineIdfits_id_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description FleetDoctrineResource identifier */
+                doctrineId: string;
+                /** @description FleetDoctrineFit identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FleetDoctrineFit resource deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_industrydoctrines_id_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description FleetDoctrine identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FleetDoctrine resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDoctrine"];
+                    "application/ld+json": components["schemas"]["FleetDoctrine.jsonld"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_industrydoctrines_id_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description FleetDoctrine identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FleetDoctrine resource deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_industrydoctrines_idfits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description FleetDoctrine identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The new FleetDoctrine resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FleetDoctrine.AddFleetDoctrineFitsInput"];
+                "application/ld+json": components["schemas"]["FleetDoctrine.AddFleetDoctrineFitsInput"];
+            };
+        };
+        responses: {
+            /** @description FleetDoctrine resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDoctrine"];
+                    "application/ld+json": components["schemas"]["FleetDoctrine.jsonld"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
                 };
             };
         };
