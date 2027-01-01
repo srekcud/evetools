@@ -233,7 +233,7 @@ describe('useNavigationEntries', () => {
     const entries = listNavigationEntries({ isAdmin: true })
 
     expect(entries).toHaveLength(54)
-    expect(entries[52]).toEqual({ route: '/admin', label: 'Administration', aliasLabel: 'Administration', isTab: false })
+    expect(entries[53]).toEqual({ route: '/admin', label: 'Administration', aliasLabel: 'Administration', isTab: false })
   })
 
   it('leaves the admin screen out for a user who is not an administrator', () => {
