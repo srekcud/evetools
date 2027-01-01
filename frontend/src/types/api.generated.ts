@@ -3503,8 +3503,8 @@ export type paths = {
             cookie?: never;
         };
         /**
-         * Identity, standing and zKillboard statistics of one pilot
-         * @description Identity, standing and zKillboard statistics of one pilot
+         * Identity, standing, public character profile and zKillboard statistics of one pilot
+         * @description Identity, standing, public character profile and zKillboard statistics of one pilot
          */
         get: operations["api_intelpilotscard_get"];
         put?: never;
@@ -12273,6 +12273,11 @@ export type components = {
             /** @default pilot-card */
             id: string;
             name?: string;
+            profile: {
+                ageDays: number | null;
+                recentCorporationCount: number | null;
+                securityStatus: number | null;
+            };
             standing: {
                 reason: string | null;
                 source: string | null;
@@ -12310,6 +12315,11 @@ export type components = {
             /** @default pilot-card */
             id: string;
             name?: string;
+            profile: {
+                ageDays: number | null;
+                recentCorporationCount: number | null;
+                securityStatus: number | null;
+            };
             standing: {
                 reason: string | null;
                 source: string | null;

@@ -8335,6 +8335,14 @@
           "interdictor": "Interdictor",
           "gate_camp": "Gate camp"
         },
+        "profile": {
+          "title": "Public profile",
+          "age": "Character age",
+          "ageDays": "{count} days | {count} day | {count} days",
+          "securityStatus": "Security status",
+          "corporations": "Corporations, last 90 days",
+          "note": "Public ESI facts, cached for 24 h, not part of the danger score."
+        },
         "zkillboard": "zKillboard ↗",
         "sourceNote": "zKillboard statistics, cached for 1 h. Danger score computed by evetools."
       }

@@ -19,6 +19,7 @@ final readonly class IntelPilotCardReader
         private ZkillboardClient $zkillboardClient,
         private IntelPilotResolver $pilotResolver,
         private IntelPilotStandingReader $standingReader,
+        private IntelPilotProfileReader $profileReader,
     ) {
     }
 
@@ -29,6 +30,7 @@ final readonly class IntelPilotCardReader
      *     corporation: array{id: int, name: string},
      *     alliance: array{id: int, name: string}|null,
      *     standing: array{state: string, value: ?float, source: ?string, reason: ?string},
+     *     profile: array{ageDays: ?int, securityStatus: ?float, recentCorporationCount: ?int},
      *     zkillboard: array{state: string, retryAfterSeconds: ?int, score: ?int, level: ?string, shipsDestroyed: ?int, shipsLost: ?int, recentKills: ?int, topShips: list<array{shipTypeId: int, shipName: string, groupName: string, kills: int}>, hints: list<string>, url: string},
      * }|null
      */
@@ -47,6 +49,7 @@ final readonly class IntelPilotCardReader
             'corporation' => ['id' => $pilot['corporationId'], 'name' => $pilot['corporationName']],
             'alliance' => null === $pilot['allianceId'] || null === $pilot['allianceName'] ? null : ['id' => $pilot['allianceId'], 'name' => $pilot['allianceName']],
             'standing' => $standings[$characterId],
+            'profile' => $this->profileReader->read($characterId),
             'zkillboard' => $this->killboardOf($characterId),
         ];
     }
