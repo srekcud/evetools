@@ -40,10 +40,10 @@ final class PilotCombatProfile
             'killCount' => $killCount,
             'soloPercentage' => (int) round(self::PERCENT * $soloKills / $killCount),
             'averageGangSize' => round($attackers / $killCount, 1),
-            'hourlyKills' => $hourlyKills,
+            'hourlyKills' => array_values($hourlyKills),
             'systems' => array_map(
                 static fn (array $system): array => ['solarSystemId' => $system['id'], 'kills' => $system['kills']],
-                self::mostFrequent($kills, static fn (PilotKillmail $kill): ?int => $kill->solarSystemId),
+                self::mostFrequent($kills, static fn (PilotKillmail $kill): int => $kill->solarSystemId),
             ),
             'ships' => array_map(
                 static fn (array $ship): array => ['shipTypeId' => $ship['id'], 'kills' => $ship['kills']],
