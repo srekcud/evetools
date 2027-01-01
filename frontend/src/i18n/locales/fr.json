@@ -7062,6 +7062,57 @@
         "low-fuel": "Carburant bas",
         "offline-service": "Service hors ligne",
         "unknown": "Inconnu"
+      },
+      "timers": {
+        "title": "Timers de renfort",
+        "subtitle": "Partagés par la corporation. Les notifications de bouclier ou d'armure perdus ajoutent un timer seules, et vous pouvez en ajouter un à la main. Les heures sont en heure EVE (UTC).",
+        "loadError": "Impossible de charger les timers.",
+        "empty": "Aucun timer. Un timer apparaît ici quand un membre de la corporation est notifié qu'une structure a perdu son bouclier ou son armure.",
+        "add": "Ajouter un timer",
+        "columns": {
+          "kind": "Sortie",
+          "structure": "Structure",
+          "system": "Système",
+          "exitAt": "Heure de sortie (UTC)",
+          "remaining": "Reste",
+          "source": "Source",
+          "note": "Note",
+          "actions": "Actions"
+        },
+        "kind": {
+          "armor": "Armure",
+          "hull": "Coque",
+          "other": "Autre"
+        },
+        "source": {
+          "notification": "Notification",
+          "manual": "À la main"
+        },
+        "remaining": {
+          "daysHours": "{days} j {hours} h",
+          "hoursMinutes": "{hours} h {minutes} min",
+          "minutes": "{minutes} min",
+          "exited": "Sorti"
+        },
+        "unnamedStructure": "Structure #{id}",
+        "corporation": "Corporation {id}",
+        "delete": "Retirer ce timer",
+        "deleteTitle": "Retirer le timer ?",
+        "deleteMessage": "Le timer disparaît pour tous les membres de la corporation.",
+        "deleteError": "Impossible de retirer le timer.",
+        "form": {
+          "title": "Ajouter un timer",
+          "corporation": "Corporation",
+          "kind": "Sortie",
+          "system": "Système",
+          "systemNone": "Aucun système choisi",
+          "structureName": "Nom de la structure",
+          "exitAt": "Heure de sortie (heure EVE, UTC)",
+          "note": "Note",
+          "submit": "Ajouter",
+          "systemRequired": "Choisissez un système solaire.",
+          "exitAtRequired": "Indiquez l'heure de sortie."
+        }
       }
     },
     "moons": {
