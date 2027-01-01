@@ -29,7 +29,7 @@ final readonly class LaunchSplitOverheads
     {
         $jobCount = array_sum(array_map(static fn (LaunchJobGroup $group): int => $group->count, $groups));
         $recipe = $this->blueprints->recipeFor($line->getTypeId());
-        if ($jobCount <= 1 || null === $recipe) {
+        if (null === $recipe) {
             return null;
         }
 
@@ -38,13 +38,12 @@ final readonly class LaunchSplitOverheads
             return null;
         }
 
-        $bomNeeds = $this->jobNeeds->ofJobs($project, $line, $bomJobRuns);
-        $splitNeeds = $this->jobNeeds->ofJobs($project, $line, self::jobRunsOf($groups));
-        if (null === $bomNeeds || null === $splitNeeds) {
+        $needs = $this->jobNeeds->ofJobLists($project, $line, [$bomJobRuns, self::jobRunsOf($groups)]);
+        if (null === $needs) {
             return null;
         }
 
-        $overheads = MaterialOverhead::between($bomNeeds, $splitNeeds);
+        $overheads = MaterialOverhead::between($needs[0], $needs[1]);
         if ([] === $overheads) {
             return null;
         }
@@ -72,7 +71,7 @@ final readonly class LaunchSplitOverheads
     {
         $jobRuns = [];
         foreach ($groups as $group) {
-            array_push($jobRuns, ...array_fill(0, $group->count, new Runs($group->runs)));
+            array_push($jobRuns, ...array_pad([], $group->count, new Runs($group->runs)));
         }
 
         return $jobRuns;

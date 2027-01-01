@@ -13,7 +13,7 @@ final readonly class MaterialOverhead
     ) {
     }
 
-    public function relativeExtra(): float
+    private function relativeExtra(): float
     {
         return $this->extraQuantity / $this->bomQuantity;
     }

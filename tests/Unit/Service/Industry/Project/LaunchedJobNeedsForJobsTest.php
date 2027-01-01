@@ -39,46 +39,56 @@ final class LaunchedJobNeedsForJobsTest extends TestCase
     {
         $line = $this->jobLine(self::MANUFACTURED_PRODUCT, 'Manufactured product', 'final', null, 10, 'manufacturing', 10);
 
-        self::assertSame([self::TRITANIUM => 27], $this->needsOfJobs($line, [10]));
-        self::assertSame([self::TRITANIUM => 30], $this->needsOfJobs($line, array_fill(0, 10, 1)));
+        self::assertSame([[self::TRITANIUM => 27], [self::TRITANIUM => 30]], $this->needsOfJobs($line, [[10], array_fill(0, 10, 1)]));
     }
 
     public function testAReactionIgnoresTheMeOfTheLine(): void
     {
         $line = $this->jobLine(self::REACTION_PRODUCT, 'Reaction product', 'component', null, 10, 'reaction', 10, 0);
 
-        self::assertSame([self::CADMIUM => 70], $this->needsOfJobs($line, [4, 6]));
+        self::assertSame([[self::CADMIUM => 70]], $this->needsOfJobs($line, [[4, 6]]));
     }
 
     public function testAManufacturingLineWithoutMeIsUnderivable(): void
     {
         $line = $this->jobLine(self::MANUFACTURED_PRODUCT, 'Manufactured product', 'final', null, 10, 'manufacturing', null);
 
-        self::assertNull($this->needsOfJobs($line, [10]));
+        self::assertNull($this->needsOfJobs($line, [[10]]));
     }
 
     public function testAProductWithoutRecipeIsUnderivable(): void
     {
         $line = $this->jobLine(self::PRODUCT_WITHOUT_RECIPE, 'Product without recipe', 'final', null, 10, 'manufacturing', 10);
 
-        self::assertNull($this->needsOfJobs($line, [10]));
+        self::assertNull($this->needsOfJobs($line, [[10]]));
+    }
+
+    public function testAnOwnerWithoutIdentifierIsAnError(): void
+    {
+        $line = $this->jobLine(self::MANUFACTURED_PRODUCT, 'Manufactured product', 'final', null, 10, 'manufacturing', 10);
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('The owner of the project has no identifier.');
+
+        $this->needsOfJobs($line, [[10]], new User());
     }
 
     /**
-     * @param list<int> $jobRuns
+     * @param list<list<int>> $jobRunsLists
      *
-     * @return array<int, int>|null
+     * @return list<array<int, int>>|null
      */
-    private function needsOfJobs(IndustryProjectBomLine $line, array $jobRuns): ?array
+    private function needsOfJobs(IndustryProjectBomLine $line, array $jobRunsLists, ?User $owner = null): ?array
     {
-        $owner = new User();
-        (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::fromString(self::OWNER_ID));
+        if (null === $owner) {
+            $owner = new User();
+            (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::fromString(self::OWNER_ID));
+        }
         $catalog = new InMemoryBlueprintCatalog(
             new Recipe(self::MANUFACTURED_PRODUCT, ActivityKind::Manufacturing, new OutputPerRun(1), [new RecipeMaterial(self::TRITANIUM, new Quantity(3))], new Runs(1_000), 3_600),
             new Recipe(self::REACTION_PRODUCT, ActivityKind::Reaction, new OutputPerRun(1), [new RecipeMaterial(self::CADMIUM, new Quantity(7))], new Runs(1_000), 3_600),
         );
 
         return (new LaunchedJobNeeds($catalog, new InMemoryUserProductionStructures([self::OWNER_ID => []]), new InMemoryRigCategories()))
-            ->ofJobs(new IndustryProject($owner), $line, array_map(static fn (int $runs): Runs => new Runs($runs), $jobRuns));
+            ->ofJobLists(new IndustryProject($owner), $line, array_map(static fn (array $jobRuns): array => array_map(static fn (int $runs): Runs => new Runs($runs), $jobRuns), $jobRunsLists));
     }
 }
