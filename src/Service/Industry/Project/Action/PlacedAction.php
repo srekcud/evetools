@@ -28,6 +28,7 @@ final readonly class PlacedAction
         public array $reservedByOthers = [],
         public array $jobs = [],
         public ?string $activityType = null,
+        public ?LaunchSplitOverhead $splitOverhead = null,
     ) {
     }
 

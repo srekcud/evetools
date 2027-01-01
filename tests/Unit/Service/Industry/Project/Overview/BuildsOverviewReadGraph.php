@@ -472,7 +472,7 @@ trait BuildsOverviewReadGraph
             $memberRepository,
             [
                 new SourceMaterialActions($containerFulfillment, $placeResolver, $reservations),
-                new LaunchJobActions($placeResolver, $this->memberAccess, $reservations, $containerFulfillment, new \App\Service\Industry\Project\Action\LaunchJobSplitter($this->createStub(\App\Repository\Sde\IndustryBlueprintRepository::class), new \App\Service\Industry\Project\Action\NoFreeJobSlots()), $this->overviewChainLoader($containerFulfillment)),
+                new LaunchJobActions($placeResolver, $this->memberAccess, $reservations, $containerFulfillment, new \App\Service\Industry\Project\Action\LaunchJobSplitter($this->createStub(\App\Repository\Sde\IndustryBlueprintRepository::class), new \App\Service\Industry\Project\Action\NoFreeJobSlots()), $this->overviewChainLoader($containerFulfillment), new \App\Service\Industry\Project\Action\LaunchSplitOverheads(new \App\Tests\Unit\Industry\Domain\Double\InMemoryBlueprintCatalog(), new \App\Service\Industry\Project\LaunchedJobNeeds(new \App\Tests\Unit\Industry\Domain\Double\InMemoryBlueprintCatalog(), new \App\Tests\Unit\Industry\Application\Double\InMemoryUserProductionStructures(), new \App\Tests\Unit\Industry\Application\Double\InMemoryRigCategories()), $this->createStub(\App\Repository\Sde\InvTypeRepository::class))),
             ],
             new CharacterPositions($this->createStub(CharacterLocationReader::class), $this->createStub(EsiClient::class)),
             new PlacedActionSorter(),
