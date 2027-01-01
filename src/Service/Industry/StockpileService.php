@@ -166,7 +166,7 @@ class StockpileService
     }
 
     /**
-     * @param 'replace'|'merge' $mode
+     * @param string $mode 'replace' or 'merge'
      *
      * @throws UnprocessableEntityHttpException
      */

@@ -189,6 +189,16 @@ final class StockpileItemsImportApiTest extends WebTestCase
         self::assertSame([], $this->targetQuantitiesOf($this->alice));
     }
 
+    public function testTwoLinesOfTheSameItemSummingBeyondTheIntegerRangeAreRefusedNotAServerError(): void
+    {
+        $this->actAs($this->alice);
+
+        $this->request(self::IMPORT_URI, ['source' => 'multibuy', 'text' => "Tritanium x99999999999999999999\nTritanium x99999999999999999999"]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame([], $this->targetQuantitiesOf($this->alice));
+    }
+
     public function testMergeThatWouldPushATargetAboveTheLimitIsRefused(): void
     {
         $this->actAs($this->alice);
