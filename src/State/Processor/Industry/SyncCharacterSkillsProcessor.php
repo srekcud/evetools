@@ -138,7 +138,6 @@ class SyncCharacterSkillsProcessor implements ProcessorInterface, ResetInterface
 
         $now = new \DateTimeImmutable();
 
-        // Only sync manufacturing-relevant skills (base industry + blueprint science skills)
         $relevantSkillIds = $this->getManufacturingRelevantSkillIds();
         $inventionSkillIds = $this->inventionSkillIds;
 
@@ -151,7 +150,7 @@ class SyncCharacterSkillsProcessor implements ProcessorInterface, ResetInterface
             if (!isset($esiSkill['active_skill_level'])) {
                 throw new \UnexpectedValueException("ESI skills response of character {$characterId} has skill {$esiSkill['skill_id']} without 'active_skill_level'");
             }
-            $esiBySkillId[$esiSkill['skill_id']] = $esiSkill;
+            $esiBySkillId[(int) $esiSkill['skill_id']] = $esiSkill;
         }
 
         // Load all existing skills for this character in one query
@@ -161,8 +160,8 @@ class SyncCharacterSkillsProcessor implements ProcessorInterface, ResetInterface
             $existingBySkillId[$skill->getSkillId()] = $skill;
         }
 
-        // Upsert only relevant skills (skip manual overrides)
-        foreach ($relevantSkillIds as $skillId) {
+        $skillIds = array_values(array_unique([...$relevantSkillIds, ...array_keys($esiBySkillId), ...array_keys($existingBySkillId)]));
+        foreach ($skillIds as $skillId) {
             $level = 0;
             $skillPoints = self::UNTRAINED_SKILL_POINTS;
             if (isset($esiBySkillId[$skillId])) {
@@ -190,6 +189,7 @@ class SyncCharacterSkillsProcessor implements ProcessorInterface, ResetInterface
             }
         }
 
+        $character->setAllSkillsSyncedAt($now);
         $this->entityManager->flush();
     }
 
