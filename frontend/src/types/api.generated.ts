@@ -7723,6 +7723,50 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/structure-timers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the structure timers of the corporations of my characters
+         * @description List the structure timers of the corporations of my characters
+         */
+        get: operations["api_structure-timers_get_collection"];
+        put?: never;
+        /**
+         * Add a structure timer by hand
+         * @description Add a structure timer by hand
+         */
+        post: operations["api_structure-timers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/structure-timers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a structure timer
+         * @description Remove a structure timer
+         */
+        delete: operations["api_structure-timers_id_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 };
 export type webhooks = Record<string, never>;
 export type components = {
@@ -22961,6 +23005,48 @@ export type components = {
             name: string;
             solarSystemId?: number | null;
             typeId?: number | null;
+        };
+        /** @description Corporation structure timer board */
+        StructureTimer: {
+            corporationId?: number;
+            createdAt?: string;
+            exitAt?: string;
+            id?: string;
+            kind?: string;
+            note?: string | null;
+            solarSystemId?: number | null;
+            solarSystemName?: string | null;
+            source?: string;
+            structureId?: number | null;
+            structureName?: string | null;
+            structureTypeId?: number | null;
+            structureTypeName?: string | null;
+        };
+        /** @description Corporation structure timer board */
+        "StructureTimer.CreateStructureTimerInput": {
+            corporationId?: number;
+            exitAt: string;
+            /** @enum {string} */
+            kind?: "armor" | "hull" | "other";
+            note?: string | null;
+            solarSystemId?: number;
+            structureName?: string | null;
+        };
+        /** @description Corporation structure timer board */
+        "StructureTimer.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            corporationId?: number;
+            createdAt?: string;
+            exitAt?: string;
+            id?: string;
+            kind?: string;
+            note?: string | null;
+            solarSystemId?: number | null;
+            solarSystemName?: string | null;
+            source?: string;
+            structureId?: number | null;
+            structureName?: string | null;
+            structureTypeId?: number | null;
+            structureTypeName?: string | null;
         };
         SyncStatsDto: {
             /** @default 0 */
@@ -45923,6 +46009,146 @@ export interface operations {
                     "application/json": components["schemas"]["ConstraintViolation"];
                     "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
                     "application/problem+json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    "api_structure-timers_get_collection": {
+        parameters: {
+            query?: {
+                /** @description The collection page number */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description StructureTimer collection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StructureTimer"][];
+                    "application/ld+json": components["schemas"]["HydraCollectionBaseSchema"] & {
+                        member: components["schemas"]["StructureTimer.jsonld"][];
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "api_structure-timers_post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new StructureTimer resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StructureTimer.CreateStructureTimerInput"];
+                "application/ld+json": components["schemas"]["StructureTimer.CreateStructureTimerInput"];
+            };
+        };
+        responses: {
+            /** @description StructureTimer resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StructureTimer"];
+                    "application/ld+json": components["schemas"]["StructureTimer.jsonld"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    "api_structure-timers_id_delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description StructureTimer identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description StructureTimer resource deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
                 };
             };
         };

@@ -14,6 +14,7 @@ final readonly class StructureNotificationRelayReport
         public int $unreadable = 0,
         public int $characters = 0,
         public int $failedCharacters = 0,
+        public int $timers = 0,
     ) {
     }
 
@@ -27,6 +28,7 @@ final readonly class StructureNotificationRelayReport
             $this->unreadable + $other->unreadable,
             $this->characters + $other->characters,
             $this->failedCharacters + $other->failedCharacters,
+            $this->timers + $other->timers,
         );
     }
 }

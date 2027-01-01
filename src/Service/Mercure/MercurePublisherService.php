@@ -16,6 +16,7 @@ final readonly class MercurePublisherService
 {
     public const string ADMIN_HEALTH_TOPIC = '/admin/health';
     private const string INTEL_RELAY_TOPIC_FORMAT = '/corp/%d/intel';
+    private const string STRUCTURE_TIMERS_TOPIC_FORMAT = '/corp/%d/structure-timers';
 
     public function __construct(
         private HubInterface $hub,
@@ -140,6 +141,29 @@ final readonly class MercurePublisherService
             ]);
         } catch (\Throwable $e) {
             $this->logger->warning('Failed to publish alert', [
+                'topic' => $topic,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    public function publishStructureTimersChanged(int $corporationId): void
+    {
+        $topic = sprintf(self::STRUCTURE_TIMERS_TOPIC_FORMAT, $corporationId);
+
+        $payload = [
+            'structureTimers' => true,
+            'timestamp' => (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
+        ];
+
+        try {
+            $this->hub->publish(new Update(
+                $topic,
+                json_encode($payload, JSON_THROW_ON_ERROR),
+                private: true,
+            ));
+        } catch (\Throwable $e) {
+            $this->logger->warning('Failed to publish structure timers change', [
                 'topic' => $topic,
                 'error' => $e->getMessage(),
             ]);
@@ -452,6 +476,7 @@ final readonly class MercurePublisherService
         if ($corporationId !== null) {
             $topics[] = sprintf('/corp/%d/escalations', $corporationId);
             $topics[] = sprintf(self::INTEL_RELAY_TOPIC_FORMAT, $corporationId);
+            $topics[] = sprintf(self::STRUCTURE_TIMERS_TOPIC_FORMAT, $corporationId);
         }
         if ($allianceId !== null) {
             $topics[] = sprintf('/alliance/%d/escalations', $allianceId);
