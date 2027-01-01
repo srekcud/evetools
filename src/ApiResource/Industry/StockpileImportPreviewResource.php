@@ -9,7 +9,9 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use App\ApiResource\Input\Industry\StockpileImportInput;
+use App\ApiResource\Input\Industry\StockpileItemsImportInput;
 use App\State\Processor\Industry\StockpileImportPreviewProcessor;
+use App\State\Processor\Industry\StockpileItemsImportPreviewProcessor;
 
 #[ApiResource(
     shortName: 'StockpileImportPreview',
@@ -20,6 +22,12 @@ use App\State\Processor\Industry\StockpileImportPreviewProcessor;
             processor: StockpileImportPreviewProcessor::class,
             input: StockpileImportInput::class,
             openapi: new Model\Operation(summary: 'Preview import', description: 'Preview targets that would be imported from a blueprint', tags: ['Industry - Stockpile']),
+        ),
+        new Post(
+            uriTemplate: '/industry/stockpile-targets/items/preview',
+            processor: StockpileItemsImportPreviewProcessor::class,
+            input: StockpileItemsImportInput::class,
+            openapi: new Model\Operation(summary: 'Preview items import', description: 'Preview targets that would be imported from an EFT fit, a multibuy list or a saved doctrine, times a multiplier', tags: ['Industry - Stockpile']),
         ),
     ],
     normalizationContext: ['skip_null_values' => false],
@@ -44,4 +52,8 @@ class StockpileImportPreviewResource
     /** @var array{estimatedCost: array{market: string, side: string, method: string, coveragePercent: ?float, percentile?: float}|null}|array{} */
     #[ApiProperty(schema: PriceSourceSchema::STOCKPILE_IMPORT)]
     public array $priceSources = [];
+
+    /** @var list<string> */
+    #[ApiProperty(required: true)]
+    public array $unresolvedNames = [];
 }
