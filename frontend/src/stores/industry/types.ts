@@ -116,6 +116,15 @@ export type StockpileShoppingItem = Pick<StockpileItemStatus, 'typeId' | 'typeNa
 export type StockpileFailedProduct = StockpileStatus['failedProducts'][number]
 export type StockpilePriceSources = NonNullable<StockpileStatus['priceSources']>
 export type StockpileImportPreview = Schemas['StockpileImportPreview']
+export type StockpileItemsImportResult = Schemas['StockpileImport']
+export type StockpileItemsSource = 'eft' | 'multibuy' | 'doctrine'
+export type StockpileItemsRequest = {
+  source: StockpileItemsSource
+  text?: string
+  doctrineId?: string
+  multiplier: number
+}
+export type StockpileImportMode = 'replace' | 'merge'
 export type StockpileImportPreviewItem = StockpileImportPreview['stages'][StockpileStage][number]
 export type StockpileImportPriceSources = NonNullable<StockpileImportPreview['priceSources']>
 

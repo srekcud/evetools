@@ -3,7 +3,14 @@ import { ref } from 'vue'
 import { apiRequest } from '@/services/api'
 import { useKeptAnswer } from '@/composables/useKeptAnswer'
 import { stockpileStatusEndpoint } from '@/services/keptEndpoints'
-import type { StockpileTarget, StockpileStatus, StockpileImportPreview } from './types'
+import type {
+  StockpileTarget,
+  StockpileStatus,
+  StockpileImportPreview,
+  StockpileImportMode,
+  StockpileItemsImportResult,
+  StockpileItemsRequest,
+} from './types'
 
 const COUNT_RUNNING_JOBS_STORAGE_KEY = 'evetools_stockpile_count_running_jobs'
 const COUNT_SELL_ORDERS_STORAGE_KEY = 'evetools_stockpile_count_sell_orders'
@@ -20,6 +27,8 @@ export const useStockpileStore = defineStore('industry-stockpile', () => {
   const targets = ref<StockpileTarget[]>([])
   const stockpileStatus = ref<StockpileStatus | null>(null)
   const importPreview = ref<StockpileImportPreview | null>(null)
+  const itemsImportPreview = ref<StockpileImportPreview | null>(null)
+  const itemsImportUnresolvedNames = ref<string[] | null>(null)
   const loading = ref(false)
   const statusLoading = ref(false)
   const importLoading = ref(false)
@@ -136,6 +145,46 @@ export const useStockpileStore = defineStore('industry-stockpile', () => {
     }
   }
 
+  async function previewItems(request: StockpileItemsRequest): Promise<void> {
+    importLoading.value = true
+    error.value = null
+    itemsImportUnresolvedNames.value = null
+    try {
+      itemsImportPreview.value = await apiRequest<StockpileImportPreview>(
+        '/industry/stockpile-targets/items/preview',
+        { method: 'POST', body: JSON.stringify(request) },
+      )
+    } catch (e) {
+      error.value = e instanceof Error ? e.message : 'Failed to preview import'
+    } finally {
+      importLoading.value = false
+    }
+  }
+
+  async function importItems(request: StockpileItemsRequest, mode: StockpileImportMode): Promise<void> {
+    importLoading.value = true
+    error.value = null
+    try {
+      const result = await apiRequest<StockpileItemsImportResult>(
+        '/industry/stockpile-targets/items/import',
+        { method: 'POST', body: JSON.stringify({ ...request, mode }) },
+      )
+      itemsImportPreview.value = null
+      itemsImportUnresolvedNames.value = result.unresolvedNames
+      await fetchTargets()
+      await fetchStockpileStatus()
+    } catch (e) {
+      error.value = e instanceof Error ? e.message : 'Failed to import targets'
+    } finally {
+      importLoading.value = false
+    }
+  }
+
+  function clearItemsImport(): void {
+    itemsImportPreview.value = null
+    itemsImportUnresolvedNames.value = null
+  }
+
   async function clearAllTargets(): Promise<void> {
     error.value = null
     try {
@@ -168,6 +217,8 @@ export const useStockpileStore = defineStore('industry-stockpile', () => {
     isShowingKept: keptStatus.isShowingKept,
     showKeptAnswer,
     importPreview,
+    itemsImportPreview,
+    itemsImportUnresolvedNames,
     loading,
     statusLoading,
     importLoading,
@@ -180,6 +231,9 @@ export const useStockpileStore = defineStore('industry-stockpile', () => {
     fetchStockpileStatus,
     previewImport,
     importFromBlueprint,
+    previewItems,
+    importItems,
+    clearItemsImport,
     clearPreview,
     clearError,
   }

@@ -50,6 +50,7 @@ const NITROGEN_FUEL_BLOCK_PREVIEW_WITH_SEVEN_UNPRICED_TYPES: StockpileImportPrev
     LIQUID_OZONE_TYPE_ID,
     STRONTIUM_CLATHRATES_TYPE_ID,
   ],
+  unresolvedNames: [],
 }
 
 const NITROGEN_FUEL_BLOCK_PREVIEW_WITHOUT_ROBOTICS_PRICE: StockpileImportPreview = {
@@ -72,6 +73,7 @@ const NITROGEN_FUEL_BLOCK_PREVIEW_WITHOUT_ROBOTICS_PRICE: StockpileImportPreview
   totalItems: 10,
   estimatedCost: null,
   missingPriceTypeIds: [ROBOTICS_TYPE_ID],
+  unresolvedNames: [],
 }
 
 function mountWithPreview(preview: StockpileImportPreview, locale: 'en' | 'fr') {

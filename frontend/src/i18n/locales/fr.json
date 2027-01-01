@@ -2771,6 +2771,27 @@
         "mergeWithExisting": "Fusionner avec l'existant",
         "estTotalCost": "Coût total estimé"
       },
+      "itemsImport": {
+        "title": "Importer des objectifs depuis un fit ou une liste",
+        "hint": "Chaque objet devient un objectif de Produits finaux, multiplié par le multiplicateur. Un module compte un par ligne, une charge chargée un par module.",
+        "source": "Source",
+        "sources": {
+          "eft": "Fit EFT",
+          "multibuy": "Liste multibuy",
+          "doctrine": "Doctrine enregistrée"
+        },
+        "text": {
+          "eft": "Fit EFT (plusieurs fits possibles)",
+          "multibuy": "Objets (un par ligne, ex. Tritanium x1000)"
+        },
+        "doctrine": "Doctrine",
+        "selectDoctrine": "Choisir une doctrine...",
+        "noDoctrine": "Aucune doctrine enregistrée pour l'instant.",
+        "multiplier": "Multiplicateur",
+        "itemCount": "{count} objets",
+        "empty": "Colle un fit ou une liste, puis calcule les objectifs.",
+        "unresolved": "Non reconnus, ignorés :"
+      },
       "shoppingList": {
         "title": "Liste de courses",
         "itemsBelowTarget": "{count} items sous l'objectif",
