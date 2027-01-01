@@ -8333,6 +8333,29 @@
       "ago": "{age} ago",
       "unnamedNote": "{count} unnamed pilots in the reports: counted on the map, absent from this list. | {count} unnamed pilot in the reports: counted on the map, absent from this list. | {count} unnamed pilots in the reports: counted on the map, absent from this list.",
       "resolveFailed": "Pilot names could not be resolved: {cause}",
+      "local": {
+        "title": "Local scan",
+        "label": "Member list of the Local channel",
+        "placeholder": "One pilot name per line",
+        "hint": "Copy the member list of the Local window and paste it here. The list is not stored.",
+        "rate": "Rate the list",
+        "clear": "Clear",
+        "resolving": "Recognising the pilots...",
+        "resolveFailed": "The pasted list could not be resolved: {cause}",
+        "ignored": "{count} names beyond the first {limit} were left out. | {count} name beyond the first {limit} was left out. | {count} names beyond the first {limit} were left out.",
+        "summary": "{count} pilots pasted · unknown: {unknown} | {count} pilot pasted · unknown: {unknown} | {count} pilots pasted · unknown: {unknown}",
+        "progress": "{rated} of {total} pilots rated",
+        "unknownNote": "Unknown: name not recognised by the EVE API, or no readable zKillboard record.",
+        "noRecord": "Nobody recognised in this list.",
+        "unresolvedTitle": "Not recognised",
+        "columns": {
+          "group": "Alliance / corporation",
+          "standing": "Standing",
+          "pilots": "Pilots",
+          "unknown": "Unknown",
+          "danger": "Highest danger"
+        }
+      },
       "card": {
         "title": "Pilot",
         "pick": "Pick a pilot in the list.",

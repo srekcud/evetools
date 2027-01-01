@@ -8333,6 +8333,29 @@
       "ago": "il y a {age}",
       "unnamedNote": "{count} pilotes non nommés dans les rapports : comptés sur la carte, absents de cette liste. | {count} pilote non nommé dans les rapports : compté sur la carte, absent de cette liste. | {count} pilotes non nommés dans les rapports : comptés sur la carte, absents de cette liste.",
       "resolveFailed": "Les noms des pilotes n'ont pas pu être résolus : {cause}",
+      "local": {
+        "title": "Scan du Local",
+        "label": "Liste des membres du canal Local",
+        "placeholder": "Un nom de pilote par ligne",
+        "hint": "Copiez la liste des membres de la fenêtre Local et collez-la ici. La liste n'est pas conservée.",
+        "rate": "Noter la liste",
+        "clear": "Effacer",
+        "resolving": "Reconnaissance des pilotes...",
+        "resolveFailed": "La liste collée n'a pas pu être résolue : {cause}",
+        "ignored": "{count} noms au-delà des {limit} premiers ont été laissés de côté. | {count} nom au-delà des {limit} premiers a été laissé de côté. | {count} noms au-delà des {limit} premiers ont été laissés de côté.",
+        "summary": "{count} pilotes collés · inconnus : {unknown} | {count} pilote collé · inconnus : {unknown} | {count} pilotes collés · inconnus : {unknown}",
+        "progress": "{rated} pilotes notés sur {total}",
+        "unknownNote": "Inconnu : nom non reconnu par l'API EVE, ou aucune fiche zKillboard lisible.",
+        "noRecord": "Personne de reconnu dans cette liste.",
+        "unresolvedTitle": "Non reconnus",
+        "columns": {
+          "group": "Alliance / corporation",
+          "standing": "Standing",
+          "pilots": "Pilotes",
+          "unknown": "Inconnus",
+          "danger": "Danger max"
+        }
+      },
       "card": {
         "title": "Fiche pilote",
         "pick": "Choisissez un pilote dans la liste.",
