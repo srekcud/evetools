@@ -723,6 +723,7 @@ class MercurePublisherServiceTest extends TestCase
             '/public/escalations',
             '/corp/98000001/escalations',
             '/corp/98000001/intel',
+            '/corp/98000001/structure-timers',
         ], $topics);
     }
 
@@ -744,12 +745,14 @@ class MercurePublisherServiceTest extends TestCase
             '/public/escalations',
             '/corp/98000001/escalations',
             '/corp/98000001/intel',
+            '/corp/98000001/structure-timers',
             '/alliance/99000001/escalations',
             '/group-project/project-uuid-1/events',
             '/group-project/project-uuid-2/events',
         ], $topics);
         $this->assertNotContains('/corp/98000002/escalations', $topics);
         $this->assertNotContains('/corp/98000002/intel', $topics);
+        $this->assertNotContains('/corp/98000002/structure-timers', $topics);
         $this->assertNotContains('/alliance/99000002/escalations', $topics);
     }
 
@@ -762,6 +765,7 @@ class MercurePublisherServiceTest extends TestCase
             '/public/escalations',
             '/corp/98000001/escalations',
             '/corp/98000001/intel',
+            '/corp/98000001/structure-timers',
             '/alliance/99000001/escalations',
         ], $topics);
     }
@@ -772,6 +776,21 @@ class MercurePublisherServiceTest extends TestCase
         $topics = MercurePublisherService::getGroupTopics(null, 99000001);
 
         $this->assertSame(['/public/escalations', '/alliance/99000001/escalations'], $topics);
+    }
+
+    #[Group('issue-2212')]
+    public function testPublishStructureTimersChangedSendsAPrivateUpdateOnTheCorporationTimerTopicWithATimestamp(): void
+    {
+        $publishedUpdates = $this->capturePublishedUpdates();
+
+        $this->service->publishStructureTimersChanged(98000001);
+
+        $this->assertCount(1, $publishedUpdates);
+        $this->assertSame(['/corp/98000001/structure-timers'], $publishedUpdates[0]->getTopics());
+        $this->assertTrue($publishedUpdates[0]->isPrivate());
+        $payload = json_decode($publishedUpdates[0]->getData(), true);
+        $this->assertTrue($payload['structureTimers']);
+        $this->assertArrayHasKey('timestamp', $payload);
     }
 
     #[Group('issue-1670')]

@@ -12,6 +12,7 @@ use App\Repository\CharacterRepository;
 use App\Service\Admin\SyncTracker;
 use App\Service\Notification\StructureNotificationRelay;
 use App\Service\Notification\StructureNotificationRelayReport;
+use App\Service\StructureTimer\StructureTimerReminder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
@@ -48,7 +49,7 @@ final class CheckStructureNotificationsHandlerTest extends TestCase
         );
 
         $calls = [];
-        (new CheckStructureNotificationsHandler($characterRepository, $relay, $this->trackerRecordingInto($calls), new NullLogger()))(new CheckStructureNotifications());
+        (new CheckStructureNotificationsHandler($characterRepository, $relay, $this->createStub(StructureTimerReminder::class), $this->trackerRecordingInto($calls), new NullLogger()))(new CheckStructureNotifications());
 
         self::assertSame([$ilyra, $torvald], $relayedUsers);
         self::assertSame(['start', self::SYNC_KEY], $calls[0]);
@@ -59,6 +60,22 @@ final class CheckStructureNotificationsHandlerTest extends TestCase
         self::assertStringNotContainsString("\n", $calls[1][2]);
     }
 
+    public function testTimerRemindersAndThePurgeOfExitedTimersAreRunEachTickAndCountedInTheSummary(): void
+    {
+        $characterRepository = $this->createStub(CharacterRepository::class);
+        $characterRepository->method('findActiveWithValidTokens')->willReturn([]);
+        $relay = $this->createStub(StructureNotificationRelay::class);
+        $timerReminder = $this->createMock(StructureTimerReminder::class);
+        $timerReminder->expects($this->once())->method('sendDue')->willReturn(7);
+        $timerReminder->expects($this->once())->method('purgeExited')->willReturn(3);
+
+        $calls = [];
+        (new CheckStructureNotificationsHandler($characterRepository, $relay, $timerReminder, $this->trackerRecordingInto($calls), new NullLogger()))(new CheckStructureNotifications());
+
+        self::assertIsString($calls[1][2]);
+        self::assertStringContainsString('7 timer reminders sent, 3 exited timers purged', $calls[1][2]);
+    }
+
     public function testNoActiveCharacterMeansNoRelayAndACompletedRun(): void
     {
         $characterRepository = $this->createStub(CharacterRepository::class);
@@ -67,7 +84,7 @@ final class CheckStructureNotificationsHandlerTest extends TestCase
         $relay->expects($this->never())->method('relayUser');
 
         $calls = [];
-        (new CheckStructureNotificationsHandler($characterRepository, $relay, $this->trackerRecordingInto($calls), new NullLogger()))(new CheckStructureNotifications());
+        (new CheckStructureNotificationsHandler($characterRepository, $relay, $this->createStub(StructureTimerReminder::class), $this->trackerRecordingInto($calls), new NullLogger()))(new CheckStructureNotifications());
 
         self::assertSame([['start', self::SYNC_KEY], ['complete', self::SYNC_KEY]], array_map(static fn (array $call): array => \array_slice($call, 0, 2), $calls));
     }
@@ -83,7 +100,7 @@ final class CheckStructureNotificationsHandlerTest extends TestCase
 
         $calls = [];
         try {
-            (new CheckStructureNotificationsHandler($characterRepository, $relay, $this->trackerRecordingInto($calls), new NullLogger()))(new CheckStructureNotifications());
+            (new CheckStructureNotificationsHandler($characterRepository, $relay, $this->createStub(StructureTimerReminder::class), $this->trackerRecordingInto($calls), new NullLogger()))(new CheckStructureNotifications());
             self::fail('The handler must rethrow the failure');
         } catch (\RuntimeException $failure) {
             self::assertSame('receipt flush failed', $failure->getMessage());
