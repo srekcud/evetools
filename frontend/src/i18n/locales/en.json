@@ -4388,6 +4388,19 @@
             "confirmToBuild": "{name} will be built instead of bought. The material list will be recalculated; a line with a linked job, a purchase or a contribution cannot be removed.",
             "confirm": "Confirm",
             "error": "The component could not be switched"
+          },
+          "slotHour": {
+            "toggle": "Count the value of a slot hour in the comparison",
+            "realized": "My realized ISK/h (30 days)",
+            "entered": "Entered value",
+            "inputLabel": "ISK per slot hour",
+            "apply": "Apply",
+            "figure": "slot: {hours} h × {value}/h = {cost}",
+            "hoursUnknown": "slot hours unknown (skills not synchronized)",
+            "unavailable": {
+              "isk_per_hour_unknown": "Your realized ISK/h is unknown: the comparison stays in ISK.",
+              "isk_per_hour_not_positive": "Your realized ISK/h is not positive: the comparison stays in ISK."
+            }
           }
         },
         "fields": {

@@ -12981,7 +12981,7 @@
                     }
                 },
                 "summary": "Decide buy or build for each intermediate of the project, from the base materials up",
-                "description": "Returns one row per base material and per intermediate with the build, Jita plus import and capital market options at their delivered cost, the recommended and the chosen option, and the totals of the recalculated plan. The optional buy and build query parameters (comma separated type ids) replace the stored choices for this reading only.",
+                "description": "Returns one row per base material and per intermediate with the build, Jita plus import and capital market options at their delivered cost, the recommended and the chosen option, and the totals of the recalculated plan. The optional buy and build query parameters (comma separated type ids) replace the stored choices for this reading only. The optional slotHourValue query parameter (ISK per slot hour, or realized for the reader's own ISK per hour of the last 30 days) adds the value of the slot hours of a build to its cost in the comparison; it is off by default and changes no plan.",
                 "parameters": [
                     {
                         "name": "projectId",
@@ -87080,7 +87080,9 @@
                             "id",
                             "rows",
                             "totals",
-                            "boughtTypeIds"
+                            "boughtTypeIds",
+                            "slotHourValue",
+                            "slotHourUnavailableReason"
                         ],
                         "properties": {
                             "id": {
@@ -87171,7 +87173,9 @@
                                                         "structureId",
                                                         "missingData",
                                                         "perUnitIfSurplusReused",
-                                                        "coveragePercent"
+                                                        "coveragePercent",
+                                                        "slotHours",
+                                                        "slotCost"
                                                     ],
                                                     "properties": {
                                                         "total": {
@@ -87247,6 +87251,18 @@
                                                             ]
                                                         },
                                                         "coveragePercent": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotHours": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotCost": {
                                                             "type": [
                                                                 "number",
                                                                 "null"
@@ -87267,7 +87283,9 @@
                                                         "structureId",
                                                         "missingData",
                                                         "perUnitIfSurplusReused",
-                                                        "coveragePercent"
+                                                        "coveragePercent",
+                                                        "slotHours",
+                                                        "slotCost"
                                                     ],
                                                     "properties": {
                                                         "total": {
@@ -87343,6 +87361,18 @@
                                                             ]
                                                         },
                                                         "coveragePercent": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotHours": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotCost": {
                                                             "type": [
                                                                 "number",
                                                                 "null"
@@ -87363,7 +87393,9 @@
                                                         "structureId",
                                                         "missingData",
                                                         "perUnitIfSurplusReused",
-                                                        "coveragePercent"
+                                                        "coveragePercent",
+                                                        "slotHours",
+                                                        "slotCost"
                                                     ],
                                                     "properties": {
                                                         "total": {
@@ -87439,6 +87471,18 @@
                                                             ]
                                                         },
                                                         "coveragePercent": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotHours": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotCost": {
                                                             "type": [
                                                                 "number",
                                                                 "null"
@@ -87555,6 +87599,23 @@
                                 "items": {
                                     "type": "integer"
                                 }
+                            },
+                            "slotHourValue": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "slotHourUnavailableReason": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "isk_per_hour_unknown",
+                                    "isk_per_hour_not_positive",
+                                    null
+                                ]
                             }
                         }
                     },
@@ -88302,7 +88363,9 @@
                                     "id",
                                     "rows",
                                     "totals",
-                                    "boughtTypeIds"
+                                    "boughtTypeIds",
+                                    "slotHourValue",
+                                    "slotHourUnavailableReason"
                                 ],
                                 "properties": {
                                     "id": {
@@ -88393,7 +88456,9 @@
                                                                 "structureId",
                                                                 "missingData",
                                                                 "perUnitIfSurplusReused",
-                                                                "coveragePercent"
+                                                                "coveragePercent",
+                                                                "slotHours",
+                                                                "slotCost"
                                                             ],
                                                             "properties": {
                                                                 "total": {
@@ -88469,6 +88534,18 @@
                                                                     ]
                                                                 },
                                                                 "coveragePercent": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "slotHours": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "slotCost": {
                                                                     "type": [
                                                                         "number",
                                                                         "null"
@@ -88489,7 +88566,9 @@
                                                                 "structureId",
                                                                 "missingData",
                                                                 "perUnitIfSurplusReused",
-                                                                "coveragePercent"
+                                                                "coveragePercent",
+                                                                "slotHours",
+                                                                "slotCost"
                                                             ],
                                                             "properties": {
                                                                 "total": {
@@ -88565,6 +88644,18 @@
                                                                     ]
                                                                 },
                                                                 "coveragePercent": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "slotHours": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "slotCost": {
                                                                     "type": [
                                                                         "number",
                                                                         "null"
@@ -88585,7 +88676,9 @@
                                                                 "structureId",
                                                                 "missingData",
                                                                 "perUnitIfSurplusReused",
-                                                                "coveragePercent"
+                                                                "coveragePercent",
+                                                                "slotHours",
+                                                                "slotCost"
                                                             ],
                                                             "properties": {
                                                                 "total": {
@@ -88661,6 +88754,18 @@
                                                                     ]
                                                                 },
                                                                 "coveragePercent": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "slotHours": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "slotCost": {
                                                                     "type": [
                                                                         "number",
                                                                         "null"
@@ -88777,6 +88882,23 @@
                                         "items": {
                                             "type": "integer"
                                         }
+                                    },
+                                    "slotHourValue": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "slotHourUnavailableReason": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "isk_per_hour_unknown",
+                                            "isk_per_hour_not_positive",
+                                            null
+                                        ]
                                     }
                                 }
                             },
@@ -92354,7 +92476,9 @@
                     "id",
                     "rows",
                     "totals",
-                    "boughtTypeIds"
+                    "boughtTypeIds",
+                    "slotHourValue",
+                    "slotHourUnavailableReason"
                 ],
                 "properties": {
                     "id": {
@@ -92445,7 +92569,9 @@
                                                 "structureId",
                                                 "missingData",
                                                 "perUnitIfSurplusReused",
-                                                "coveragePercent"
+                                                "coveragePercent",
+                                                "slotHours",
+                                                "slotCost"
                                             ],
                                             "properties": {
                                                 "total": {
@@ -92521,6 +92647,18 @@
                                                     ]
                                                 },
                                                 "coveragePercent": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slotHours": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slotCost": {
                                                     "type": [
                                                         "number",
                                                         "null"
@@ -92541,7 +92679,9 @@
                                                 "structureId",
                                                 "missingData",
                                                 "perUnitIfSurplusReused",
-                                                "coveragePercent"
+                                                "coveragePercent",
+                                                "slotHours",
+                                                "slotCost"
                                             ],
                                             "properties": {
                                                 "total": {
@@ -92617,6 +92757,18 @@
                                                     ]
                                                 },
                                                 "coveragePercent": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slotHours": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slotCost": {
                                                     "type": [
                                                         "number",
                                                         "null"
@@ -92637,7 +92789,9 @@
                                                 "structureId",
                                                 "missingData",
                                                 "perUnitIfSurplusReused",
-                                                "coveragePercent"
+                                                "coveragePercent",
+                                                "slotHours",
+                                                "slotCost"
                                             ],
                                             "properties": {
                                                 "total": {
@@ -92713,6 +92867,18 @@
                                                     ]
                                                 },
                                                 "coveragePercent": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slotHours": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "slotCost": {
                                                     "type": [
                                                         "number",
                                                         "null"
@@ -92829,6 +92995,23 @@
                         "items": {
                             "type": "integer"
                         }
+                    },
+                    "slotHourValue": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "slotHourUnavailableReason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "isk_per_hour_unknown",
+                            "isk_per_hour_not_positive",
+                            null
+                        ]
                     }
                 }
             },
@@ -92843,7 +93026,9 @@
                             "id",
                             "rows",
                             "totals",
-                            "boughtTypeIds"
+                            "boughtTypeIds",
+                            "slotHourValue",
+                            "slotHourUnavailableReason"
                         ],
                         "properties": {
                             "id": {
@@ -92934,7 +93119,9 @@
                                                         "structureId",
                                                         "missingData",
                                                         "perUnitIfSurplusReused",
-                                                        "coveragePercent"
+                                                        "coveragePercent",
+                                                        "slotHours",
+                                                        "slotCost"
                                                     ],
                                                     "properties": {
                                                         "total": {
@@ -93010,6 +93197,18 @@
                                                             ]
                                                         },
                                                         "coveragePercent": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotHours": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotCost": {
                                                             "type": [
                                                                 "number",
                                                                 "null"
@@ -93030,7 +93229,9 @@
                                                         "structureId",
                                                         "missingData",
                                                         "perUnitIfSurplusReused",
-                                                        "coveragePercent"
+                                                        "coveragePercent",
+                                                        "slotHours",
+                                                        "slotCost"
                                                     ],
                                                     "properties": {
                                                         "total": {
@@ -93106,6 +93307,18 @@
                                                             ]
                                                         },
                                                         "coveragePercent": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotHours": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotCost": {
                                                             "type": [
                                                                 "number",
                                                                 "null"
@@ -93126,7 +93339,9 @@
                                                         "structureId",
                                                         "missingData",
                                                         "perUnitIfSurplusReused",
-                                                        "coveragePercent"
+                                                        "coveragePercent",
+                                                        "slotHours",
+                                                        "slotCost"
                                                     ],
                                                     "properties": {
                                                         "total": {
@@ -93202,6 +93417,18 @@
                                                             ]
                                                         },
                                                         "coveragePercent": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotHours": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "slotCost": {
                                                             "type": [
                                                                 "number",
                                                                 "null"
@@ -93318,6 +93545,23 @@
                                 "items": {
                                     "type": "integer"
                                 }
+                            },
+                            "slotHourValue": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "slotHourUnavailableReason": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "isk_per_hour_unknown",
+                                    "isk_per_hour_not_positive",
+                                    null
+                                ]
                             }
                         }
                     }
