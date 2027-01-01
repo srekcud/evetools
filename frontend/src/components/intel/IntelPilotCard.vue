@@ -55,6 +55,12 @@ const standing = computed<PilotStanding | null>(() => {
   return props.summary === null ? null : props.summary.standing
 })
 const retryAfter = computed(() => (zkillboard.value === null ? props.retryAfterSeconds : zkillboard.value.retryAfterSeconds))
+const hotdrop = computed(() => (zkillboard.value === null || !showsShips.value ? null : zkillboard.value.hotdrop))
+const unknownHotdropHints = computed(() => (hotdrop.value === null ? '' : hotdrop.value.unknownHints.map(hint => t(`intel.pilots.card.hotdropHints.${hint}`)).join(', ')))
+const hotdropUnknownTitle = computed(() => {
+  if (hotdrop.value === null || hotdrop.value.state !== 'unavailable') return undefined
+  return hotdrop.value.retryAfterSeconds === null ? t('intel.danger.unavailableNoDelay') : t('intel.danger.unavailable', { seconds: hotdrop.value.retryAfterSeconds })
+})
 const topShips = computed(() => (zkillboard.value === null ? [] : zkillboard.value.topShips))
 const mostKills = computed(() => Math.max(...topShips.value.map(ship => ship.kills)))
 const showsShips = computed(() => zkillboard.value !== null && danger.value !== null && readyDanger(danger.value) !== null)
@@ -164,6 +170,10 @@ function seenAt(at: number): string {
       <ul v-if="showsShips && zkillboard !== null && zkillboard.hints.length > 0" class="flex flex-wrap gap-1.5">
         <li v-for="hint in zkillboard.hints" :key="hint" class="rounded-sm border border-red-400/50 px-2 py-px font-display text-xs font-bold uppercase tracking-wider text-red-400">{{ t(`intel.pilots.card.hints.${hint}`) }}</li>
       </ul>
+      <ul v-if="hotdrop !== null && hotdrop.hints.length > 0" class="flex flex-wrap gap-1.5" :aria-label="t('intel.pilots.card.hotdropLabel')">
+        <li v-for="hint in hotdrop.hints" :key="hint" class="rounded-sm border border-amber-400/60 px-2 py-px font-display text-xs font-bold uppercase tracking-wider text-amber-300">{{ t(`intel.pilots.card.hotdropHints.${hint}`) }}</li>
+      </ul>
+      <p v-if="hotdrop !== null && hotdrop.unknownHints.length > 0" class="text-xs text-slate-500" :title="hotdropUnknownTitle">{{ t('intel.pilots.card.hotdropUnknown', { hints: unknownHotdropHints }) }}</p>
       <p v-if="cardError !== null" role="alert" class="text-xs text-red-400">{{ t('intel.pilots.card.failed', { cause: cardError }) }}</p>
       <p v-else-if="card === null && row.characterId !== null" class="text-xs text-slate-400" role="status">{{ t('intel.pilots.card.loading') }}</p>
       <div>

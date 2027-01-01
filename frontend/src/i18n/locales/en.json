@@ -8343,6 +8343,14 @@
           "corporations": "Corporations, last 90 days",
           "note": "Public ESI facts, cached for 24 h, not part of the danger score."
         },
+        "hotdropLabel": "Hotdrop hints",
+        "hotdropHints": {
+          "cyno": "Cyno",
+          "covert_cyno": "Covert cyno",
+          "black_ops": "Black Ops",
+          "capital": "Capital"
+        },
+        "hotdropUnknown": "Not enough data to tell: {hints}",
         "zkillboard": "zKillboard ↗",
         "sourceNote": "zKillboard statistics, cached for 1 h. Danger score computed by evetools."
       }

@@ -61370,6 +61370,7 @@
                             "recentKills",
                             "topShips",
                             "hints",
+                            "hotdrop",
                             "url"
                         ],
                         "properties": {
@@ -61442,6 +61443,38 @@
                                 "type": "array",
                                 "items": {
                                     "type": "string"
+                                }
+                            },
+                            "hotdrop": {
+                                "type": "object",
+                                "required": [
+                                    "state",
+                                    "retryAfterSeconds",
+                                    "hints",
+                                    "unknownHints"
+                                ],
+                                "properties": {
+                                    "state": {
+                                        "type": "string"
+                                    },
+                                    "retryAfterSeconds": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "hints": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "unknownHints": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
                                 }
                             },
                             "url": {
@@ -61581,6 +61614,7 @@
                                     "recentKills",
                                     "topShips",
                                     "hints",
+                                    "hotdrop",
                                     "url"
                                 ],
                                 "properties": {
@@ -61653,6 +61687,38 @@
                                         "type": "array",
                                         "items": {
                                             "type": "string"
+                                        }
+                                    },
+                                    "hotdrop": {
+                                        "type": "object",
+                                        "required": [
+                                            "state",
+                                            "retryAfterSeconds",
+                                            "hints",
+                                            "unknownHints"
+                                        ],
+                                        "properties": {
+                                            "state": {
+                                                "type": "string"
+                                            },
+                                            "retryAfterSeconds": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "hints": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "unknownHints": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "string"
+                                                }
+                                            }
                                         }
                                     },
                                     "url": {

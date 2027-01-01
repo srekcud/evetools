@@ -12286,6 +12286,12 @@ export type components = {
             };
             zkillboard: {
                 hints: string[];
+                hotdrop: {
+                    hints: string[];
+                    retryAfterSeconds: number | null;
+                    state: string;
+                    unknownHints: string[];
+                };
                 level: string | null;
                 recentKills: number | null;
                 retryAfterSeconds: number | null;
@@ -12328,6 +12334,12 @@ export type components = {
             };
             zkillboard: {
                 hints: string[];
+                hotdrop: {
+                    hints: string[];
+                    retryAfterSeconds: number | null;
+                    state: string;
+                    unknownHints: string[];
+                };
                 level: string | null;
                 recentKills: number | null;
                 retryAfterSeconds: number | null;
