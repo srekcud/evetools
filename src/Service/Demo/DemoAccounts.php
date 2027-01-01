@@ -93,6 +93,11 @@ final readonly class DemoAccounts
         }
         if ($userIds !== []) {
             $this->entityManager->getConnection()->executeStatement(
+                'DELETE FROM industry_projects WHERE owner_id IN (?)',
+                [array_values($userIds)],
+                [ArrayParameterType::STRING],
+            );
+            $this->entityManager->getConnection()->executeStatement(
                 'DELETE FROM users WHERE id IN (?)',
                 [array_values($userIds)],
                 [ArrayParameterType::STRING],
