@@ -9,6 +9,7 @@ final readonly class EftLine
     public function __construct(
         public string $name,
         public EftLineKind $kind,
+        public int $quantity = 1,
     ) {
     }
 }

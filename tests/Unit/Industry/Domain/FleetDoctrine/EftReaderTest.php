@@ -47,8 +47,8 @@ final class EftReaderTest extends TestCase
             [
                 new EftLine('200mm AutoCannon I', EftLineKind::Module),
                 new EftLine('EMP S', EftLineKind::Charge),
-                new EftLine('Warrior I', EftLineKind::Quantity),
-                new EftLine('Nanite Repair Paste', EftLineKind::Quantity),
+                new EftLine('Warrior I', EftLineKind::Quantity, 5),
+                new EftLine('Nanite Repair Paste', EftLineKind::Quantity, 100),
             ],
             $fits[0]->lines,
         );
@@ -72,7 +72,7 @@ final class EftReaderTest extends TestCase
         self::assertSame([$first, $second], [$fits[0]->text, $fits[1]->text]);
         self::assertSame(['Merlin', 'Fit B'], [$fits[1]->hullName, $fits[1]->name]);
         self::assertEquals(
-            [new EftLine('Small Shield Extender II', EftLineKind::Module), new EftLine('Hobgoblin I', EftLineKind::Quantity)],
+            [new EftLine('Small Shield Extender II', EftLineKind::Module), new EftLine('Hobgoblin I', EftLineKind::Quantity, 2)],
             $fits[1]->lines,
         );
     }
@@ -99,7 +99,7 @@ final class EftReaderTest extends TestCase
             [
                 new EftLine('200mm AutoCannon I', EftLineKind::Module),
                 new EftLine('EMP S', EftLineKind::Charge),
-                new EftLine('Warrior I', EftLineKind::Quantity),
+                new EftLine('Warrior I', EftLineKind::Quantity, 5),
             ],
             $fits[0]->lines,
         );
@@ -173,5 +173,39 @@ final class EftReaderTest extends TestCase
         $this->expectException(InvalidEft::class);
 
         EftReader::read("Warrior I x5\n[Rifter, Fit A]\nDamage Control II");
+    }
+
+    public function testAQuantityLineKeepsItsCountAndAModuleLineCountsOne(): void
+    {
+        $fits = EftReader::read("[Rifter, Fit A]\nDamage Control II\nWarrior I x12\n200mm AutoCannon I, EMP S");
+
+        self::assertSame([1, 12, 1, 1], array_map(static fn (EftLine $line): int => $line->quantity, $fits[0]->lines));
+    }
+
+    public function testAQuantityLineOfOneMillionIsReadAndOneOfMoreIsRefused(): void
+    {
+        $fits = EftReader::read("[Rifter, Fit A]\nNanite Repair Paste x1000000");
+
+        self::assertSame(1_000_000, $fits[0]->lines[0]->quantity);
+
+        $this->expectException(InvalidEft::class);
+
+        EftReader::read("[Rifter, Fit A]\nNanite Repair Paste x1000001");
+    }
+
+    public function testStockNeedsListTheHullOnceThenEveryLineWithItsQuantityAndSkipsAZeroQuantity(): void
+    {
+        $fit = EftReader::read("[Rifter, Fit A]\n200mm AutoCannon I, EMP S\n200mm AutoCannon I\nWarrior I x5\nNanite Repair Paste x0")[0];
+
+        self::assertSame(
+            [
+                ['name' => 'Rifter', 'quantity' => 1],
+                ['name' => '200mm AutoCannon I', 'quantity' => 1],
+                ['name' => 'EMP S', 'quantity' => 1],
+                ['name' => '200mm AutoCannon I', 'quantity' => 1],
+                ['name' => 'Warrior I', 'quantity' => 5],
+            ],
+            $fit->stockNeeds(),
+        );
     }
 }
