@@ -23,7 +23,7 @@ use App\State\Provider\Industry\Project\ProjectSourcingDecisionsProvider;
             provider: ProjectSourcingDecisionsProvider::class,
             openapi: new Model\Operation(
                 summary: 'Decide buy or build for each intermediate of the project, from the base materials up',
-                description: 'Returns one row per base material and per intermediate with the build, Jita plus import and capital market options at their delivered cost, the recommended and the chosen option, and the totals of the recalculated plan. The optional buy and build query parameters (comma separated type ids) replace the stored choices for this reading only.',
+                description: 'Returns one row per base material and per intermediate with the build, Jita plus import and capital market options at their delivered cost, the recommended and the chosen option, and the totals of the recalculated plan. The optional buy and build query parameters (comma separated type ids) replace the stored choices for this reading only. The optional slotHourValue query parameter (ISK per slot hour, or realized for the reader\'s own ISK per hour of the last 30 days) adds the value of the slot hours of a build to its cost in the comparison; it is off by default and changes no plan.',
                 tags: ['Group Industry - Sourcing decisions'],
             ),
         ),
@@ -53,4 +53,10 @@ class ProjectSourcingDecisionsResource
      */
     #[ApiProperty(required: true)]
     public array $boughtTypeIds = [];
+
+    #[ApiProperty(required: true, schema: ['type' => ['number', 'null']])]
+    public ?float $slotHourValue = null;
+
+    #[ApiProperty(required: true, schema: ['type' => ['string', 'null'], 'enum' => ['isk_per_hour_unknown', 'isk_per_hour_not_positive', null]])]
+    public ?string $slotHourUnavailableReason = null;
 }

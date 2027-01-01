@@ -7,6 +7,7 @@ namespace App\Service\Industry\SellOrders;
 use App\Entity\User;
 use App\Enum\ProjectStatus;
 use App\Repository\IndustryProjectParticipantRepository;
+use App\Repository\IndustryStockpileTargetRepository;
 use App\Service\Planetary\PlanetaryProductTypes;
 
 class UserSellableProductTypes
@@ -15,6 +16,7 @@ class UserSellableProductTypes
         private readonly IndustryProjectParticipantRepository $participantRepository,
         private readonly ProjectProductTypes $projectProductTypes,
         private readonly PlanetaryProductTypes $planetaryProductTypes,
+        private readonly IndustryStockpileTargetRepository $stockpileTargets,
     ) {
     }
 
@@ -36,6 +38,10 @@ class UserSellableProductTypes
 
         foreach (array_keys($this->planetaryProductTypes->of($user)) as $typeId) {
             $typeIds[$typeId] = $typeId;
+        }
+
+        foreach ($this->stockpileTargets->findByUser($user) as $target) {
+            $typeIds[$target->getTypeId()] = $target->getTypeId();
         }
 
         return array_values($typeIds);

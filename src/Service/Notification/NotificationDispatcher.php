@@ -15,6 +15,7 @@ class NotificationDispatcher
 {
     private const array DISCORD_CATEGORIES = [
         Notification::CATEGORY_PLANETARY,
+        Notification::CATEGORY_INTEL,
         Notification::CATEGORY_STRUCTURE_ALERT,
     ];
 

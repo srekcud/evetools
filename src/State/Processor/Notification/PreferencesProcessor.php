@@ -29,6 +29,7 @@ class PreferencesProcessor implements ProcessorInterface
         Notification::CATEGORY_MINING_OPERATION,
         Notification::CATEGORY_MOON_CHUNK,
         Notification::CATEGORY_DONATION,
+        Notification::CATEGORY_INTEL,
         Notification::CATEGORY_STRUCTURE_ALERT,
     ];
 

@@ -44,6 +44,7 @@ class ProductionOpportunitiesProvider implements ProviderInterface
         $resource->sellShareOfDailyVolume = SellMarketComparison::SELL_SHARE_OF_DAILY_VOLUME;
         $resource->salesFeesKnown = $result->salesFeesKnown;
         $resource->unknownProductCount = $result->unknownProductCount;
+        $resource->charactersToReconnect = $result->charactersToReconnect;
         $resource->rows = array_map($this->rowOf(...), $result->rows);
 
         return $resource;
@@ -111,6 +112,8 @@ class ProductionOpportunitiesProvider implements ProviderInterface
                 $opportunity->missingSkills,
             ),
             'groupHint' => $opportunity->groupHint,
+            'ownOnSale' => $opportunity->ownOnSale,
+            'ownPlannedUnsold' => $opportunity->ownPlannedUnsold,
         ];
     }
 }

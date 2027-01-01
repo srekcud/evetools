@@ -374,7 +374,7 @@ final class ProjectPlanSchema
         'type' => 'object',
         'required' => [
             'total', 'perUnit', 'price', 'installation', 'transport', 'eligible', 'availableQuantity', 'structureId', 'missingData',
-            'perUnitIfSurplusReused', 'coveragePercent',
+            'perUnitIfSurplusReused', 'coveragePercent', 'slotHours', 'slotCost',
         ],
         'properties' => [
             'total' => ['type' => ['number', 'null']],
@@ -388,6 +388,8 @@ final class ProjectPlanSchema
             'missingData' => ProjectViewSchema::MISSING_DATA_LIST,
             'perUnitIfSurplusReused' => ['type' => ['number', 'null']],
             'coveragePercent' => ['type' => ['number', 'null']],
+            'slotHours' => ['type' => ['number', 'null']],
+            'slotCost' => ['type' => ['number', 'null']],
         ],
     ];
 
@@ -535,12 +537,14 @@ final class ProjectPlanSchema
 
     public const array SOURCING_DECISIONS = [
         'type' => ['object', 'null'],
-        'required' => ['id', 'rows', 'totals', 'boughtTypeIds'],
+        'required' => ['id', 'rows', 'totals', 'boughtTypeIds', 'slotHourValue', 'slotHourUnavailableReason'],
         'properties' => [
             'id' => ['type' => 'string'],
             'rows' => ['type' => 'array', 'items' => self::SOURCING_DECISION_ROW],
             'totals' => self::SOURCING_DECISION_TOTALS,
             'boughtTypeIds' => ['type' => 'array', 'items' => ['type' => 'integer']],
+            'slotHourValue' => ['type' => ['number', 'null']],
+            'slotHourUnavailableReason' => ['type' => ['string', 'null'], 'enum' => ['isk_per_hour_unknown', 'isk_per_hour_not_positive', null]],
         ],
     ];
 

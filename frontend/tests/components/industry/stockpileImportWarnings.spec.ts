@@ -39,7 +39,7 @@ const widgetItem: StockpileItemStatus = {
   unitPrice: 1000,
   stockValue: 0,
   deficitCost: 1000,
-  sourceProductTypeId: WIDGET_TYPE_ID,
+  sourceProductTypeId: WIDGET_TYPE_ID, inProduction: 0, onSale: 0,
   locations: [],
 }
 
@@ -66,6 +66,7 @@ function stockpileStatus(importsWithoutPlan: number[], failedProducts: Stockpile
     importsWithoutPlan,
     failedProducts,
     missingPriceTypeIds: [],
+    incomingSources: { runningJobs: false, sellOrders: false, charactersToReconnect: [], jobsWithUnknownOutput: 0 },
   }
 }
 

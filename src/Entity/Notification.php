@@ -24,6 +24,7 @@ class Notification
     public const CATEGORY_MOON_CHUNK = 'moon_chunk';
     public const CATEGORY_SDE_BUILD = 'sde_build';
     public const CATEGORY_DONATION = 'donation';
+    public const CATEGORY_INTEL = 'intel';
     public const CATEGORY_STRUCTURE_ALERT = 'structure_alert';
 
     public const LEVEL_INFO = 'info';

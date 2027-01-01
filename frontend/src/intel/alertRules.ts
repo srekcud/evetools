@@ -23,17 +23,39 @@ export function shouldAlert(
   if (report.status !== 'hostile') {
     return NO_ALERT
   }
-  const lastAlertAt = lastAlertAtBySystem.get(report.system.id)
-  if (lastAlertAt !== undefined && nowMs - lastAlertAt < ALERT_COOLDOWN_MS) {
+  if (isCoolingDown(report, lastAlertAtBySystem, nowMs)) {
     return NO_ALERT
   }
-  const knownJumps = ownCharacterJumps.filter((jumps): jumps is number => jumps !== null)
-  if (knownJumps.length === 0) {
+  const nearest = nearestJumps(ownCharacterJumps)
+  if (nearest === null) {
     return NO_ALERT
   }
-  const nearest = Math.min(...knownJumps)
   return {
     sound: settings.soundEnabled && nearest <= settings.soundThresholdJumps,
     notification: settings.notificationEnabled && nearest <= settings.notificationThresholdJumps,
   }
+}
+
+export function shouldRelayAlert(
+  report: ChannelReport,
+  ownCharacterJumps: readonly (number | null)[],
+  settings: AlertSettings,
+  lastRelayAtBySystem: ReadonlyMap<number, number>,
+  nowMs: number,
+): boolean {
+  if (report.status !== 'hostile' || isCoolingDown(report, lastRelayAtBySystem, nowMs)) {
+    return false
+  }
+  const nearest = nearestJumps(ownCharacterJumps)
+  return nearest !== null && nearest <= settings.notificationThresholdJumps
+}
+
+function isCoolingDown(report: ChannelReport, lastAlertAtBySystem: ReadonlyMap<number, number>, nowMs: number): boolean {
+  const lastAlertAt = lastAlertAtBySystem.get(report.system.id)
+  return lastAlertAt !== undefined && nowMs - lastAlertAt < ALERT_COOLDOWN_MS
+}
+
+function nearestJumps(ownCharacterJumps: readonly (number | null)[]): number | null {
+  const knownJumps = ownCharacterJumps.filter((jumps): jumps is number => jumps !== null)
+  return knownJumps.length === 0 ? null : Math.min(...knownJumps)
 }

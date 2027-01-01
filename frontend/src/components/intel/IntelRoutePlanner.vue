@@ -6,14 +6,14 @@ import IntelCard from '@/components/intel/IntelCard.vue'
 import IntelCheckbox from '@/components/intel/IntelCheckbox.vue'
 import IntelRoutePath from '@/components/intel/IntelRoutePath.vue'
 import IntelSystemPicker from '@/components/intel/IntelSystemPicker.vue'
-import { BUTTON_DEFAULT_CLASS, BUTTON_PRIMARY_CLASS } from '@/components/intel/intelStyles'
+import { BUTTON_DEFAULT_CLASS, BUTTON_PRIMARY_CLASS, FIELD_CLASS } from '@/components/intel/intelStyles'
 import { useOpenWindow } from '@/composables/useOpenWindow'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import type { SolarSystemRef } from '@/intel/intelReportParser'
 import { routeCamps, routeDangerSystemIds, routeReasons, routeTraffic, type RouteCamp, type RouteTraffic } from '@/intel/routeAdvice'
 import { systemsToAvoid } from '@/intel/threats'
 import { useIntelMapStore } from '@/stores/intelMap'
-import type { SolarSystemChoice } from '@/types/intel'
+import { INTEL_ROUTE_PREFERENCES, type IntelRoutePreference, type SolarSystemChoice } from '@/types/intel'
 
 const MAX_AVOIDED_SYSTEMS = 50
 const SECONDS_PER_MINUTE = 60
@@ -33,6 +33,7 @@ const departureOverride = ref<SolarSystemRef | null>(null)
 const destination = ref<SolarSystemRef | null>(null)
 const useBridges = ref(true)
 const avoidFlagged = ref(true)
+const preference = ref<IntelRoutePreference>('shortest')
 const waypointOutcome = ref<'posted' | 'failed' | null>(null)
 
 const departure = computed(() => departureOverride.value ?? props.origin)
@@ -107,7 +108,7 @@ function applyQueryDestination(): void {
 }
 
 watch(
-  () => [departure.value?.id, destination.value?.id, useBridges.value, avoidedIds.value.join(',')] as const,
+  () => [departure.value?.id, destination.value?.id, useBridges.value, preference.value, avoidedIds.value.join(',')] as const,
   () => {
     waypointOutcome.value = null
     if (departure.value === null || destination.value === null) {
@@ -119,6 +120,7 @@ watch(
       toSolarSystemId: destination.value.id,
       useBridges: useBridges.value,
       avoidSolarSystemIds: avoidedIds.value,
+      preference: preference.value,
     })
   },
   { immediate: true },
@@ -144,7 +146,10 @@ watch(() => queryRoute.query.to, applyQueryDestination, { immediate: true })
         <IntelSystemPicker :label="t('intel.route.from')" :selected-name="departure === null ? null : departure.name" @pick="pickDeparture" />
         <IntelSystemPicker :label="t('intel.route.to')" :selected-name="destination === null ? null : destination.name" @pick="pickDestination" />
       </div>
-      <div class="flex flex-wrap gap-x-3.5 gap-y-1.5">
+      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+        <select v-model="preference" :aria-label="t('intel.route.preference.label')" :class="FIELD_CLASS">
+          <option v-for="option in INTEL_ROUTE_PREFERENCES" :key="option" :value="option">{{ t(`intel.route.preference.${option}`) }}</option>
+        </select>
         <IntelCheckbox v-model="useBridges" :label="t('intel.route.useBridges')" />
         <IntelCheckbox v-model="avoidFlagged" :label="t('intel.route.avoidFlagged')" />
       </div>

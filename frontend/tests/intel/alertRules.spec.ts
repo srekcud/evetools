@@ -1,4 +1,4 @@
-import { shouldAlert, type AlertSettings } from '@/intel/alertRules'
+import { shouldAlert, shouldRelayAlert, type AlertSettings } from '@/intel/alertRules'
 import { K7_MDS, MJ_5F9 } from './chatLogFixtures'
 import { MINUTE_MS, NOW_MS, SECOND_MS, reportOf } from './intelFixtures'
 
@@ -39,5 +39,35 @@ describe('alert rules', () => {
     expect(decideAfter(NOW_MS - 61 * SECOND_MS)).toEqual({ sound: true, notification: true })
     expect(decideAfter(NOW_MS - 10 * MINUTE_MS)).toEqual({ sound: true, notification: true })
     expect(decideAfter(NOW_MS - 5 * SECOND_MS, MJ_5F9.id)).toEqual({ sound: true, notification: true })
+  })
+})
+
+describe('remote alert rules', () => {
+  const hostile = reportOf(K7_MDS, 2 * SECOND_MS)
+  const due = (
+    jumps: (number | null)[],
+    lastRelayAtMs?: number,
+    report = hostile,
+    settings: AlertSettings = SETTINGS,
+  ) => shouldRelayAlert(report, jumps, settings, lastRelayAtMs === undefined ? NO_PREVIOUS_ALERT : new Map([[report.system.id, lastRelayAtMs]]), NOW_MS)
+
+  it('relays a hostile report within the notification threshold whatever the local sound and notification switches', () => {
+    expect(due([3])).toBe(true)
+    expect(due([5, 9])).toBe(true)
+    expect(due([6, 7])).toBe(false)
+    expect(due([null])).toBe(false)
+    expect(due([])).toBe(false)
+    expect(due([1], undefined, hostile, { ...SETTINGS, soundEnabled: false, notificationEnabled: false })).toBe(true)
+  })
+
+  it('never relays a clear report', () => {
+    expect(due([0], undefined, reportOf(K7_MDS, 2 * SECOND_MS, { status: 'clear' }))).toBe(false)
+  })
+
+  it('relays at most once per system and per 60 seconds', () => {
+    expect(due([1], NOW_MS - 59 * SECOND_MS)).toBe(false)
+    expect(due([1], NOW_MS - 61 * SECOND_MS)).toBe(true)
+    expect(due([1], NOW_MS - 5 * SECOND_MS, reportOf(MJ_5F9, 2 * SECOND_MS))).toBe(false)
+    expect(shouldRelayAlert(reportOf(MJ_5F9, 2 * SECOND_MS), [1], SETTINGS, new Map([[K7_MDS.id, NOW_MS - 5 * SECOND_MS]]), NOW_MS)).toBe(true)
   })
 })

@@ -48,6 +48,7 @@ export function cardOf(characterId: number, overrides: Partial<PilotCard['zkillb
     corporation: { id: 2001, name: 'Hollow Order' },
     alliance: { id: 3001, name: 'Pale Accord' },
     standing: { state: 'red', value: -10, source: 'alliance', reason: null },
+    profile: { ageDays: 2557, securityStatus: -4.2, recentCorporationCount: 2 },
     zkillboard: {
       state: 'ready',
       retryAfterSeconds: null,
@@ -61,6 +62,24 @@ export function cardOf(characterId: number, overrides: Partial<PilotCard['zkillb
         { shipTypeId: 22456, shipName: 'Sabre', groupName: 'Interdictor', kills: 10 },
       ],
       hints: ['interdictor', 'gate_camp'],
+      hotdrop: { state: 'ready', retryAfterSeconds: null, hints: ['cyno', 'black_ops'], unknownHints: [] },
+      combat: {
+        state: 'ready',
+        retryAfterSeconds: null,
+        killCount: 200,
+        soloPercentage: 12,
+        averageGangSize: 7.4,
+        hourlyKills: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 20, 40, 60, 40, 20, 10, 3, 2, 0],
+        systems: [
+          { solarSystemId: 30000142, solarSystemName: 'Kisogo', kills: 90 },
+          { solarSystemId: 30000144, solarSystemName: 'Perimeter', kills: 60 },
+          { solarSystemId: 30000145, solarSystemName: null, kills: 20 },
+        ],
+        ships: [
+          { shipTypeId: 11965, shipName: 'Loki', kills: 120 },
+          { shipTypeId: 22456, shipName: 'Sabre', kills: 50 },
+        ],
+      },
       url: `https://zkillboard.com/character/${characterId}/`,
       ...overrides,
     },

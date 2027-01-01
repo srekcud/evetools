@@ -376,6 +376,60 @@ class NotificationDispatcherTest extends TestCase
         );
     }
 
+    #[Group('issue-2208')]
+    public function testIntelNotificationIsSentToTheDiscordWebhook(): void
+    {
+        $user = $this->createUserStub();
+        $this->preferenceRepository->method('findByUserAndCategory')->willReturn($this->createPreference(true, false));
+
+        $discordWebhookSender = $this->createMock(DiscordWebhookSender::class);
+        $discordWebhookSender->expects($this->once())
+            ->method('send')
+            ->with($user, 'Hostile in K7-MDS', 'Reported in Fleet intel.');
+
+        $this->dispatcherWith($discordWebhookSender)->dispatch(
+            $user,
+            Notification::CATEGORY_INTEL,
+            Notification::LEVEL_WARNING,
+            'Hostile in K7-MDS',
+            'Reported in Fleet intel.',
+        );
+    }
+
+    #[Group('issue-2208')]
+    public function testDisabledIntelCategoryIsNotSentToTheDiscordWebhook(): void
+    {
+        $user = $this->createUserStub();
+        $this->preferenceRepository->method('findByUserAndCategory')->willReturn($this->createPreference(false, true));
+
+        $discordWebhookSender = $this->createMock(DiscordWebhookSender::class);
+        $discordWebhookSender->expects($this->never())->method('send');
+
+        $this->dispatcherWith($discordWebhookSender)->dispatch(
+            $user,
+            Notification::CATEGORY_INTEL,
+            Notification::LEVEL_WARNING,
+            'Hostile in K7-MDS',
+            'Reported in Fleet intel.',
+        );
+    }
+
+    #[Group('issue-2208')]
+    public function testIntelNotificationIsSentByWebPushWhenPushIsEnabled(): void
+    {
+        $user = $this->createUserStub();
+        $this->preferenceRepository->method('findByUserAndCategory')->willReturn($this->createPreference(true, true));
+        $this->webPushService->expects($this->once())->method('send');
+
+        $this->dispatcherWith($this->createStub(DiscordWebhookSender::class))->dispatch(
+            $user,
+            Notification::CATEGORY_INTEL,
+            Notification::LEVEL_WARNING,
+            'Hostile in K7-MDS',
+            'Reported in Fleet intel.',
+        );
+    }
+
     #[Group('issue-1392')]
     public function testDiscordWebhookFailureDoesNotPreventNotificationAndIsLoggedWithoutTheUrl(): void
     {

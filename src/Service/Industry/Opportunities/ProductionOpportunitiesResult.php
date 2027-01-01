@@ -8,6 +8,7 @@ final readonly class ProductionOpportunitiesResult
 {
     /**
      * @param list<ProductionOpportunity> $rows
+     * @param list<string> $charactersToReconnect characters whose sell orders cannot be read
      */
     public function __construct(
         public ?int $capitalCap,
@@ -16,6 +17,7 @@ final readonly class ProductionOpportunitiesResult
         public bool $salesFeesKnown,
         public int $unknownProductCount,
         public array $rows,
+        public array $charactersToReconnect,
     ) {
     }
 }

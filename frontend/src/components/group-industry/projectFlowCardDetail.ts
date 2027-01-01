@@ -1,4 +1,4 @@
-import type { BomItem, GroupContribution, MaterialSourcingRow, PlanningJob, ProjectInventionProduct, ProjectLineBlueprint, ProjectPlanning, ProjectSellOrder, ResearchRow, SellForecastProduct, SourcingDecisions, SourcingRow, StructureHealthRow } from '@/stores/group-industry/types'
+import type { BomItem, GroupContribution, MaterialSourcingRow, PlanningJob, ProjectInventionProduct, ProjectLineBlueprint, ProjectPlanning, ProjectSellOrder, ResearchRow, SellForecastProduct, SetupSourcingChoice, SourcingDecisions, SourcingRow, StructureHealthRow } from '@/stores/group-industry/types'
 import { lineOfTypes, type FlowCard, type FlowCardState } from './projectFlow'
 import { optionTotalOf } from './projectStartupChoices'
 
@@ -167,12 +167,19 @@ export function sourcingRowOfDecisions(decisions: SourcingDecisions | null, proj
   return row === undefined || row.stage === 'base' ? undefined : row
 }
 
+function comparableTotalOf(row: SourcingRow, choice: SetupSourcingChoice): number | null {
+  const total = optionTotalOf(row, choice)
+  const slotCost = row.options[choice]?.slotCost ?? null
+  if (total === null) return null
+  return slotCost === null ? total : total + slotCost
+}
+
 export function sourcingComparisonOf(row: SourcingRow): SourcingComparison {
   const { chosen, recommended } = row
   if (chosen === null || recommended === null) return { state: 'none' }
   if (chosen === recommended) return { state: 'onRecommended' }
-  const chosenTotal = optionTotalOf(row, chosen)
-  const recommendedTotal = optionTotalOf(row, recommended)
+  const chosenTotal = comparableTotalOf(row, chosen)
+  const recommendedTotal = comparableTotalOf(row, recommended)
   return { state: 'off', gap: chosenTotal === null || recommendedTotal === null ? null : chosenTotal - recommendedTotal }
 }
 

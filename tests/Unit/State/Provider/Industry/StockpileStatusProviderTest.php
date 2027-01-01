@@ -11,11 +11,15 @@ use App\Entity\IndustryStockpileTarget;
 use App\Entity\User;
 use App\Industry\Application\ProductionPlanning;
 use App\Repository\CachedAssetRepository;
+use App\Repository\CachedCharacterOrderRepository;
+use App\Repository\CachedIndustryJobRepository;
 use App\Repository\IndustryStockpileImportRepository;
 use App\Repository\IndustryStockpileTargetRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\IndustryBlacklistService;
+use App\Service\Industry\SellOrders\ProjectSellOrdersReader;
+use App\Service\Industry\Stock\IncomingStockReader;
 use App\Service\Industry\StockpileService;
 use App\Service\Industry\StockpileStartingStockReducer;
 use App\Service\JitaMarketService;
@@ -33,6 +37,8 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use App\Tests\Unit\Service\Industry\ProducerOfStub;
 
@@ -50,6 +56,7 @@ final class StockpileStatusProviderTest extends TestCase
 
     private Security $security;
     private StockpileStatusProvider $provider;
+    private RequestStack $requestStack;
     private array $targets = [];
     private array $imports = [];
     private array $jitaPrices = [34 => 4.0, 35 => 9.5];
@@ -82,6 +89,13 @@ final class StockpileStatusProviderTest extends TestCase
         $importRepository->method('findByUserInCreationOrder')->willReturnCallback(fn (): array => $this->imports);
 
         $this->security = $this->createStub(Security::class);
+        $this->requestStack = new RequestStack();
+        $incomingStockReader = new IncomingStockReader(
+            $this->createStub(CachedIndustryJobRepository::class),
+            $this->createStub(CachedCharacterOrderRepository::class),
+            $productRepository,
+            $this->createStub(ProjectSellOrdersReader::class),
+        );
         $this->provider = new StockpileStatusProvider(new AuthenticatedUser($this->security), new StockpileService(
             $targetRepository,
             $this->personalStockReaderOn($assetRepository),
@@ -93,7 +107,7 @@ final class StockpileStatusProviderTest extends TestCase
             $importRepository,
             new StockpileStartingStockReducer($productionPlanning, $userStructures, $productRepository, new NullLogger(), $this->createStub(IndustryBlacklistService::class)),
             $this->createStub(IndustryBlacklistService::class),
-        ));
+        ), $incomingStockReader, $this->requestStack);
     }
 
     public function testExposesTheStockpileStatusOfTheConnectedPilot(): void
@@ -117,6 +131,8 @@ final class StockpileStatusProviderTest extends TestCase
             'deficitCost' => 2400.0,
             'stage' => 'raw_material',
             'sourceProductTypeId' => 4051,
+            'inProduction' => 0,
+            'onSale' => 0,
             'locations' => [],
             'suggestedProjectRuns' => null,
         ];
@@ -206,6 +222,34 @@ final class StockpileStatusProviderTest extends TestCase
         $resource = $this->provider->provide(new Get());
 
         self::assertSame(['stockValue' => null, 'deficitCost' => null], $resource->priceSources);
+    }
+
+    #[Group('issue-2216')]
+    public function testCountsNoIncomingSourceWithoutTheQueryParameters(): void
+    {
+        $this->security->method('getUser')->willReturn($this->createMock(User::class));
+        $this->requestStack->push(new Request());
+
+        $resource = $this->provider->provide(new Get());
+
+        self::assertSame(
+            ['runningJobs' => false, 'sellOrders' => false, 'charactersToReconnect' => [], 'jobsWithUnknownOutput' => 0],
+            $resource->incomingSources,
+        );
+    }
+
+    #[Group('issue-2216')]
+    public function testReportsTheIncomingSourcesAskedByTheQueryParameters(): void
+    {
+        $this->security->method('getUser')->willReturn($this->createMock(User::class));
+        $this->requestStack->push(new Request(['runningJobs' => '1', 'sellOrders' => '1']));
+
+        $resource = $this->provider->provide(new Get());
+
+        self::assertSame(
+            ['runningJobs' => true, 'sellOrders' => true, 'charactersToReconnect' => [], 'jobsWithUnknownOutput' => 0],
+            $resource->incomingSources,
+        );
     }
 
     public function testExposesTheRemainingTargetEqualToTheTargetQuantityAndNoImportWarningWithoutReduction(): void

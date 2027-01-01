@@ -46,6 +46,7 @@ final readonly class IntelPilotCardProvider implements ProviderInterface
         $card->corporation = $pilotCard['corporation'];
         $card->alliance = $pilotCard['alliance'];
         $card->standing = $pilotCard['standing'];
+        $card->profile = $pilotCard['profile'];
         $card->zkillboard = $pilotCard['zkillboard'];
 
         return $card;

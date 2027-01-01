@@ -63,7 +63,7 @@ final class NotificationPreferencesApiTest extends WebTestCase
         $preferences = $this->responseJson()['preferences'];
         $categories = array_column($preferences, 'category');
         sort($categories);
-        self::assertSame(['donation', 'escalation', 'esi', 'industry', 'mining_operation', 'moon_chunk', 'planetary', 'price', 'structure_alert'], $categories);
+        self::assertSame(['donation', 'escalation', 'esi', 'industry', 'intel', 'mining_operation', 'moon_chunk', 'planetary', 'price', 'structure_alert'], $categories);
         $moonChunk = array_values(array_filter($preferences, static fn (array $preference): bool => $preference['category'] === 'moon_chunk'))[0];
         self::assertSame([false, false], [$moonChunk['enabled'], $moonChunk['pushEnabled']]);
         self::assertArrayHasKey('thresholdMinutes', $moonChunk);
