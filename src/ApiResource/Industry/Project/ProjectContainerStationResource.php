@@ -17,7 +17,7 @@ use App\State\Provider\Industry\Project\ProjectContainerStationsProvider;
 
 #[ApiResource(
     shortName: 'ProjectContainerStation',
-    description: 'Station of the plan of a project with its project container or the name proposed for one, and whether it awaits one',
+    description: 'Station of the plan of a project with its project container or the names proposed for one, and whether it awaits one',
     operations: [
         new GetCollection(
             uriTemplate: '/industry/projects/{projectId}/container-stations',
@@ -28,7 +28,7 @@ use App\State\Provider\Industry\Project\ProjectContainerStationsProvider;
             paginationEnabled: false,
             openapi: new Model\Operation(
                 summary: 'List the stations of the plan with their project container',
-                description: 'Returns one entry per station of the plan: its project container, or the name proposed for one',
+                description: 'Returns one entry per station of the plan: its project container, or the names proposed for one',
                 tags: ['Group Industry - Containers'],
             ),
         ),
