@@ -208,7 +208,7 @@ function seenAt(at: number): string {
             <i class="block w-full" :class="kills === 0 ? 'bg-white/10' : 'bg-slate-300'" :style="{ height: `${kills === 0 ? MINIMUM_BAR_PERCENT : hourBarPercent(kills)}%` }"></i>
           </li>
         </ol>
-        <div class="mt-0.5 flex justify-between font-mono text-[11px] text-slate-500" aria-hidden="true">
+        <div class="mt-0.5 flex justify-between font-mono text-xs text-slate-500" aria-hidden="true">
           <span v-for="hour in HOUR_LABELS" :key="hour">{{ hour }}</span>
         </div>
         <div class="mt-2 grid grid-cols-2 gap-3">
