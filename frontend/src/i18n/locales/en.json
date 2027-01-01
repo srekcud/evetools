@@ -8251,6 +8251,8 @@
       "includingBridges": "including {count} bridge | including {count} bridge | including {count} bridges",
       "reason": "passes through {system}: {count} hostile {minutes} min ago | passes through {system}: {count} hostile {minutes} min ago | passes through {system}: {count} hostiles {minutes} min ago",
       "reasonUnknownCount": "passes through {system}: hostiles {minutes} min ago",
+      "traffic": "{system}: last hour, {ships} ships and {pods} pods killed, {jumps} jumps",
+      "trafficUnknown": "Kills and jumps of the last hour are unknown: the EVE API did not answer.",
       "avoids": "avoids {systems}",
       "post": "Set the route in game",
       "reverse": "Reverse",

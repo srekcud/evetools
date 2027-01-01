@@ -8251,6 +8251,8 @@
       "includingBridges": "dont {count} pont | dont {count} pont | dont {count} ponts",
       "reason": "passe par {system} : {count} hostile il y a {minutes} min | passe par {system} : {count} hostile il y a {minutes} min | passe par {system} : {count} hostiles il y a {minutes} min",
       "reasonUnknownCount": "passe par {system} : hostiles il y a {minutes} min",
+      "traffic": "{system} : dernière heure, {ships} vaisseaux et {pods} capsules détruits, {jumps} sauts",
+      "trafficUnknown": "Les kills et les sauts de la dernière heure sont inconnus : l'API EVE n'a pas répondu.",
       "avoids": "évite {systems}",
       "post": "Poser la route en jeu",
       "reverse": "Inverser",

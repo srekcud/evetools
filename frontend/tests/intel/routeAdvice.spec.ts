@@ -1,4 +1,4 @@
-import { routeReasons } from '@/intel/routeAdvice'
+import { routeReasons, routeTraffic } from '@/intel/routeAdvice'
 import { MINUTE_MS, NOW_MS, reportOf } from './intelFixtures'
 
 function systemOf(id: number) {
@@ -23,5 +23,27 @@ describe('route advice', () => {
       { solarSystemId: 40004, hostileCount: null, ageSeconds: 840 },
     ])
     expect(routeReasons(path, [], NOW_MS)).toEqual([])
+  })
+})
+
+function statOf(solarSystemId: number, shipKills: number, podKills: number, jumps: number) {
+  return { solarSystemId, shipKills, podKills, npcKills: 0, jumps }
+}
+
+describe('route traffic', () => {
+  it('lists the intermediate systems with ship or pod kills in the last hour, in path order, with their figures', () => {
+    const path = [40001, 40002, 40003, 40004, 40005]
+    const stats = [statOf(40001, 9, 9, 90), statOf(40002, 0, 0, 12), statOf(40003, 3, 0, 41), statOf(40004, 0, 2, 7), statOf(40005, 5, 5, 50), statOf(40009, 8, 8, 80)]
+
+    expect(routeTraffic(path, stats)).toEqual([
+      { solarSystemId: 40003, shipKills: 3, podKills: 0, jumps: 41 },
+      { solarSystemId: 40004, shipKills: 0, podKills: 2, jumps: 7 },
+    ])
+  })
+
+  it('shows nothing for a quiet route, for a system absent from the stats and for a route without intermediate system', () => {
+    expect(routeTraffic([40001, 40002, 40003], [statOf(40002, 0, 0, 30)])).toEqual([])
+    expect(routeTraffic([40001, 40002, 40003], [])).toEqual([])
+    expect(routeTraffic([40001, 40002], [statOf(40001, 4, 4, 4), statOf(40002, 4, 4, 4)])).toEqual([])
   })
 })
