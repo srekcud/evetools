@@ -61371,6 +61371,7 @@
                             "topShips",
                             "hints",
                             "hotdrop",
+                            "combat",
                             "url"
                         ],
                         "properties": {
@@ -61473,6 +61474,104 @@
                                         "type": "array",
                                         "items": {
                                             "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "combat": {
+                                "type": "object",
+                                "required": [
+                                    "state",
+                                    "retryAfterSeconds",
+                                    "killCount",
+                                    "soloPercentage",
+                                    "averageGangSize",
+                                    "hourlyKills",
+                                    "systems",
+                                    "ships"
+                                ],
+                                "properties": {
+                                    "state": {
+                                        "type": "string"
+                                    },
+                                    "retryAfterSeconds": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "killCount": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "soloPercentage": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "averageGangSize": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "hourlyKills": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "systems": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "solarSystemId",
+                                                "solarSystemName",
+                                                "kills"
+                                            ],
+                                            "properties": {
+                                                "solarSystemId": {
+                                                    "type": "integer"
+                                                },
+                                                "solarSystemName": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "kills": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "ships": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "shipTypeId",
+                                                "shipName",
+                                                "kills"
+                                            ],
+                                            "properties": {
+                                                "shipTypeId": {
+                                                    "type": "integer"
+                                                },
+                                                "shipName": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "kills": {
+                                                    "type": "integer"
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -61615,6 +61714,7 @@
                                     "topShips",
                                     "hints",
                                     "hotdrop",
+                                    "combat",
                                     "url"
                                 ],
                                 "properties": {
@@ -61717,6 +61817,104 @@
                                                 "type": "array",
                                                 "items": {
                                                     "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "combat": {
+                                        "type": "object",
+                                        "required": [
+                                            "state",
+                                            "retryAfterSeconds",
+                                            "killCount",
+                                            "soloPercentage",
+                                            "averageGangSize",
+                                            "hourlyKills",
+                                            "systems",
+                                            "ships"
+                                        ],
+                                        "properties": {
+                                            "state": {
+                                                "type": "string"
+                                            },
+                                            "retryAfterSeconds": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "killCount": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "soloPercentage": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "averageGangSize": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
+                                            "hourlyKills": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "systems": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "solarSystemId",
+                                                        "solarSystemName",
+                                                        "kills"
+                                                    ],
+                                                    "properties": {
+                                                        "solarSystemId": {
+                                                            "type": "integer"
+                                                        },
+                                                        "solarSystemName": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "kills": {
+                                                            "type": "integer"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "ships": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "shipTypeId",
+                                                        "shipName",
+                                                        "kills"
+                                                    ],
+                                                    "properties": {
+                                                        "shipTypeId": {
+                                                            "type": "integer"
+                                                        },
+                                                        "shipName": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "kills": {
+                                                            "type": "integer"
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }

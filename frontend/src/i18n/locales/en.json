@@ -8364,6 +8364,16 @@
           "capital": "Capital"
         },
         "hotdropUnknown": "Not enough data to tell: {hints}",
+        "combatTitle": "Combat profile",
+        "combatSolo": "Solo share",
+        "combatGang": "Average gang",
+        "combatKills": "Kills read",
+        "combatHours": "Activity hours (UTC)",
+        "combatHourKills": "{hour}:00 UTC: {count} kills | {hour}:00 UTC: {count} kill | {hour}:00 UTC: {count} kills",
+        "combatSystems": "Recent systems",
+        "combatShips": "Recent ships",
+        "combatUnknown": "Combat profile unknown: at least {count} kills must be read.",
+        "combatNote": "Computed by evetools from the pilot's latest zKillboard kills (200 at most), cached for 1 h. A pilot who does not kill has no hours.",
         "zkillboard": "zKillboard ↗",
         "sourceNote": "zKillboard statistics, cached for 1 h. Danger score computed by evetools."
       }

@@ -12285,6 +12285,24 @@ export type components = {
                 value: number | null;
             };
             zkillboard: {
+                combat: {
+                    averageGangSize: number | null;
+                    hourlyKills: number[];
+                    killCount: number | null;
+                    retryAfterSeconds: number | null;
+                    ships: {
+                        kills: number;
+                        shipName: string | null;
+                        shipTypeId: number;
+                    }[];
+                    soloPercentage: number | null;
+                    state: string;
+                    systems: {
+                        kills: number;
+                        solarSystemId: number;
+                        solarSystemName: string | null;
+                    }[];
+                };
                 hints: string[];
                 hotdrop: {
                     hints: string[];
@@ -12333,6 +12351,24 @@ export type components = {
                 value: number | null;
             };
             zkillboard: {
+                combat: {
+                    averageGangSize: number | null;
+                    hourlyKills: number[];
+                    killCount: number | null;
+                    retryAfterSeconds: number | null;
+                    ships: {
+                        kills: number;
+                        shipName: string | null;
+                        shipTypeId: number;
+                    }[];
+                    soloPercentage: number | null;
+                    state: string;
+                    systems: {
+                        kills: number;
+                        solarSystemId: number;
+                        solarSystemName: string | null;
+                    }[];
+                };
                 hints: string[];
                 hotdrop: {
                     hints: string[];

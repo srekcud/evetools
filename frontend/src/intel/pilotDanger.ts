@@ -41,6 +41,29 @@ export type PilotHotdrop = {
   unknownHints: PilotHotdropHint[]
 }
 
+export type PilotCombatSystem = {
+  solarSystemId: number
+  solarSystemName: string | null
+  kills: number
+}
+
+export type PilotCombatShip = {
+  shipTypeId: number
+  shipName: string | null
+  kills: number
+}
+
+export type PilotCombat = {
+  state: 'ready' | 'unknown' | 'unavailable'
+  retryAfterSeconds: number | null
+  killCount: number | null
+  soloPercentage: number | null
+  averageGangSize: number | null
+  hourlyKills: number[]
+  systems: PilotCombatSystem[]
+  ships: PilotCombatShip[]
+}
+
 export type PilotCard = {
   characterId: number
   name: string
@@ -59,6 +82,7 @@ export type PilotCard = {
     topShips: PilotCardShip[]
     hints: PilotHint[]
     hotdrop: PilotHotdrop
+    combat: PilotCombat
     url: string
   }
 }
