@@ -20702,6 +20702,24 @@
                         "explode": true
                     },
                     {
+                        "name": "preference",
+                        "in": "query",
+                        "description": "Route kept beside the plain shortest one: shortest, safer (fewest low sec and null sec systems) or avoidHighSec",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "shortest",
+                                "safer",
+                                "avoidHighSec"
+                            ],
+                            "default": "shortest"
+                        },
+                        "style": "form",
+                        "explode": true
+                    },
+                    {
                         "name": "avoid",
                         "in": "query",
                         "description": "Comma separated solar system ids, at most 50",

@@ -12,7 +12,7 @@ Les logs de chat EVE sont lus dans le navigateur (File System Access, Chrome/Edg
 | Rôle | Classe |
 |---|---|
 | Sauts et chemins (stargates + ponts frais de l'alliance du personnage principal) | `Service/Intel/ShortestJumps`, `UserJumpDistances` (`adjacencyListFor`, `routeBetween`) |
-| Liens de carte, route avec systèmes évités | `IntelLinks`, `IntelRoutePlanner` |
+| Liens de carte, route avec systèmes évités et préférence (`shortest`, `safer`, `avoidHighSec`, paramètre `preference` de `/intel/route` ; `shortest` reste le plus court pur, `retained` applique préférence et évitements ; haute sécu = sécurité vraie >= 0.45, coût pondéré par `WeightedJumps`) | `IntelLinks`, `IntelRoutePlanner`, `RoutePreference`, `WeightedJumps`, `MapSolarSystemRepository::findHighSecuritySolarSystemIds` |
 | Péremption d'un pont (7 jours) | `IntelBridgeStaleness` |
 | Stats ESI de la dernière heure (kills, sauts) | `IntelSystemStatsReader` |
 | Pilotes : noms vers corporation et alliance | `IntelPilotResolver` (cache 1 h par nom) |

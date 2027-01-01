@@ -33265,6 +33265,8 @@ export interface operations {
                 /** @description Comma separated solar system ids, at most 50 */
                 avoid?: string;
                 fromSolarSystemId: number;
+                /** @description Route kept beside the plain shortest one: shortest, safer (fewest low sec and null sec systems) or avoidHighSec */
+                preference?: "shortest" | "safer" | "avoidHighSec";
                 toSolarSystemId: number;
                 useBridges?: 0 | 1;
             };

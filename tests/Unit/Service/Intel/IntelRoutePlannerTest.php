@@ -9,6 +9,7 @@ use App\Entity\Character;
 use App\Entity\User;
 use App\Repository\AnsiblexJumpGateRepository;
 use App\Repository\Sde\MapSolarSystemJumpRepository;
+use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\Intel\IntelRoutePlanner;
 use App\Service\Intel\UserJumpDistances;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -110,6 +111,9 @@ final class IntelRoutePlannerTest extends TestCase
         $gates = $this->createStub(AnsiblexJumpGateRepository::class);
         $gates->method('getAdjacencyList')->willReturn($gateGraph);
 
-        return new IntelRoutePlanner(new UserJumpDistances($stargates, $gates, new MockClock(self::NOW)));
+        $solarSystems = $this->createStub(MapSolarSystemRepository::class);
+        $solarSystems->method('findHighSecuritySolarSystemIds')->willReturn([]);
+
+        return new IntelRoutePlanner(new UserJumpDistances($stargates, $gates, new MockClock(self::NOW)), $solarSystems);
     }
 }

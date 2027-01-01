@@ -8242,6 +8242,12 @@
       "to": "Arrivée",
       "useBridges": "Utiliser les ponts",
       "avoidFlagged": "Éviter les systèmes signalés",
+      "preference": {
+        "label": "Préférence de route",
+        "shortest": "Plus court",
+        "safer": "Plus sûr",
+        "avoidHighSec": "Éviter la haute sécurité"
+      },
       "noDeparture": "Choisissez un système de départ ou localisez un de vos personnages.",
       "pickDestination": "Choisissez une arrivée.",
       "loading": "Calcul de l'itinéraire...",

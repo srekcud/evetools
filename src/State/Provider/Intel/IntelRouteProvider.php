@@ -11,6 +11,7 @@ use App\Dto\Intel\RoutePath;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Intel\IntelRoutePlanner;
+use App\Service\Intel\RoutePreference;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -36,7 +37,9 @@ final readonly class IntelRouteProvider implements ProviderInterface
         $useBridges = IntelQueryParameters::flag($query, 'useBridges', true);
         $avoid = IntelQueryParameters::positiveIntList($query, 'avoid', self::MAXIMUM_AVOIDED_SYSTEMS);
 
-        $plan = $this->routePlanner->plan($user, $from, $to, $useBridges, $avoid);
+        $preference = IntelQueryParameters::choice($query, 'preference', RoutePreference::class, RoutePreference::Shortest);
+
+        $plan = $this->routePlanner->plan($user, $from, $to, $useBridges, $avoid, $preference);
 
         $solarSystemIds = [$from, $to, ...($plan->shortest->systems ?? []), ...($plan->retained->systems ?? [])];
         $solarSystems = $this->solarSystemRepository->findWithRegionBySolarSystemIds(array_values(array_unique($solarSystemIds)));
