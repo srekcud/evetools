@@ -30857,6 +30857,76 @@
                 ]
             }
         },
+        "/api/mining/corporation-structures": {
+            "get": {
+                "operationId": "api_miningcorporation-structures_get",
+                "tags": [
+                    "MiningCorporationStructures"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "MiningCorporationStructures resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MiningCorporationStructures.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MiningCorporationStructures"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves a MiningCorporationStructures resource.",
+                "description": "Retrieves a MiningCorporationStructures resource.",
+                "parameters": []
+            }
+        },
         "/api/mining/valuation-profile": {
             "get": {
                 "operationId": "api_miningvaluation-profile_get",
@@ -66050,6 +66120,91 @@
                     }
                 ],
                 "description": "Boost ships of a mining operation and the compressors they can mount, read from the SDE"
+            },
+            "MiningCorporationStructures": {
+                "type": "object",
+                "properties": {
+                    "corporations": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "access": {
+                                    "type": "string"
+                                },
+                                "corporationId": {
+                                    "type": "integer"
+                                },
+                                "lastSuccessAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "structures": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "additionalProperties": {}
+                                    }
+                                }
+                            },
+                            "required": [
+                                "access",
+                                "corporationId",
+                                "lastSuccessAt",
+                                "structures"
+                            ],
+                            "additionalProperties": false
+                        }
+                    }
+                }
+            },
+            "MiningCorporationStructures.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "corporations": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "access": {
+                                            "type": "string"
+                                        },
+                                        "corporationId": {
+                                            "type": "integer"
+                                        },
+                                        "lastSuccessAt": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "structures": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "additionalProperties": {}
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "access",
+                                        "corporationId",
+                                        "lastSuccessAt",
+                                        "structures"
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            }
+                        }
+                    }
+                ]
             },
             "MiningDailyStatsResource": {
                 "type": "object",
@@ -107517,6 +107672,10 @@
         {
             "name": "Mining",
             "description": "Whether a character of the user holds the corporation role a feature needs, and who was checked"
+        },
+        {
+            "name": "MiningCorporationStructures",
+            "description": "Resource 'MiningCorporationStructures' operations."
         },
         {
             "name": "FollowedRefinery",

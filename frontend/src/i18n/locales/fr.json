@@ -4058,13 +4058,14 @@
       "price": "Alertes prix",
       "mining_operation": "Opérations de minage",
       "moon_chunk": "Chunks lunaires",
+      "structure_fuel": "Carburant des structures",
       "donation": "Dons reçus",
       "intel": "Alertes Intel",
       "sde_build": "Build SDE"
     },
     "discord": {
       "title": "Discord",
-      "help": "L'URL du webhook est un secret : elle est chiffrée et ne s'affiche plus jamais. Seules les alertes d'industrie planétaire et les alertes Intel sont envoyées sur Discord.",
+      "help": "L'URL du webhook est un secret : elle est chiffrée et ne s'affiche plus jamais. Seules les alertes d'industrie planétaire, de carburant des structures et Intel sont envoyées sur Discord.",
       "urlLabel": "URL du webhook",
       "configured": "Configuré",
       "notConfigured": "Non configuré",
@@ -6965,15 +6966,40 @@
     "tabs": {
       "operations": "Opérations",
       "moons": "Lunes",
+      "structures": "Structures",
       "sites": "Sites",
       "oreValue": "Valeur du minerai",
       "myMining": "Mon minage"
     },
     "pages": {
       "moons": "Lunes",
+      "structures": "Structures",
       "sites": "Sites de minage",
       "oreValue": "Valeur du minerai",
       "myMining": "Mon minage"
+    },
+    "structures": {
+      "title": "Carburant des structures",
+      "subtitle": "Carburant et services des structures de la corporation, tels que lus à la dernière synchro des extractions. Les heures sont en heure EVE (UTC).",
+      "loadError": "Impossible de charger les structures.",
+      "corporation": "Corporation {id}",
+      "lastRead": "dernière lecture réussie",
+      "empty": "Aucune structure",
+      "fuelDays": "{days} j",
+      "columns": {
+        "name": "Structure",
+        "type": "Type",
+        "system": "Système",
+        "fuel": "Carburant",
+        "health": "État",
+        "offlineServices": "Services hors ligne"
+      },
+      "health": {
+        "ok": "OK",
+        "low-fuel": "Carburant bas",
+        "offline-service": "Service hors ligne",
+        "unknown": "Inconnu"
+      }
     },
     "moons": {
       "tabs": {

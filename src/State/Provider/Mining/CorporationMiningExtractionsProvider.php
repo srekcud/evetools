@@ -12,13 +12,13 @@ use App\Entity\CorporationMiningSyncState;
 use App\Entity\MiningOperation;
 use App\Entity\MoonRefineryFollow;
 use App\Entity\User;
-use App\Enum\CorporationMiningSyncFailure;
 use App\Enum\MoonChunkStatus;
 use App\Repository\CorporationMiningExtractionRepository;
 use App\Repository\CorporationMiningSyncStateRepository;
 use App\Repository\MiningOperationRepository;
 use App\Repository\MoonRefineryFollowRepository;
 use App\Service\Account\AuthenticatedUser;
+use App\Service\Mining\CorporationMiningSyncAccess;
 use App\Service\MiningOperation\PersistedUuid;
 use App\Service\MoonChunk\MoonChunkValueReader;
 use Symfony\Component\Clock\ClockInterface;
@@ -38,6 +38,7 @@ final readonly class CorporationMiningExtractionsProvider implements ProviderInt
         private MiningOperationRepository $operationRepository,
         private ClockInterface $clock,
         private MoonChunkValueReader $chunkValueReader,
+        private CorporationMiningSyncAccess $syncAccess,
     ) {
     }
 
@@ -104,7 +105,7 @@ final readonly class CorporationMiningExtractionsProvider implements ProviderInt
 
         return [
             'corporationId' => $corporationId,
-            'access' => $this->access($state),
+            'access' => $this->syncAccess->of($state),
             'lastSuccessAt' => $this->formatTime($state?->getLastSuccessAt()),
             'followedStructureIds' => $this->followedStructureIds($user, $corporationId),
             'extractions' => array_map(
@@ -123,20 +124,6 @@ final readonly class CorporationMiningExtractionsProvider implements ProviderInt
             static fn (MoonRefineryFollow $follow): int => $follow->getStructureId(),
             $this->followRepository->findBy(['user' => $user, 'corporationId' => $corporationId]),
         );
-    }
-
-    private function access(?CorporationMiningSyncState $state): string
-    {
-        if ($state === null) {
-            return 'never_synced';
-        }
-
-        return match ($state->getLastFailure()) {
-            null => 'ok',
-            CorporationMiningSyncFailure::NoStationManagerToken => 'denied',
-            CorporationMiningSyncFailure::ReconnectRequired => 'reconnect',
-            CorporationMiningSyncFailure::EsiError => 'error',
-        };
     }
 
     /**

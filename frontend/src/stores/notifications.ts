@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { apiRequest } from '@/services/api'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 
-export type NotificationCategory = 'planetary' | 'industry' | 'escalation' | 'esi' | 'price' | 'mining_operation' | 'moon_chunk' | 'sde_build' | 'donation' | 'intel'
+export type NotificationCategory = 'planetary' | 'industry' | 'escalation' | 'esi' | 'price' | 'mining_operation' | 'moon_chunk' | 'structure_fuel' | 'sde_build' | 'donation' | 'intel'
 export type NotificationLevel = 'info' | 'success' | 'warning' | 'error' | 'critical'
 
 export interface AppNotification {

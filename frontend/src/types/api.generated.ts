@@ -6131,6 +6131,26 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/mining/corporation-structures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieves a MiningCorporationStructures resource.
+         * @description Retrieves a MiningCorporationStructures resource.
+         */
+        get: operations["api_miningcorporation-structures_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/mining/followed-refineries": {
         parameters: {
             query?: never;
@@ -13444,6 +13464,26 @@ export type components = {
             name: string;
             /** @default 0 */
             typeId: number;
+        };
+        MiningCorporationStructures: {
+            corporations?: {
+                access: string;
+                corporationId: number;
+                lastSuccessAt: string | null;
+                structures: {
+                    [key: string]: unknown;
+                }[];
+            }[];
+        };
+        "MiningCorporationStructures.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            corporations?: {
+                access: string;
+                corporationId: number;
+                lastSuccessAt: string | null;
+                structures: {
+                    [key: string]: unknown;
+                }[];
+            }[];
         };
         MiningDailyStatsResource: {
             date?: string;
@@ -41154,6 +41194,49 @@ export interface operations {
                     "application/json": components["schemas"]["ConstraintViolation"];
                     "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
                     "application/problem+json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    "api_miningcorporation-structures_get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description MiningCorporationStructures resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiningCorporationStructures"];
+                    "application/ld+json": components["schemas"]["MiningCorporationStructures.jsonld"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
                 };
             };
         };

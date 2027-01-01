@@ -23,7 +23,7 @@ describe('sidebar navigation registry', () => {
     expect(allNavEntries.map(module => [module.id, module.route, pagesOf(module).map(page => page.route)])).toEqual([
       ['dashboard', '/dashboard', []],
       ['industry', '/industry', ['/industry', '/industry/todo', '/industry/projects', '/industry/analysis', '/industry/production', '/industry/factory', '/industry/revenue', '/industry/skills', '/industry/hangars']],
-      ['mining', '/mining/operations', ['/mining/operations', '/mining/moons', '/mining/sites', '/mining/ore-value', '/mining/my-mining']],
+      ['mining', '/mining/operations', ['/mining/operations', '/mining/moons', '/mining/structures', '/mining/sites', '/mining/ore-value', '/mining/my-mining']],
       ['pve', '/pve/revenue', ['/pve/revenue', '/pve/escalations']],
       ['intel', '/intel', ['/intel', '/intel/pilots', '/intel/bridges', '/intel/sources']],
       ['planetary', '/planetary', []],

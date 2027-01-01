@@ -314,8 +314,50 @@ class NotificationDispatcherTest extends TestCase
         );
     }
 
+    #[Group('issue-2210')]
+    public function testStructureFuelNotificationIsSentToTheDiscordWebhook(): void
+    {
+        $user = $this->createUserStub();
+        $this->preferenceRepository->method('findByUserAndCategory')->willReturn(null);
+
+        $discordWebhookSender = $this->createMock(DiscordWebhookSender::class);
+        $discordWebhookSender->expects($this->once())
+            ->method('send')
+            ->with($user, 'Structure fuel low', 'Rock Hollow in NOL-M9 has 2.0 days of fuel left.');
+
+        $dispatcher = $this->dispatcherWith($discordWebhookSender);
+
+        $dispatcher->dispatch(
+            $user,
+            Notification::CATEGORY_STRUCTURE_FUEL,
+            Notification::LEVEL_WARNING,
+            'Structure fuel low',
+            'Rock Hollow in NOL-M9 has 2.0 days of fuel left.',
+        );
+    }
+
+    #[Group('issue-2210')]
+    public function testDisabledStructureFuelCategoryIsNotSentToTheDiscordWebhook(): void
+    {
+        $user = $this->createUserStub();
+        $this->preferenceRepository->method('findByUserAndCategory')->willReturn($this->createPreference(false, true));
+        $discordWebhookSender = $this->createMock(DiscordWebhookSender::class);
+        $discordWebhookSender->expects($this->never())->method('send');
+
+        $dispatcher = $this->dispatcherWith($discordWebhookSender);
+
+        $dispatcher->dispatch(
+            $user,
+            Notification::CATEGORY_STRUCTURE_FUEL,
+            Notification::LEVEL_CRITICAL,
+            'Structure out of fuel',
+            'Rock Hollow in NOL-M9 is out of fuel.',
+        );
+    }
+
     #[Group('issue-1392')]
-    public function testNonPlanetaryCategoriesAreNeverSentToTheDiscordWebhook(): void
+    #[Group('issue-2210')]
+    public function testCategoriesOtherThanPlanetaryAndStructureFuelAreNeverSentToTheDiscordWebhook(): void
     {
         $user = $this->createUserStub();
         $this->preferenceRepository->method('findByUserAndCategory')->willReturn(null);

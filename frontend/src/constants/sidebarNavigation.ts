@@ -46,6 +46,7 @@ export const allNavEntries: NavModule[] = [
     pages: [
       { route: '/mining/operations', labelKey: 'miningModule.tabs.operations' },
       { route: '/mining/moons', labelKey: 'miningModule.tabs.moons' },
+      { route: '/mining/structures', labelKey: 'miningModule.tabs.structures' },
       { route: '/mining/sites', labelKey: 'miningModule.tabs.sites' },
       { route: '/mining/ore-value', labelKey: 'miningModule.tabs.oreValue' },
       { route: '/mining/my-mining', labelKey: 'miningModule.tabs.myMining' },
