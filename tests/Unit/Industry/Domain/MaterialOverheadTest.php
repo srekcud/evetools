@@ -52,4 +52,31 @@ final class MaterialOverheadTest extends TestCase
     {
         self::assertSame([], MaterialOverhead::between([self::HULL_PLATE => 10], [self::HULL_PLATE => 10]));
     }
+
+    public function testTheRelativeOverheadDecidesTheOrderNotTheAbsoluteQuantities(): void
+    {
+        $overheads = MaterialOverhead::between(
+            [self::HULL_PLATE => 100, self::NEXUS => 10],
+            [self::HULL_PLATE => 102, self::NEXUS => 11],
+        );
+
+        self::assertEquals([new MaterialOverhead(self::NEXUS, 1, 10), new MaterialOverhead(self::HULL_PLATE, 2, 100)], $overheads);
+    }
+
+    public function testMaterialsWithTheSameRelativeOverheadAreSortedByTypeId(): void
+    {
+        $overheads = MaterialOverhead::between(
+            [self::HULL_PLATE => 20, self::CONDUITS => 10],
+            [self::HULL_PLATE => 22, self::CONDUITS => 11],
+        );
+
+        self::assertEquals([new MaterialOverhead(self::CONDUITS, 1, 10), new MaterialOverhead(self::HULL_PLATE, 2, 20)], $overheads);
+    }
+
+    public function testAMaterialOfTheSplitMissingFromTheBomJobsIsAnError(): void
+    {
+        $this->expectException(\LogicException::class);
+
+        MaterialOverhead::between([self::POWER_CORE => 27], [self::POWER_CORE => 30, self::NEXUS => 5]);
+    }
 }

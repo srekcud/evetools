@@ -39,6 +39,8 @@ final class LaunchSplitOverheadsTest extends TestCase
     private const int TRITANIUM = 34;
     private const int PYERITE = 35;
 
+    private InMemoryUserProductionStructures $structures;
+
     public function testLineSplitOverFreeSlotsAnnouncesTheExtraUnitsOfTheMeRoundingPerJob(): void
     {
         $overhead = $this->overheadOf(10, 1_000, [new LaunchJobGroup('Alpha', 1, 10)], [self::TRITANIUM => 3]);
@@ -63,11 +65,25 @@ final class LaunchSplitOverheadsTest extends TestCase
     public function testLaunchInASingleJobAnnouncesNothing(): void
     {
         self::assertNull($this->overheadOf(10, 1_000, [new LaunchJobGroup('Alpha', 10, 1)], [self::TRITANIUM => 3]));
+        self::assertSame([], $this->structures->requestedUserIds);
     }
 
     public function testSplitNoFinerThanTheBlueprintCapAnnouncesNothing(): void
     {
         self::assertNull($this->overheadOf(10, 5, [new LaunchJobGroup('Alpha', 5, 2)], [self::TRITANIUM => 3]));
+        self::assertSame([], $this->structures->requestedUserIds);
+    }
+
+    public function testProductWithoutRecipeAnnouncesNothing(): void
+    {
+        self::assertNull($this->overheadOf(10, 1_000, [new LaunchJobGroup('Alpha', 1, 10)], [self::TRITANIUM => 3], recipeProduct: self::PRODUCT + 1));
+    }
+
+    public function testEveryListedMaterialCarriesItsName(): void
+    {
+        $overhead = $this->overheadOf(20, 1_000, [new LaunchJobGroup('Alpha', 1, 20)], [self::TRITANIUM => 3, self::PYERITE => 7]);
+
+        self::assertSame([self::TRITANIUM => 'Tritanium', self::PYERITE => 'Pyerite'], array_column($overhead?->materials ?? [], 'typeName', 'typeId'));
     }
 
     public function testSplitWithoutAnyExtraUnitAnnouncesNothing(): void
@@ -84,7 +100,7 @@ final class LaunchSplitOverheadsTest extends TestCase
      * @param list<LaunchJobGroup> $groups
      * @param array<int, int>      $baseQuantities
      */
-    private function overheadOf(int $runs, int $maxRuns, array $groups, array $baseQuantities, ?int $meLevel = 10): ?LaunchSplitOverhead
+    private function overheadOf(int $runs, int $maxRuns, array $groups, array $baseQuantities, ?int $meLevel = 10, ?int $recipeProduct = null): ?LaunchSplitOverhead
     {
         $owner = new User();
         (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::fromString(self::OWNER_ID));
@@ -93,10 +109,11 @@ final class LaunchSplitOverheadsTest extends TestCase
         foreach ($baseQuantities as $typeId => $quantity) {
             $materials[] = new RecipeMaterial($typeId, new Quantity($quantity));
         }
-        $catalog = new InMemoryBlueprintCatalog(new Recipe(self::PRODUCT, ActivityKind::Manufacturing, new OutputPerRun(1), $materials, new Runs($maxRuns), 3_600));
+        $catalog = new InMemoryBlueprintCatalog(new Recipe($recipeProduct ?? self::PRODUCT, ActivityKind::Manufacturing, new OutputPerRun(1), $materials, new Runs($maxRuns), 3_600));
         $types = $this->createStub(InvTypeRepository::class);
-        $types->method('findNamesByTypeIds')->willReturn([self::TRITANIUM => 'Tritanium', self::PYERITE => 'Pyerite']);
-        $jobNeeds = new LaunchedJobNeeds($catalog, new InMemoryUserProductionStructures([self::OWNER_ID => []]), new InMemoryRigCategories());
+        $types->method('findNamesByTypeIds')->willReturnCallback(static fn (array $typeIds): array => array_intersect_key([self::TRITANIUM => 'Tritanium', self::PYERITE => 'Pyerite'], array_flip($typeIds)));
+        $this->structures = new InMemoryUserProductionStructures([self::OWNER_ID => []]);
+        $jobNeeds = new LaunchedJobNeeds($catalog, $this->structures, new InMemoryRigCategories());
 
         return (new LaunchSplitOverheads($catalog, $jobNeeds, $types))->of(new IndustryProject($owner), $line, $runs, $groups);
     }

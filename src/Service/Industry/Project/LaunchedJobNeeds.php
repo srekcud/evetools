@@ -44,7 +44,7 @@ final readonly class LaunchedJobNeeds
             return new LaunchedNeeds([], []);
         }
 
-        $structuresById = $this->structuresOf($project);
+        $structuresById = array_column($this->structures->configuredBy($project->getOwner()->getId()?->toRfc4122() ?? throw new \LogicException('The owner of the project has no identifier.')), null, 'id');
         $needsByLineId = [];
         $materialTypeIdsByUnderivableLineId = [];
         foreach ($launchedLines as $line) {
@@ -54,7 +54,7 @@ final readonly class LaunchedJobNeeds
             }
 
             $lineId = $line->getId()->toRfc4122();
-            $needs = $this->needsOf($line, $recipe, $structuresById, new Runs($line->getRuns() ?? throw new \UnexpectedValueException(\sprintf('Job line %s has no runs.', $lineId))));
+            $needs = $this->needsOf($line, $recipe, $structuresById);
             if (null === $needs) {
                 $materialTypeIdsByUnderivableLineId[$lineId] = array_map(static fn (RecipeMaterial $material): int => $material->typeId, $recipe->materials);
                 continue;
@@ -66,11 +66,11 @@ final readonly class LaunchedJobNeeds
     }
 
     /**
-     * @param list<Runs> $jobRuns
+     * @param list<list<Runs>> $jobRunsLists
      *
-     * @return array<int, int>|null
+     * @return list<array<int, int>>|null materials summed over the jobs of each list, rounded once per job
      */
-    public function ofJobs(IndustryProject $project, IndustryProjectBomLine $line, array $jobRuns): ?array
+    public function ofJobLists(IndustryProject $project, IndustryProjectBomLine $line, array $jobRunsLists): ?array
     {
         $recipe = $this->blueprints->recipeFor($line->getTypeId());
         if (null === $recipe) {
@@ -78,18 +78,22 @@ final readonly class LaunchedJobNeeds
         }
 
         $structuresById = $this->structuresOf($project);
-        $totals = [];
-        foreach ($jobRuns as $runs) {
-            $needs = $this->needsOf($line, $recipe, $structuresById, $runs);
-            if (null === $needs) {
-                return null;
+        $totalsByList = [];
+        foreach ($jobRunsLists as $jobRuns) {
+            $totals = [];
+            foreach ($jobRuns as $runs) {
+                $needs = $this->needsForRuns($line, $recipe, $structuresById, $runs);
+                if (null === $needs) {
+                    return null;
+                }
+                foreach ($needs as $materialTypeId => $quantity) {
+                    $totals[$materialTypeId] = ($totals[$materialTypeId] ?? 0) + $quantity;
+                }
             }
-            foreach ($needs as $materialTypeId => $quantity) {
-                $totals[$materialTypeId] = ($totals[$materialTypeId] ?? 0) + $quantity;
-            }
+            $totalsByList[] = $totals;
         }
 
-        return $totals;
+        return $totalsByList;
     }
 
     /**
@@ -105,7 +109,19 @@ final readonly class LaunchedJobNeeds
      *
      * @return array<int, int>|null
      */
-    private function needsOf(IndustryProjectBomLine $line, Recipe $recipe, array $structuresById, Runs $runs): ?array
+    private function needsOf(IndustryProjectBomLine $line, Recipe $recipe, array $structuresById): ?array
+    {
+        $runs = new Runs($line->getRuns() ?? throw new \UnexpectedValueException(\sprintf('Job line %s has no runs.', $line->getId()->toRfc4122())));
+
+        return $this->needsForRuns($line, $recipe, $structuresById, $runs);
+    }
+
+    /**
+     * @param array<string, ProductionStructure> $structuresById
+     *
+     * @return array<int, int>|null
+     */
+    private function needsForRuns(IndustryProjectBomLine $line, Recipe $recipe, array $structuresById, Runs $runs): ?array
     {
         $isReaction = ActivityKind::Reaction === $recipe->activity;
         $materialEfficiency = $line->getMeLevel();
