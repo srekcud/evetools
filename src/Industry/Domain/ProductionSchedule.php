@@ -67,9 +67,28 @@ final class ProductionSchedule
                 ActivityKind::Reaction->name => array_pad([], max(0, $worker->reactionSlots), $start),
                 self::LABORATORY_POOL => array_pad([], max(0, $worker->laboratorySlots), $start),
             ];
+            foreach ($worker->heldSlots as $heldSlot) {
+                if ($heldSlot->isHeldAt($start)) {
+                    self::hold($slotsFreeAt[$worker->id][self::poolOf($heldSlot->activity)], $heldSlot->until, $start);
+                }
+            }
         }
 
         return $slotsFreeAt;
+    }
+
+    /**
+     * @param array<int, \DateTimeImmutable> $slots
+     */
+    private static function hold(array &$slots, \DateTimeImmutable $until, \DateTimeImmutable $start): void
+    {
+        foreach ($slots as $index => $freeAt) {
+            if ($freeAt == $start) {
+                $slots[$index] = $until;
+
+                return;
+            }
+        }
     }
 
     /**

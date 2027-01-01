@@ -1762,7 +1762,8 @@
       "buyVsBuild": "Buy or build",
       "pivot": "Repurposing",
       "stockpile": "Stockpile",
-      "blueprints": "Blueprints"
+      "blueprints": "Blueprints",
+      "doctrines": "Doctrines"
     },
     "groups": {
       "overview": "Overview",
@@ -2381,6 +2382,66 @@
         "no_director": "no Director connected, connect one to sync the corporation blueprints"
       },
       "reconnectLink": "Reconnect characters"
+    },
+    "doctrines": {
+      "title": "Fleet doctrines",
+      "subtitle": "Paste EFT fits and see which of your characters can fly them.",
+      "empty": "No doctrine yet. Paste a fit above to create the first one.",
+      "fitCount": "{count} fit | {count} fits",
+      "open": "Open",
+      "close": "Close",
+      "counts": "{canFly} can fly, {unknown} unknown, {cannotFly} cannot fly",
+      "noPilots": "No character on this account.",
+      "deleteDoctrine": "Delete {name}",
+      "deleteTitle": "Delete this doctrine?",
+      "deleteMessage": "{name} and all its fits will be deleted.",
+      "deleteFailed": "The deletion failed.",
+      "form": {
+        "title": "New doctrine",
+        "nameLabel": "Doctrine name",
+        "namePlaceholder": "Rifter wing",
+        "eftLabel": "EFT fits",
+        "eftPlaceholder": "[Rifter, Fit A]\n200mm AutoCannon I, EMP S\nWarrior I x5",
+        "submit": "Create the doctrine",
+        "creating": "Saving…",
+        "failed": "The doctrine could not be saved."
+      },
+      "addFits": {
+        "label": "Add fits to this doctrine",
+        "submit": "Add the fits",
+        "failed": "The fits could not be added."
+      },
+      "matrix": {
+        "character": "Character"
+      },
+      "verdict": {
+        "can_fly": "Can fly",
+        "cannot_fly": "Cannot fly",
+        "unknown": "Unknown"
+      },
+      "gaps": {
+        "title": "{pilot} on {fit}",
+        "required": "required {level}",
+        "held": "held",
+        "none": "No missing skill.",
+        "unresolvedOnly": "No missing skill found, but the fit has names that could not be resolved."
+      },
+      "sync": {
+        "hint": "The skills of some characters have not been synchronised since this update, so their verdict is unknown.",
+        "button": "Synchronise skills",
+        "syncing": "Synchronising…",
+        "failed": "The skills could not be synchronised."
+      },
+      "fits": {
+        "title": "Fits",
+        "requirements": "Required skills",
+        "noRequirements": "This fit requires no skill.",
+        "unresolved": "Names not recognised:",
+        "delete": "Delete the fit {name}",
+        "lastFit": "A doctrine keeps at least one fit: delete the doctrine instead.",
+        "deleteTitle": "Delete this fit?",
+        "deleteMessage": "The fit {name} will be removed from the doctrine."
+      }
     },
     "blueprints": {
       "refreshing": "Updating…",
@@ -4059,6 +4120,7 @@
       "price": "Price Alerts",
       "mining_operation": "Mining Operations",
       "moon_chunk": "Moon Chunks",
+      "structure_fuel": "Structure Fuel",
       "donation": "Donations received",
       "intel": "Intel alerts",
       "sde_build": "SDE build",
@@ -4066,7 +4128,7 @@
     },
     "discord": {
       "title": "Discord",
-      "help": "The webhook URL is a secret: it is stored encrypted and never shown again. Only planetary industry alerts, Intel alerts and structure alerts are sent to Discord.",
+      "help": "The webhook URL is a secret: it is stored encrypted and never shown again. Only planetary industry, structure fuel, in-game structure and Intel alerts are sent to Discord.",
       "urlLabel": "Webhook URL",
       "configured": "Configured",
       "notConfigured": "Not configured",
@@ -6860,6 +6922,11 @@
       "itemIdLabel": "Container item id",
       "itemIdHelp": "The number that identifies this one container, not its type: the item_id of the container in your assets. Example: 1132401000099.",
       "declare": "Declare",
+      "stations": {
+        "title": "Stations that count as personal stock",
+        "help": "No station checked: every location counts. Declared containers always count.",
+        "unknown": "Unknown location ({id})"
+      },
       "unknownReason": {
         "owner_without_corporation": "Unknown: no corporation",
         "no_director": "Unknown: no director connected",
@@ -6962,15 +7029,40 @@
     "tabs": {
       "operations": "Operations",
       "moons": "Moons",
+      "structures": "Structures",
       "sites": "Sites",
       "oreValue": "Ore value",
       "myMining": "Revenue"
     },
     "pages": {
       "moons": "Moons",
+      "structures": "Structures",
       "sites": "Mining sites",
       "oreValue": "Ore value",
       "myMining": "Revenue"
+    },
+    "structures": {
+      "title": "Structure fuel",
+      "subtitle": "Fuel and services of the corporation structures, as read at the last extractions sync. Times are in EVE time (UTC).",
+      "loadError": "The structures could not be loaded.",
+      "corporation": "Corporation {id}",
+      "lastRead": "last successful read",
+      "empty": "No structure",
+      "fuelDays": "{days} d",
+      "columns": {
+        "name": "Structure",
+        "type": "Type",
+        "system": "System",
+        "fuel": "Fuel",
+        "health": "State",
+        "offlineServices": "Offline services"
+      },
+      "health": {
+        "ok": "OK",
+        "low-fuel": "Low fuel",
+        "offline-service": "Service offline",
+        "unknown": "Unknown"
+      }
     },
     "moons": {
       "tabs": {

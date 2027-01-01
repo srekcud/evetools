@@ -50,6 +50,10 @@ class IndustryUserSettings
     #[ORM\Column(type: 'float', options: ['default' => self::DEFAULT_MAX_JOB_DURATION_DAYS])]
     private float $maxJobDurationDays = self::DEFAULT_MAX_JOB_DURATION_DAYS;
 
+    /** @var list<int> */
+    #[ORM\Column(type: 'json', options: ['default' => '[]'])]
+    private array $personalStockLocationIds = [];
+
     public function getId(): ?Uuid
     {
         return $this->id;
@@ -129,6 +133,24 @@ class IndustryUserSettings
     public function setMaxJobDurationDays(float $maxJobDurationDays): static
     {
         $this->maxJobDurationDays = $maxJobDurationDays;
+        return $this;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function getPersonalStockLocationIds(): array
+    {
+        return $this->personalStockLocationIds;
+    }
+
+    /**
+     * @param list<int> $personalStockLocationIds
+     */
+    public function setPersonalStockLocationIds(array $personalStockLocationIds): static
+    {
+        $this->personalStockLocationIds = $personalStockLocationIds;
+
         return $this;
     }
 }

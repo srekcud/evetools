@@ -501,8 +501,8 @@ final class SyncCharacterSkillsProcessorTest extends TestCase
         );
     }
 
-    #[Group('issue-275')]
-    public function testWritesTheIndustrySlotAndScienceSkillsReadFromEsiWhenTheSdeListsNoSkill(): void
+    #[Group('issue-2219')]
+    public function testWritesTheIndustrySlotAndScienceSkillsAndEveryOtherTrainedSkillReadFromEsiWhenTheSdeListsNoSkill(): void
     {
         $this->esiSkillsByEndpoint[self::PILOT_ONE_SKILLS_ENDPOINT] = [
             $this->esiSkill(self::SKILL_OUTSIDE_THE_SYNCED_LIST, 4, 5),
@@ -538,9 +538,78 @@ final class SyncCharacterSkillsProcessorTest extends TestCase
                 CachedCharacterSkill::SKILL_REACTIONS => 3,
                 CachedCharacterSkill::SKILL_ADVANCED_REACTIONS => 2,
                 CachedCharacterSkill::SKILL_MASS_REACTIONS => 3,
+                self::SKILL_OUTSIDE_THE_SYNCED_LIST => 4,
             ],
             $this->persistedLevelsBySkillIdOf(self::PILOT_ONE),
         );
+    }
+
+    #[Group('issue-2219')]
+    public function testWritesACombatSkillOfEsiAsAnEsiLineWithItsLevelAndSkillPoints(): void
+    {
+        $this->esiSkillsByEndpoint[self::PILOT_ONE_SKILLS_ENDPOINT] = [
+            $this->esiSkill(self::SKILL_OUTSIDE_THE_SYNCED_LIST, 4, 5),
+        ];
+
+        $this->syncSkills();
+
+        $combatLines = array_values(array_filter(
+            $this->persistedSkills,
+            fn (CachedCharacterSkill $skill): bool => self::SKILL_OUTSIDE_THE_SYNCED_LIST === $skill->getSkillId(),
+        ));
+        $this->assertSame([[4, 256_000, false]], array_map(
+            static fn (CachedCharacterSkill $skill): array => [$skill->getLevel(), $skill->getSkillPoints(), $skill->isManual()],
+            $combatLines,
+        ));
+    }
+
+    #[Group('issue-2219')]
+    public function testKeepsTheLevelOfAManualLineOfASkillOutsideTheSyncedListWhenEsiReturnsIt(): void
+    {
+        $manualCombatSkill = $this->cachedSkill($this->pilotOne, self::SKILL_OUTSIDE_THE_SYNCED_LIST, 2, true, '2026-10-11T22:40:00+00:00');
+        $this->cachedSkillsByCharacterName[self::PILOT_ONE] = [$manualCombatSkill];
+        $this->esiSkillsByEndpoint[self::PILOT_ONE_SKILLS_ENDPOINT] = [
+            $this->esiSkill(self::SKILL_OUTSIDE_THE_SYNCED_LIST, 5, 5),
+        ];
+
+        $this->syncSkills();
+
+        $this->assertSame([2, '2026-10-11T22:40:00+00:00'], [$manualCombatSkill->getLevel(), $manualCombatSkill->getCachedAt()->format(DATE_ATOM)]);
+    }
+
+    #[Group('issue-2219')]
+    public function testStampsTheAllSkillsSynchronisationMarkerOfEachCharacterWhoseSkillsAreWritten(): void
+    {
+        $this->esiSkillsByEndpoint[self::PILOT_ONE_SKILLS_ENDPOINT] = [$this->esiSkill(self::SKILL_OUTSIDE_THE_SYNCED_LIST, 4, 5)];
+        $this->esiSkillsByEndpoint[self::PILOT_TWO_SKILLS_ENDPOINT] = [$this->esiSkill(CachedCharacterSkill::SKILL_SCIENCE, 2, 3)];
+        $syncStartedAt = new \DateTimeImmutable();
+
+        $this->syncSkills();
+
+        $this->assertSame(
+            [true, true],
+            [$this->pilotOne->getAllSkillsSyncedAt() >= $syncStartedAt, $this->pilotTwo->getAllSkillsSyncedAt() >= $syncStartedAt],
+        );
+    }
+
+    #[Group('issue-2219')]
+    public function testLeavesTheAllSkillsSynchronisationMarkerUnsetWhenEsiFailsForTheCharacter(): void
+    {
+        $this->skillsEndpointFailures[self::PILOT_TWO_SKILLS_ENDPOINT] = new EsiApiException('Bad gateway for Pilot Two', 502);
+
+        $this->syncSkills();
+
+        $this->assertSame([true, null], [null !== $this->pilotOne->getAllSkillsSyncedAt(), $this->pilotTwo->getAllSkillsSyncedAt()]);
+    }
+
+    #[Group('issue-2219')]
+    public function testLeavesTheAllSkillsSynchronisationMarkerUnsetWhenTheEsiResponseHasNoListOfSkills(): void
+    {
+        $this->esiResponsesByEndpoint[self::PILOT_TWO_SKILLS_ENDPOINT] = ['skills' => 'none'];
+
+        $this->syncSkills();
+
+        $this->assertNull($this->pilotTwo->getAllSkillsSyncedAt());
     }
 
     #[Group('issue-1384')]

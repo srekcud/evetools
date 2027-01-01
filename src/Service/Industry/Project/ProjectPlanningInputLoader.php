@@ -15,6 +15,7 @@ use App\Industry\Application\PlannedJobTimeModifier;
 use App\Industry\Application\ResearchBaseTimes;
 use App\Industry\Application\UserProductionStructures;
 use App\Industry\Domain\BlueprintCatalog;
+use App\Industry\Domain\HeldSlot;
 use App\Industry\Domain\Multiplier;
 use App\Repository\CachedCharacterSkillRepository;
 use App\Repository\CachedIndustryJobRepository;
@@ -275,7 +276,25 @@ final readonly class ProjectPlanningInputLoader
                 $slots['manufacturing'],
                 $slots['reaction'],
                 $slots['science'],
+                $this->heldSlotsOf($character),
             );
         }, $this->producerCharactersOf($project));
+    }
+
+    /**
+     * @return list<HeldSlot>
+     */
+    private function heldSlotsOf(Character $character): array
+    {
+        return array_values(array_map(static fn (CachedIndustryJob $job): HeldSlot => new HeldSlot(
+            match (SlotTrackerService::getSlotCategory($job->getActivityId())) {
+                'manufacturing' => ActivityKind::Manufacturing,
+                'reaction' => ActivityKind::Reaction,
+                'science' => ActivityKind::Copying,
+                default => throw new \UnexpectedValueException(\sprintf('A running job has the unknown activity %d.', $job->getActivityId())),
+            },
+            $job->getStartDate(),
+            $job->getEndDate(),
+        ), $this->cachedJobRepository->findActiveJobsByCharacter($character)));
     }
 }

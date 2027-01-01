@@ -43,6 +43,7 @@ final class UserNotificationPreferenceRepositoryTest extends IntegrationTestCase
                 'planetary' => 1440,
                 'price' => null,
                 'structure_alert' => null,
+                'structure_fuel' => null,
             ],
             $thresholds,
         );

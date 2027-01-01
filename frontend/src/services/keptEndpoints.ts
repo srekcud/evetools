@@ -9,6 +9,7 @@ export const INDUSTRY_PROJECTS_AVAILABLE_ENDPOINT = '/industry/projects/availabl
 export const INDUSTRY_FACTORY_STATIONS_ENDPOINT = '/industry/factory/stations'
 export const INDUSTRY_FACTORY_PROJECT_STOCK_ENDPOINT = '/industry/factory/project-stock'
 export const INDUSTRY_PERSONAL_STOCK_CONTAINERS_ENDPOINT = '/industry/settings/personal-stock-containers'
+export const INDUSTRY_PERSONAL_STOCK_STATIONS_ENDPOINT = '/industry/settings/personal-stock-stations'
 export const INDUSTRY_BLUEPRINTS_ENDPOINT = '/industry/blueprints'
 
 export interface StockpileIncomingSources {

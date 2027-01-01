@@ -82,6 +82,7 @@ describe('useNavigationEntries', () => {
       ['/industry/production?tab=slots', 'Industry › Production › Slots'],
       ['/industry/production?tab=stockpile', 'Industry › Production › Stockpile'],
       ['/industry/production?tab=blueprints', 'Industry › Production › Blueprints'],
+      ['/industry/production?tab=doctrines', 'Industry › Production › Doctrines'],
       ['/industry/factory', 'Industry › Factory and stock'],
       ['/industry/revenue', 'Industry › Revenue'],
       ['/industry/skills', 'Industry › Skills'],
@@ -91,6 +92,7 @@ describe('useNavigationEntries', () => {
       ['/mining/operations?tab=archive', 'Mining › Archive'],
       ['/mining/moons', 'Mining › Moons'],
       ['/mining/moons?tab=tax', 'Mining › Moons › Tax'],
+      ['/mining/structures', 'Mining › Structures'],
       ['/mining/sites', 'Mining › Sites'],
       ['/mining/ore-value', 'Mining › Ore value'],
       ['/mining/my-mining', 'Mining › Revenue'],
@@ -120,7 +122,7 @@ describe('useNavigationEntries', () => {
     const moduleRoutes = allNavEntries.map(module => module.route)
 
     expect(entries.filter(entry => moduleRoutes.includes(entry.route) && !entry.label.includes(' › ')).map(entry => [entry.route, entry.isTab])).toEqual(moduleRoutes.map(route => [route, false]))
-    expect(entries.filter(entry => entry.route.includes('?tab=')).map(entry => entry.isTab)).toEqual(Array(13).fill(true))
+    expect(entries.filter(entry => entry.route.includes('?tab=')).map(entry => entry.isTab)).toEqual(Array(14).fill(true))
   })
 
   it('offers no entry on the former tabs of the industry screen, the former group industry path nor the balance tabs', () => {
@@ -157,6 +159,7 @@ describe('useNavigationEntries', () => {
       ['Industrie › Production › Slots', 'Industry › Production › Slots'],
       ['Industrie › Production › Stockpile', 'Industry › Production › Stockpile'],
       ['Industrie › Production › Blueprints', 'Industry › Production › Blueprints'],
+      ['Industrie › Production › Doctrines', 'Industry › Production › Doctrines'],
       ['Industrie › Usine et stock', 'Industry › Factory and stock'],
       ['Industrie › Revenus', 'Industry › Revenue'],
       ['Industrie › Compétences', 'Industry › Skills'],
@@ -166,6 +169,7 @@ describe('useNavigationEntries', () => {
       ['Minage › Archive', 'Mining › Archive'],
       ['Minage › Lunes', 'Mining › Moons'],
       ['Minage › Lunes › Taxe', 'Mining › Moons › Tax'],
+      ['Minage › Structures', 'Mining › Structures'],
       ['Minage › Sites', 'Mining › Sites'],
       ['Minage › Valeur du minerai', 'Mining › Ore value'],
       ['Minage › Mon minage', 'Mining › Revenue'],
@@ -202,7 +206,7 @@ describe('useNavigationEntries', () => {
     const routes = routesOf(listNavigationEntries({ isAdmin: true }))
     const registryPageRoutes = allNavEntries.flatMap(module => ((module as { pages?: { route: string }[] }).pages ?? []).map(page => page.route))
 
-    expect(registryPageRoutes).toHaveLength(27)
+    expect(registryPageRoutes).toHaveLength(28)
     expect(registryPageRoutes.map(route => routes.filter(listed => listed === route).length)).toEqual(registryPageRoutes.map(route => (route === '/market' ? 2 : 1)))
     const labels = listNavigationEntries({ isAdmin: true }).map(entry => entry.label)
     expect(new Set(labels).size).toBe(labels.length)
@@ -228,8 +232,8 @@ describe('useNavigationEntries', () => {
 
     const entries = listNavigationEntries({ isAdmin: true })
 
-    expect(entries).toHaveLength(52)
-    expect(entries[51]).toEqual({ route: '/admin', label: 'Administration', aliasLabel: 'Administration', isTab: false })
+    expect(entries).toHaveLength(53)
+    expect(entries[52]).toEqual({ route: '/admin', label: 'Administration', aliasLabel: 'Administration', isTab: false })
   })
 
   it('leaves the admin screen out for a user who is not an administrator', () => {
@@ -296,7 +300,7 @@ describe('useNavigationEntries', () => {
     const routes = routesOf(listNavigationEntries({ isAdmin: false }))
 
     expect(routes).toEqual(expect.arrayContaining(['/market', '/market?tab=alerts', '/appraisal', '/contracts']))
-    expect(routes).toHaveLength(51)
+    expect(routes).toHaveLength(52)
   })
 
   it.each([
@@ -310,7 +314,7 @@ describe('useNavigationEntries', () => {
 
     expect(routes.filter(route => route === '/contracts' || route === '/appraisal' || route.startsWith('/market'))).toEqual([])
     expect(routes).toContain('/assets')
-    expect(routes).toHaveLength(46)
+    expect(routes).toHaveLength(47)
   })
 
   it('hides the pages of Wealth when the former ledger and assets ids are both hidden', () => {
@@ -321,7 +325,7 @@ describe('useNavigationEntries', () => {
 
     expect(routes.filter(route => route === '/balance' || route === '/assets')).toEqual([])
     expect(routes).toContain('/market')
-    expect(routes).toHaveLength(49)
+    expect(routes).toHaveLength(50)
   })
 
   it('removes the screen, the tabs and the projects of each hidden module', () => {
@@ -335,6 +339,7 @@ describe('useNavigationEntries', () => {
       '/mining/operations?tab=archive',
       '/mining/moons',
       '/mining/moons?tab=tax',
+      '/mining/structures',
       '/mining/sites',
       '/mining/ore-value',
       '/mining/my-mining',
@@ -362,7 +367,7 @@ describe('useNavigationEntries', () => {
     expect(routes).toContain('/industry')
     expect(routes).toContain('/industry/production?tab=stockpile')
     expect(routes.filter(route => route.startsWith('/industry/projects'))).toEqual([])
-    expect(routes).toHaveLength(49)
+    expect(routes).toHaveLength(50)
     expect(localStorage.getItem(HIDDEN_MODULES_STORAGE_KEY)).toBe('["group-industry"]')
   })
 
@@ -374,7 +379,7 @@ describe('useNavigationEntries', () => {
 
     expect(routes.filter(route => route.startsWith('/mining/'))).toEqual([])
     expect(routes).toContain('/planetary')
-    expect(routes).toHaveLength(42)
+    expect(routes).toHaveLength(43)
     expect(localStorage.getItem(HIDDEN_MODULES_STORAGE_KEY)).toBe('["mining-operations"]')
   })
 

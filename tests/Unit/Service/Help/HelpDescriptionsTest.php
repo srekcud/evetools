@@ -99,6 +99,25 @@ final class HelpDescriptionsTest extends TestCase
         self::assertSame('Daily market volumes by region and PI product history', $descriptions->syncLabel(SyncRegionalMarketVolumes::class, 'en'));
     }
 
+    #[Group('issue-2222')]
+    #[DataProvider('languages')]
+    public function testTheSkillQueueScopeIsNotDescribedAsRequestedInAdvance(string $language): void
+    {
+        $description = (new HelpDescriptions())->scopeUsage('esi-skills.read_skillqueue.v1', $language);
+
+        self::assertStringNotContainsStringIgnoringCase('Requested in advance', $description);
+        self::assertStringNotContainsStringIgnoringCase('à l\'avance', $description);
+    }
+
+    #[Group('issue-2222')]
+    #[DataProvider('languages')]
+    public function testTheFleetScopeStaysDescribedAsRequestedInAdvance(string $language): void
+    {
+        $description = (new HelpDescriptions())->scopeUsage('esi-fleets.read_fleet.v1', $language);
+
+        self::assertMatchesRegularExpression('/advance|avance/', $description);
+    }
+
     public function testNoDescriptionIsLeftForAScopeThatIsNoLongerRequired(): void
     {
         $required = AuthenticationService::getRequiredScopes();

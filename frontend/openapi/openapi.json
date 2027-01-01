@@ -4604,6 +4604,540 @@
                 }
             }
         },
+        "/api/industry/doctrines": {
+            "get": {
+                "operationId": "api_industrydoctrines_get_collection",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FleetDoctrineSummary collection",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "FleetDoctrineSummary.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchemaNoPagination"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/FleetDoctrineSummary.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/FleetDoctrineSummary"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "List my fleet doctrines",
+                "description": "Lists the fleet doctrines of the user, each fit with the number of the characters of the user that can fly it, cannot, or whose skills are unknown",
+                "parameters": []
+            },
+            "post": {
+                "operationId": "api_industrydoctrines_post",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "FleetDoctrine resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrine.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrine"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Create a fleet doctrine from EFT fits",
+                "description": "Reads the pasted EFT text, one fit per header, and stores them in a new doctrine; a hull that is not a published ship refuses the whole paste",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new FleetDoctrine resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FleetDoctrine.CreateFleetDoctrineInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FleetDoctrine.CreateFleetDoctrineInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/industry/doctrines/{doctrineId}/fits/{id}": {
+            "delete": {
+                "operationId": "api_industrydoctrines_doctrineIdfits_id_delete",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "FleetDoctrineFit resource deleted"
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Delete a fit of a fleet doctrine",
+                "description": "Deletes the fit; the last fit of a doctrine cannot be deleted, delete the doctrine instead",
+                "parameters": [
+                    {
+                        "name": "doctrineId",
+                        "in": "path",
+                        "description": "FleetDoctrineResource identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FleetDoctrineFit identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
+        "/api/industry/doctrines/{id}": {
+            "get": {
+                "operationId": "api_industrydoctrines_id_get",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FleetDoctrine resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrine.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrine"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Read a fleet doctrine",
+                "description": "Gives the fits of the doctrine, the skills each fit requires and, for each character of the user, whether it can fly the fit and the skills it lacks",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FleetDoctrine identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            },
+            "delete": {
+                "operationId": "api_industrydoctrines_id_delete",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "FleetDoctrine resource deleted"
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Delete a fleet doctrine",
+                "description": "Deletes the doctrine with its fits",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FleetDoctrine identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
+        "/api/industry/doctrines/{id}/fits": {
+            "post": {
+                "operationId": "api_industrydoctrines_idfits_post",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "FleetDoctrine resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrine.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrine"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Add EFT fits to a fleet doctrine",
+                "description": "Reads the pasted EFT text and appends its fits to the doctrine, within the limit of fits of a doctrine",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FleetDoctrine identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ],
+                "requestBody": {
+                    "description": "The new FleetDoctrine resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FleetDoctrine.AddFleetDoctrineFitsInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FleetDoctrine.AddFleetDoctrineFitsInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/mining/followed-refineries": {
             "post": {
                 "operationId": "api_miningfollowed-refineries_post",
@@ -19574,6 +20108,198 @@
                 }
             }
         },
+        "/api/industry/settings/personal-stock-stations": {
+            "get": {
+                "operationId": "api_industrysettingspersonal-stock-stations_get",
+                "tags": [
+                    "IndustryPersonalStockStations"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "IndustryPersonalStockStations resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndustryPersonalStockStations.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndustryPersonalStockStations"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves a IndustryPersonalStockStations resource.",
+                "description": "Retrieves a IndustryPersonalStockStations resource.",
+                "parameters": []
+            },
+            "patch": {
+                "operationId": "api_industrysettingspersonal-stock-stations_patch",
+                "tags": [
+                    "IndustryPersonalStockStations"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "IndustryPersonalStockStations resource updated",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndustryPersonalStockStations.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IndustryPersonalStockStations"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Updates the IndustryPersonalStockStations resource.",
+                "description": "Updates the IndustryPersonalStockStations resource.",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The updated IndustryPersonalStockStations resource",
+                    "content": {
+                        "application/merge-patch+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IndustryPersonalStockStations.UpdatePersonalStockStationsInput.jsonMergePatch"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/industry/project-templates": {
             "get": {
                 "operationId": "api_industryproject-templates_get_collection",
@@ -30663,6 +31389,76 @@
                         "explode": false
                     }
                 ]
+            }
+        },
+        "/api/mining/corporation-structures": {
+            "get": {
+                "operationId": "api_miningcorporation-structures_get",
+                "tags": [
+                    "MiningCorporationStructures"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "MiningCorporationStructures resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MiningCorporationStructures.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MiningCorporationStructures"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Retrieves a MiningCorporationStructures resource.",
+                "description": "Retrieves a MiningCorporationStructures resource.",
+                "parameters": []
             }
         },
         "/api/mining/valuation-profile": {
@@ -49488,6 +50284,617 @@
                     }
                 }
             },
+            "FleetDoctrine": {
+                "type": "object",
+                "description": "A fleet doctrine of the user: EFT fits with their skill requirements and the flying verdict of each character of the user",
+                "required": [
+                    "id",
+                    "name",
+                    "createdAt",
+                    "fits"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "default": "",
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "fits": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "id",
+                                "name",
+                                "hullTypeId",
+                                "hullName",
+                                "entries",
+                                "unresolvedNames",
+                                "requirements",
+                                "pilots",
+                                "countByVerdict"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "hullTypeId": {
+                                    "type": "integer"
+                                },
+                                "hullName": {
+                                    "type": "string"
+                                },
+                                "entries": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "typeId",
+                                            "typeName",
+                                            "kind"
+                                        ],
+                                        "properties": {
+                                            "typeId": {
+                                                "type": "integer"
+                                            },
+                                            "typeName": {
+                                                "type": "string"
+                                            },
+                                            "kind": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "module",
+                                                    "charge",
+                                                    "drone"
+                                                ]
+                                            }
+                                        }
+                                    }
+                                },
+                                "unresolvedNames": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "requirements": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "skillId",
+                                            "skillName",
+                                            "level"
+                                        ],
+                                        "properties": {
+                                            "skillId": {
+                                                "type": "integer"
+                                            },
+                                            "skillName": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "level": {
+                                                "type": "integer"
+                                            }
+                                        }
+                                    }
+                                },
+                                "pilots": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "characterId",
+                                            "characterName",
+                                            "verdict",
+                                            "gaps"
+                                        ],
+                                        "properties": {
+                                            "characterId": {
+                                                "type": "integer"
+                                            },
+                                            "characterName": {
+                                                "type": "string"
+                                            },
+                                            "verdict": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "can_fly",
+                                                    "unknown",
+                                                    "cannot_fly"
+                                                ]
+                                            },
+                                            "gaps": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "skillId",
+                                                        "skillName",
+                                                        "requiredLevel",
+                                                        "heldLevel"
+                                                    ],
+                                                    "properties": {
+                                                        "skillId": {
+                                                            "type": "integer"
+                                                        },
+                                                        "skillName": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "requiredLevel": {
+                                                            "type": "integer"
+                                                        },
+                                                        "heldLevel": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "countByVerdict": {
+                                    "type": "object",
+                                    "required": [
+                                        "can_fly",
+                                        "unknown",
+                                        "cannot_fly"
+                                    ],
+                                    "properties": {
+                                        "can_fly": {
+                                            "type": "integer"
+                                        },
+                                        "unknown": {
+                                            "type": "integer"
+                                        },
+                                        "cannot_fly": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "FleetDoctrine.AddFleetDoctrineFitsInput": {
+                "type": "object",
+                "description": "A fleet doctrine of the user: EFT fits with their skill requirements and the flying verdict of each character of the user",
+                "required": [
+                    "eft"
+                ],
+                "properties": {
+                    "eft": {
+                        "maxLength": 20000,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "FleetDoctrine.CreateFleetDoctrineInput": {
+                "type": "object",
+                "description": "A fleet doctrine of the user: EFT fits with their skill requirements and the flying verdict of each character of the user",
+                "required": [
+                    "name",
+                    "eft"
+                ],
+                "properties": {
+                    "name": {
+                        "maxLength": 80,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "eft": {
+                        "maxLength": 20000,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            },
+            "FleetDoctrine.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "id",
+                            "name",
+                            "createdAt",
+                            "fits"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "default": "",
+                                "type": "string"
+                            },
+                            "createdAt": {
+                                "type": "string"
+                            },
+                            "fits": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "hullTypeId",
+                                        "hullName",
+                                        "entries",
+                                        "unresolvedNames",
+                                        "requirements",
+                                        "pilots",
+                                        "countByVerdict"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "hullTypeId": {
+                                            "type": "integer"
+                                        },
+                                        "hullName": {
+                                            "type": "string"
+                                        },
+                                        "entries": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "typeId",
+                                                    "typeName",
+                                                    "kind"
+                                                ],
+                                                "properties": {
+                                                    "typeId": {
+                                                        "type": "integer"
+                                                    },
+                                                    "typeName": {
+                                                        "type": "string"
+                                                    },
+                                                    "kind": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "module",
+                                                            "charge",
+                                                            "drone"
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "unresolvedNames": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "requirements": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "skillId",
+                                                    "skillName",
+                                                    "level"
+                                                ],
+                                                "properties": {
+                                                    "skillId": {
+                                                        "type": "integer"
+                                                    },
+                                                    "skillName": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "level": {
+                                                        "type": "integer"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "pilots": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "characterId",
+                                                    "characterName",
+                                                    "verdict",
+                                                    "gaps"
+                                                ],
+                                                "properties": {
+                                                    "characterId": {
+                                                        "type": "integer"
+                                                    },
+                                                    "characterName": {
+                                                        "type": "string"
+                                                    },
+                                                    "verdict": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "can_fly",
+                                                            "unknown",
+                                                            "cannot_fly"
+                                                        ]
+                                                    },
+                                                    "gaps": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "skillId",
+                                                                "skillName",
+                                                                "requiredLevel",
+                                                                "heldLevel"
+                                                            ],
+                                                            "properties": {
+                                                                "skillId": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "skillName": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "requiredLevel": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "heldLevel": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "countByVerdict": {
+                                            "type": "object",
+                                            "required": [
+                                                "can_fly",
+                                                "unknown",
+                                                "cannot_fly"
+                                            ],
+                                            "properties": {
+                                                "can_fly": {
+                                                    "type": "integer"
+                                                },
+                                                "unknown": {
+                                                    "type": "integer"
+                                                },
+                                                "cannot_fly": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "description": "A fleet doctrine of the user: EFT fits with their skill requirements and the flying verdict of each character of the user"
+            },
+            "FleetDoctrineFit": {
+                "type": "object",
+                "description": "An EFT fit of a fleet doctrine",
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "default": "",
+                        "type": "string"
+                    }
+                }
+            },
+            "FleetDoctrineFit.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "id",
+                            "name"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "default": "",
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "An EFT fit of a fleet doctrine"
+            },
+            "FleetDoctrineSummary": {
+                "type": "object",
+                "description": "A fleet doctrine of the user with the number of pilots by flying verdict of each fit",
+                "required": [
+                    "id",
+                    "name",
+                    "createdAt",
+                    "fits"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "default": "",
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "fits": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "id",
+                                "name",
+                                "hullTypeId",
+                                "hullName",
+                                "countByVerdict"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "hullTypeId": {
+                                    "type": "integer"
+                                },
+                                "hullName": {
+                                    "type": "string"
+                                },
+                                "countByVerdict": {
+                                    "type": "object",
+                                    "required": [
+                                        "can_fly",
+                                        "unknown",
+                                        "cannot_fly"
+                                    ],
+                                    "properties": {
+                                        "can_fly": {
+                                            "type": "integer"
+                                        },
+                                        "unknown": {
+                                            "type": "integer"
+                                        },
+                                        "cannot_fly": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "FleetDoctrineSummary.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "id",
+                            "name",
+                            "createdAt",
+                            "fits"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "default": "",
+                                "type": "string"
+                            },
+                            "createdAt": {
+                                "type": "string"
+                            },
+                            "fits": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "hullTypeId",
+                                        "hullName",
+                                        "countByVerdict"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "hullTypeId": {
+                                            "type": "integer"
+                                        },
+                                        "hullName": {
+                                            "type": "string"
+                                        },
+                                        "countByVerdict": {
+                                            "type": "object",
+                                            "required": [
+                                                "can_fly",
+                                                "unknown",
+                                                "cannot_fly"
+                                            ],
+                                            "properties": {
+                                                "can_fly": {
+                                                    "type": "integer"
+                                                },
+                                                "unknown": {
+                                                    "type": "integer"
+                                                },
+                                                "cannot_fly": {
+                                                    "type": "integer"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "description": "A fleet doctrine of the user with the number of pilots by flying verdict of each fit"
+            },
             "FollowedRefinery": {
                 "type": "object",
                 "properties": {
@@ -52824,6 +54231,117 @@
                     }
                 ],
                 "description": "Profitable products ranked by what the player can produce and sell in a week"
+            },
+            "IndustryPersonalStockStations": {
+                "type": "object",
+                "required": [
+                    "locationIds",
+                    "choices"
+                ],
+                "properties": {
+                    "locationIds": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        }
+                    },
+                    "choices": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "locationId": {
+                                    "type": "integer"
+                                },
+                                "locationName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "systemName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "locationId",
+                                "locationName",
+                                "systemName"
+                            ],
+                            "additionalProperties": false
+                        }
+                    }
+                }
+            },
+            "IndustryPersonalStockStations.UpdatePersonalStockStationsInput.jsonMergePatch": {
+                "type": "object",
+                "properties": {
+                    "locationIds": {
+                        "maxItems": 100,
+                        "uniqueItems": true,
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            },
+            "IndustryPersonalStockStations.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "locationIds",
+                            "choices"
+                        ],
+                        "properties": {
+                            "locationIds": {
+                                "type": "array",
+                                "items": {
+                                    "type": "integer"
+                                }
+                            },
+                            "choices": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "locationId": {
+                                            "type": "integer"
+                                        },
+                                        "locationName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "systemName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "locationId",
+                                        "locationName",
+                                        "systemName"
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            }
+                        }
+                    }
+                ]
             },
             "IndustryPivotAdvisor": {
                 "type": "object",
@@ -65747,6 +67265,91 @@
                     }
                 ],
                 "description": "Boost ships of a mining operation and the compressors they can mount, read from the SDE"
+            },
+            "MiningCorporationStructures": {
+                "type": "object",
+                "properties": {
+                    "corporations": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "access": {
+                                    "type": "string"
+                                },
+                                "corporationId": {
+                                    "type": "integer"
+                                },
+                                "lastSuccessAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "structures": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "additionalProperties": {}
+                                    }
+                                }
+                            },
+                            "required": [
+                                "access",
+                                "corporationId",
+                                "lastSuccessAt",
+                                "structures"
+                            ],
+                            "additionalProperties": false
+                        }
+                    }
+                }
+            },
+            "MiningCorporationStructures.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "corporations": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "access": {
+                                            "type": "string"
+                                        },
+                                        "corporationId": {
+                                            "type": "integer"
+                                        },
+                                        "lastSuccessAt": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "structures": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "additionalProperties": {}
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "access",
+                                        "corporationId",
+                                        "lastSuccessAt",
+                                        "structures"
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            }
+                        }
+                    }
+                ]
             },
             "MiningDailyStatsResource": {
                 "type": "object",
@@ -107020,8 +108623,16 @@
             "description": "Search structures via ESI"
         },
         {
+            "name": "Fleet Doctrines",
+            "description": "A fleet doctrine of the user with the number of pilots by flying verdict of each fit"
+        },
+        {
             "name": "Industry - Factory",
             "description": "Stations of the user with specialisation, cost index, access per character, lines in use and open projects"
+        },
+        {
+            "name": "IndustryPersonalStockStations",
+            "description": "Resource 'IndustryPersonalStockStations' operations."
         },
         {
             "name": "Industry - Opportunities",
@@ -107210,6 +108821,10 @@
         {
             "name": "Mining",
             "description": "Whether a character of the user holds the corporation role a feature needs, and who was checked"
+        },
+        {
+            "name": "MiningCorporationStructures",
+            "description": "Resource 'MiningCorporationStructures' operations."
         },
         {
             "name": "FollowedRefinery",

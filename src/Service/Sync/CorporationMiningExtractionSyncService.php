@@ -10,12 +10,12 @@ use App\Entity\CorporationMiningSyncState;
 use App\Enum\CorporationMiningSyncFailure;
 use App\Enum\CorporationRoleStatus;
 use App\Exception\EsiApiException;
-use App\Exception\EveAuthRequiredException;
 use App\Repository\CharacterRepository;
 use App\Repository\CorporationMiningExtractionRepository;
 use App\Repository\CorporationMiningSyncStateRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\ESI\CorporationRoleReader;
+use App\Service\CorporationStructure\StructureFuelAlertSender;
 use App\Service\ESI\EsiClient;
 use App\Service\Sde\SdeCelestialNameResolver;
 use Doctrine\ORM\EntityManagerInterface;
@@ -41,6 +41,9 @@ class CorporationMiningExtractionSyncService
         private readonly CorporationMiningSyncStateRepository $syncStateRepository,
         private readonly MapSolarSystemRepository $solarSystemRepository,
         private readonly SdeCelestialNameResolver $celestialNameResolver,
+        private readonly CorporationStructureReader $structureReader,
+        private readonly CorporationStructureRecorder $structureRecorder,
+        private readonly StructureFuelAlertSender $fuelAlertSender,
         private readonly EntityManagerInterface $entityManager,
         private readonly SyncRunFactory $syncRuns,
         private readonly ClockInterface $clock,
@@ -53,10 +56,11 @@ class CorporationMiningExtractionSyncService
         $characters = $this->characterRepository->findByCorporationId($corporationId);
         $run = $this->syncRuns->startForRecipients($this->userIdsOf($characters), self::SYNC_TYPE, 'Reading the moon extractions...');
 
-        [$state, $failure] = $run->guard(function () use ($corporationId, $characters): array {
-            $failure = $this->synchronize($corporationId, $characters);
+        [$state, $failure, $structuresRead] = $run->guard(function () use ($corporationId, $characters): array {
+            $structuresRead = false;
+            $failure = $this->synchronize($corporationId, $characters, $structuresRead);
 
-            return [$this->recordOutcome($corporationId, $failure), $failure];
+            return [$this->recordOutcome($corporationId, $failure), $failure, $structuresRead];
         });
 
         if ($failure === null) {
@@ -65,13 +69,17 @@ class CorporationMiningExtractionSyncService
             $run->fail($this->failureMessage($failure));
         }
 
+        if ($structuresRead) {
+            $this->fuelAlertSender->sendFor($corporationId);
+        }
+
         return $state;
     }
 
     /**
      * @param array<Character> $characters
      */
-    private function synchronize(int $corporationId, array $characters): ?CorporationMiningSyncFailure
+    private function synchronize(int $corporationId, array $characters, bool &$structuresRead): ?CorporationMiningSyncFailure
     {
         $lookup = $this->corporationRoleReader->readAsHolder(
             $corporationId,
@@ -96,7 +104,12 @@ class CorporationMiningExtractionSyncService
             return CorporationMiningSyncFailure::EsiError;
         }
 
-        $this->store($corporationId, $extractions, $this->readStructures($corporationId, $lookup->holder));
+        $structures = $this->structureReader->read($corporationId, $lookup->holder);
+        $this->store($corporationId, $extractions, $this->structureNamesAndSystems($structures ?? []));
+        if ($structures !== null) {
+            $this->structureRecorder->record($corporationId, $structures);
+            $structuresRead = true;
+        }
 
         return null;
     }
@@ -151,30 +164,15 @@ class CorporationMiningExtractionSyncService
     }
 
     /**
+     * @param list<CorporationStructureSnapshot> $snapshots
+     *
      * @return array<int, array{name: ?string, systemId: ?int}>
      */
-    private function readStructures(int $corporationId, Character $reader): array
+    private function structureNamesAndSystems(array $snapshots): array
     {
-        try {
-            $rawStructures = $this->esiClient->getPaginated($this->structuresEndpoint($corporationId), $reader->getEveToken());
-        } catch (EsiApiException|EveAuthRequiredException $e) {
-            $this->logger->warning('Corporation structures unreadable, refinery names stay unknown', [
-                'corporation_id' => $corporationId,
-                'error' => $e->getMessage(),
-            ]);
-
-            return [];
-        }
-
         $structures = [];
-        foreach ($rawStructures as $raw) {
-            if (!is_array($raw) || !is_int($raw['structure_id'] ?? null)) {
-                continue;
-            }
-            $structures[$raw['structure_id']] = [
-                'name' => is_string($raw['name'] ?? null) ? $raw['name'] : null,
-                'systemId' => is_int($raw['system_id'] ?? null) ? $raw['system_id'] : null,
-            ];
+        foreach ($snapshots as $snapshot) {
+            $structures[$snapshot->structureId] = ['name' => $snapshot->name, 'systemId' => $snapshot->systemId];
         }
 
         return $structures;
@@ -298,10 +296,5 @@ class CorporationMiningExtractionSyncService
     private function extractionsEndpoint(int $corporationId): string
     {
         return sprintf('/corporation/%d/mining/extractions/', $corporationId);
-    }
-
-    private function structuresEndpoint(int $corporationId): string
-    {
-        return sprintf('/corporations/%d/structures/', $corporationId);
     }
 }

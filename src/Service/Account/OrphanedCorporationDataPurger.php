@@ -9,6 +9,7 @@ use App\Entity\CachedAsset;
 use App\Entity\CorpAssetVisibility;
 use App\Entity\CorporationMiningExtraction;
 use App\Entity\CorporationMiningSyncState;
+use App\Entity\CorporationStructure;
 use App\Entity\CorporationWalletDonation;
 use App\Entity\MoonObserverRecord;
 use App\Entity\MoonTaxRefinerySetting;
@@ -24,6 +25,7 @@ class OrphanedCorporationDataPurger
         CorpAssetVisibility::class,
         CorporationMiningExtraction::class,
         CorporationMiningSyncState::class,
+        CorporationStructure::class,
         CorporationWalletDonation::class,
         MoonObserverRecord::class,
         MoonTaxRefinerySetting::class,

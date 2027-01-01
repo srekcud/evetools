@@ -99,6 +99,7 @@ final readonly class ProjectPlanningBuilder
                 $character->manufacturingSlots ?? throw self::slotsMissing($character),
                 $character->reactionSlots ?? throw self::slotsMissing($character),
                 $character->scienceSlots ?? throw self::slotsMissing($character),
+                $character->heldSlots,
             );
         }
 

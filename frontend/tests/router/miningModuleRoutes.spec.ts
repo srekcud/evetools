@@ -45,6 +45,12 @@ describe('mining module routes', () => {
     expect(await landingPathOf(oldUrl)).toBe(expectedPath)
   })
 
+  it('opens the structures page on its own named route', async () => {
+    await router.push('/mining/structures')
+
+    expect([router.currentRoute.value.name, router.currentRoute.value.fullPath]).toEqual(['mining-structures', '/mining/structures'])
+  })
+
   it('opens the operations page from the bare mining path', async () => {
     expect(await landingPathOf('/mining')).toBe('/mining/operations')
   })

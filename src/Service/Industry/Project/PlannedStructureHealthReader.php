@@ -13,6 +13,7 @@ use App\Industry\Application\StructureHealthAssessor;
 use App\Repository\CharacterRepository;
 use App\Service\ESI\CorporationRoleReader;
 use App\Service\ESI\EsiClient;
+use App\Service\Sync\EsiStructureFields;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Clock\ClockInterface;
@@ -25,8 +26,9 @@ final readonly class PlannedStructureHealthReader
         'esi-corporations.read_structures.v1',
         'esi-characters.read_corporation_roles.v1',
     ];
-    private const array OFFLINE_SERVICE_STATES = ['offline', 'cleanup'];
     private const string CACHE_KEY_PREFIX = 'structures_';
+
+    private EsiStructureFields $structureFields;
 
     public function __construct(
         private EsiClient $esiClient,
@@ -34,9 +36,10 @@ final readonly class PlannedStructureHealthReader
         private CharacterRepository $characterRepository,
         private StructureHealthAssessor $assessor,
         private ClockInterface $clock,
-        private LoggerInterface $logger,
+        LoggerInterface $logger,
         #[Target] private CacheItemPoolInterface $corporationStructuresCache,
     ) {
+        $this->structureFields = new EsiStructureFields($logger);
     }
 
     /**
@@ -155,50 +158,9 @@ final readonly class PlannedStructureHealthReader
     private function assess(array $esiStructure): StructureHealth
     {
         return $this->assessor->assess(
-            $this->fuelExpiresAtOf($esiStructure),
-            $this->offlineServicesOf($esiStructure),
+            $this->structureFields->fuelExpiresAt($esiStructure),
+            $this->structureFields->offlineServiceNames($esiStructure),
             $this->clock->now(),
         );
-    }
-
-    /**
-     * @param array<string, mixed> $esiStructure
-     */
-    private function fuelExpiresAtOf(array $esiStructure): ?\DateTimeImmutable
-    {
-        $raw = $esiStructure['fuel_expires'] ?? null;
-        if (!\is_string($raw)) {
-            return null;
-        }
-
-        try {
-            return new \DateTimeImmutable($raw);
-        } catch (\DateMalformedStringException $e) {
-            $this->logger->warning('Structure fuel expiry unreadable', ['structure_id' => $esiStructure['structure_id'] ?? null, 'error' => $e->getMessage()]);
-
-            return null;
-        }
-    }
-
-    /**
-     * @param array<string, mixed> $esiStructure
-     *
-     * @return list<string>
-     */
-    private function offlineServicesOf(array $esiStructure): array
-    {
-        $services = $esiStructure['services'] ?? [];
-        if (!\is_array($services)) {
-            return [];
-        }
-
-        $offline = [];
-        foreach ($services as $service) {
-            if (\is_array($service) && \is_string($service['name'] ?? null) && \in_array($service['state'] ?? null, self::OFFLINE_SERVICE_STATES, true)) {
-                $offline[] = $service['name'];
-            }
-        }
-
-        return $offline;
     }
 }

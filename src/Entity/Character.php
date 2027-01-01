@@ -64,6 +64,9 @@ class Character
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $standingsSyncedAt = null;
 
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $allSkillsSyncedAt = null;
+
     #[ORM\ManyToOne(targetEntity: IndustryProject::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?IndustryProject $activeProject = null;
@@ -225,6 +228,18 @@ class Character
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getAllSkillsSyncedAt(): ?\DateTimeImmutable
+    {
+        return $this->allSkillsSyncedAt;
+    }
+
+    public function setAllSkillsSyncedAt(?\DateTimeImmutable $allSkillsSyncedAt): static
+    {
+        $this->allSkillsSyncedAt = $allSkillsSyncedAt;
+
+        return $this;
     }
 
     public function getStandingsSyncedAt(): ?\DateTimeImmutable

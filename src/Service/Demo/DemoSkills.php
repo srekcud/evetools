@@ -56,6 +56,7 @@ final readonly class DemoSkills
         $now = new \DateTimeImmutable();
 
         foreach ($world->ownerCharacters as $character) {
+            $character->setAllSkillsSyncedAt($now);
             foreach ($levels as $skillId => $level) {
                 $this->entityManager->persist((new CachedCharacterSkill())
                     ->setCharacter($character)
