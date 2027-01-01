@@ -73,6 +73,7 @@ framework:
             App\Message\TriggerMiningOperationRecurrences: async
             App\Message\CheckMoonChunkAlerts: async
             App\Message\CheckMiningSiteDepletionAlerts: async
+            App\Message\CheckStructureNotifications: async
             App\Message\CreateRecurringMiningOperations: async
 
 when@test:

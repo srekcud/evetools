@@ -38,6 +38,7 @@ class SyncTracker
         'mining-operation-recurrences' => 1800,
         'moon-chunk-alerts' => 300,
         'mining-site-depletion-alerts' => 300,
+        'structure-notifications' => 300,
         'notifications-purge' => 86400,
         'market-history-purge' => 86400,
         'shared-lists-purge' => 86400,

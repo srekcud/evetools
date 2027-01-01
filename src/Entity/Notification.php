@@ -26,6 +26,7 @@ class Notification
     public const CATEGORY_DONATION = 'donation';
     public const CATEGORY_STRUCTURE_FUEL = 'structure_fuel';
     public const CATEGORY_INTEL = 'intel';
+    public const CATEGORY_STRUCTURE_ALERT = 'structure_alert';
 
     public const LEVEL_INFO = 'info';
     public const LEVEL_SUCCESS = 'success';

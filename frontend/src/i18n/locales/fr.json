@@ -3892,6 +3892,7 @@
         "mining-operation-recurrences": "Opérations de minage récurrentes",
         "moon-chunk-alerts": "Alertes de chunk lunaire",
         "mining-site-depletion-alerts": "Alertes d'épuisement de site de minage",
+        "structure-notifications": "Relais des notifications de structure",
         "notifications-purge": "Purge des notifications",
         "market-history-purge": "Purge de l'historique de marché",
         "shared-lists-purge": "Purge des listes partagées",
@@ -4122,11 +4123,12 @@
       "structure_fuel": "Carburant des structures",
       "donation": "Dons reçus",
       "intel": "Alertes Intel",
-      "sde_build": "Build SDE"
+      "sde_build": "Build SDE",
+      "structure_alert": "Alertes de structure"
     },
     "discord": {
       "title": "Discord",
-      "help": "L'URL du webhook est un secret : elle est chiffrée et ne s'affiche plus jamais. Seules les alertes d'industrie planétaire, de carburant des structures et Intel sont envoyées sur Discord.",
+      "help": "L'URL du webhook est un secret : elle est chiffrée et ne s'affiche plus jamais. Seules les alertes d'industrie planétaire, de carburant des structures, de structure du jeu et Intel sont envoyées sur Discord.",
       "urlLabel": "URL du webhook",
       "configured": "Configuré",
       "notConfigured": "Non configuré",

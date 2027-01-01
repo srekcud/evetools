@@ -6,6 +6,7 @@ namespace App\MessageHandler;
 
 use App\Message\PurgeOldNotifications;
 use App\Repository\NotificationRepository;
+use App\Repository\StructureNotificationReceiptRepository;
 use App\Service\Admin\SyncRunLog;
 use App\Service\Admin\SyncTracker;
 use Psr\Log\LoggerInterface;
@@ -16,12 +17,14 @@ final readonly class PurgeOldNotificationsHandler
 {
     private const string SYNC_KEY = 'notifications-purge';
     private const string SYNC_RUN_RETENTION = '-30 days';
+    private const string RECEIPT_RETENTION = '-30 days';
 
     public function __construct(
         private NotificationRepository $notificationRepository,
         private LoggerInterface $logger,
         private SyncTracker $syncTracker,
         private SyncRunLog $syncRunLog,
+        private StructureNotificationReceiptRepository $receiptRepository,
     ) {
     }
 
@@ -35,9 +38,12 @@ final readonly class PurgeOldNotificationsHandler
 
             $deletedRuns = $this->syncRunLog->deleteStartedBefore(new \DateTimeImmutable(self::SYNC_RUN_RETENTION));
 
+            $deletedReceipts = $this->receiptRepository->deleteOlderThan(new \DateTimeImmutable(self::RECEIPT_RETENTION));
+
             $this->logger->info('Notification purge completed', [
                 'deleted' => $deleted,
                 'deletedSyncRuns' => $deletedRuns,
+                'deletedStructureNotificationReceipts' => $deletedReceipts,
             ]);
             $this->syncTracker->complete(self::SYNC_KEY, sprintf('%d notification(s) deleted, %d sync run(s) deleted', $deleted, $deletedRuns));
         } catch (\Throwable $e) {
