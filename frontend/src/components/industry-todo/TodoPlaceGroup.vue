@@ -17,6 +17,11 @@ const PLURAL_DETAIL_CODES: PlacedActionCode[] = ['launch_job', 'review_contribut
 
 const TYPED_ACTION_CODES: PlacedActionCode[] = ['launch_job', 'source_material']
 
+const PERCENT = 100
+const SMALLEST_SHOWN_PERCENT = 1
+
+type SplitOverheadMaterial = NonNullable<PlacedAction['splitOverhead']>['materials'][number]
+
 const props = defineProps<{
   group: PlaceGroup
   projectScoped?: boolean
@@ -164,6 +169,10 @@ function jobSplitRowsOf(action: PlacedAction): LaunchJobSplitRow[] {
     return []
   }
   return launchJobSplitOf(action.jobs)
+}
+
+function overheadPercentOf(material: SplitOverheadMaterial): number {
+  return Math.max(SMALLEST_SHOWN_PERCENT, Math.round(material.extraQuantity / material.bomQuantity * PERCENT))
 }
 
 function jobSplitText(row: LaunchJobSplitRow): string {
@@ -318,6 +327,18 @@ onBeforeUnmount(() => {
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
       </svg>
     </component>
+    <div
+      v-if="displayed.action.splitOverhead !== null"
+      data-testid="todo-split-overhead"
+      class="px-3 pb-1.5 pl-[7.75rem] text-xs"
+    >
+      <p data-testid="todo-split-overhead-title" class="text-amber-400">{{ t('industryTodo.splitOverhead.title', { jobs: n(displayed.action.splitOverhead.jobCount), bomJobs: n(displayed.action.splitOverhead.bomJobCount) }) }}</p>
+      <ul class="mt-0.5 space-y-0.5">
+        <li v-for="material in displayed.action.splitOverhead.materials" :key="material.typeId" data-testid="todo-split-overhead-material" class="break-words">
+          <span class="tabular-nums text-amber-400">+{{ n(material.extraQuantity) }}</span> <span class="text-slate-300">{{ material.typeName ?? t('industryTodo.unnamedType') }}</span> <span class="tabular-nums text-slate-500">{{ t('industryTodo.splitOverhead.percent', { percent: n(overheadPercentOf(material)) }) }}</span>
+        </li>
+      </ul>
+    </div>
     <button
       v-if="projectScoped === true && displayed.splitRows.length > 0"
       type="button"

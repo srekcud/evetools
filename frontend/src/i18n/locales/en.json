@@ -6984,6 +6984,10 @@
       "copied": "Copied",
       "copyFailed": "The browser refused the copy"
     },
+    "splitOverhead": {
+      "title": "Extra in {jobs} jobs instead of {bomJobs}",
+      "percent": "(+{percent}%)"
+    },
     "accessCheck": {
       "button": "Check access",
       "sending": "Checking…",

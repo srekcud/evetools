@@ -6984,6 +6984,10 @@
       "copied": "Copié",
       "copyFailed": "Le navigateur a refusé la copie"
     },
+    "splitOverhead": {
+      "title": "Surcoût en {jobs} jobs au lieu de {bomJobs}",
+      "percent": "(+{percent} %)"
+    },
     "accessCheck": {
       "button": "Vérifier l'accès",
       "sending": "Vérification…",

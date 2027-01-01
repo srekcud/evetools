@@ -227,6 +227,7 @@ export function placedAction(overrides: Partial<PlacedAction> = {}): PlacedActio
     reservedByOthers: [],
     jobs: [],
     activityType: null,
+    splitOverhead: null,
     ...overrides,
   }
 }
