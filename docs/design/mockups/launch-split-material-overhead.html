@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>#2214 · Surcoût de matières du lancement réparti</title>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Rajdhani', 'Rajdhani Fallback', 'sans-serif'],
+          mono: ['Share Tech Mono', 'Share Tech Mono Fallback', 'monospace'],
+        },
+        colors: {
+          slate: { 500: '#8796a6' },
+          cyan: { 600: '#007595' },
+        },
+      },
+    },
+  }
+</script>
+<style>
+  @font-face { font-family: 'Rajdhani'; font-weight: 400; src: url('../../../frontend/public/fonts/rajdhani-400-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Rajdhani'; font-weight: 500; src: url('../../../frontend/public/fonts/rajdhani-500-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Rajdhani'; font-weight: 600; src: url('../../../frontend/public/fonts/rajdhani-600-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Rajdhani'; font-weight: 700; src: url('../../../frontend/public/fonts/rajdhani-700-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Share Tech Mono'; src: url('../../../frontend/public/fonts/share-tech-mono-400-latin.woff2') format('woff2'); }
+  html { font-family: 'Rajdhani', 'Rajdhani Fallback', sans-serif; }
+  .new { outline: 1px dashed rgba(52, 211, 153, .75); outline-offset: 3px; position: relative; }
+  .new-badge { position: absolute; top: -10px; right: -6px; font-size: 10px; line-height: 1; letter-spacing: .08em; text-transform: uppercase; padding: 2px 5px; border-radius: 3px; background: #064e3b; color: #6ee7b7; border: 1px solid rgba(52, 211, 153, .6); font-family: 'Rajdhani', sans-serif; font-weight: 700; }
+  .cap { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+</style>
+</head>
+<body class="bg-slate-950 text-slate-100 text-sm">
+<div class="px-7 pt-6 pb-16 max-w-[1500px]">
+
+  <h1 class="font-display text-2xl font-bold uppercase tracking-[0.08em] text-slate-100">#2214 · Surcoût de matières du lancement réparti</h1>
+  <p class="mt-1 max-w-5xl text-[13px] text-slate-400">Option 1 retenue le 2027-01-01 : l'action « Lancer » répartie sur les slots libres (#1737, <code class="text-slate-300">JobSplit</code>) annonce les matières en plus dues à l'arrondi ME par job, comparées aux jobs de la BOM. Le découpage ne change pas, le joueur choisit en jeu entre vitesse et matières. Si la marge de sécurité (#2245) couvre le surcoût d'une matière, l'action le dit. Écran réel : colonne de droite de la section Flux de la page projet, largeur réelle 320 px (<code class="text-slate-300">xl:grid-cols-[1fr_320px]</code>), classes et libellés FR de <code class="text-slate-300">fr.json</code>. Les icônes EVE sont remplacées par des aplats.</p>
+  <p class="mt-2 inline-flex items-center gap-3 text-xs text-slate-400"><span class="new inline-block px-2 py-0.5">élément nouveau<span class="new-badge">nouveau</span></span> <span>le reste est l'écran actuel</span></p>
+  <p class="mt-3 text-xs text-slate-500">Composants : <code class="text-slate-300">components/group-industry/detail/ProjectFlowSection.vue</code> › <code class="text-slate-300">components/group-industry/ProjectFlowActions.vue</code> › <code class="text-slate-300">components/industry-todo/TodoPlaceGroup.vue</code> (aussi rendu dans <code class="text-slate-300">views/IndustryTodo.vue</code>, section 4).</p>
+
+  <h2 class="mt-10 font-display text-lg font-semibold uppercase tracking-wider text-slate-100">1 · Une matière en surcoût <span class="ml-2 font-sans text-xs normal-case tracking-normal text-slate-500">10 runs, ME 10, 3 par run : 27 en un job, 30 en dix jobs d'un run</span></h2>
+
+  <div class="mt-3 flex flex-wrap items-start gap-8">
+    <figure class="w-[320px] flex-none">
+      <figcaption class="cap mb-2 text-slate-400">Avant · <b class="text-cyan-300 font-semibold">actuel</b></figcaption>
+      <aside class="border border-slate-800 bg-slate-950">
+        <h2 class="border-b border-slate-800 px-3 py-2.5 font-display text-base font-semibold tracking-wide text-slate-100">À faire du projet</h2>
+        <section class="border-b border-slate-800 last:border-b-0">
+          <header class="flex items-center gap-2 px-3 pb-1 pt-2">
+            <span class="min-w-0 truncate font-display text-sm font-semibold tracking-wide text-cyan-300" title="K-6K16 - Sotiyo de production T3">K-6K16 - Sotiyo de production T3</span>
+            <span class="shrink-0 text-xs text-slate-500">K-6K16</span>
+            <span class="shrink-0 whitespace-nowrap rounded-sm border border-emerald-400/30 px-1.5 text-[10.5px] text-emerald-400">vous y êtes</span>
+          </header>
+          <div>
+            <button type="button" class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60">
+              <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">Lancer</span>
+              <span class="h-8 w-8 shrink-0 border border-slate-700 bg-gradient-to-br from-amber-900 to-slate-600"></span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm text-slate-200" title="Legion Core - Augmented Antimatter Reactor">Legion Core - Augmented Antimatter Reactor</span>
+                <small class="block text-xs text-slate-400">10 runs à lancer</small>
+              </span>
+              <svg class="h-4 w-4 shrink-0 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+            <button type="button" class="block px-3 pb-1.5 pl-[7.75rem] text-xs text-cyan-400 hover:text-cyan-300">▸ Répartie sur 3 pilotes</button>
+          </div>
+        </section>
+      </aside>
+    </figure>
+
+    <figure class="w-[320px] flex-none">
+      <figcaption class="cap mb-2 text-slate-400">Après · <b class="text-cyan-300 font-semibold">sans marge de sécurité</b></figcaption>
+      <aside class="border border-slate-800 bg-slate-950">
+        <h2 class="border-b border-slate-800 px-3 py-2.5 font-display text-base font-semibold tracking-wide text-slate-100">À faire du projet</h2>
+        <section class="border-b border-slate-800 last:border-b-0">
+          <header class="flex items-center gap-2 px-3 pb-1 pt-2">
+            <span class="min-w-0 truncate font-display text-sm font-semibold tracking-wide text-cyan-300" title="K-6K16 - Sotiyo de production T3">K-6K16 - Sotiyo de production T3</span>
+            <span class="shrink-0 text-xs text-slate-500">K-6K16</span>
+            <span class="shrink-0 whitespace-nowrap rounded-sm border border-emerald-400/30 px-1.5 text-[10.5px] text-emerald-400">vous y êtes</span>
+          </header>
+          <div>
+            <button type="button" class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60">
+              <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">Lancer</span>
+              <span class="h-8 w-8 shrink-0 border border-slate-700 bg-gradient-to-br from-amber-900 to-slate-600"></span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm text-slate-200" title="Legion Core - Augmented Antimatter Reactor">Legion Core - Augmented Antimatter Reactor</span>
+                <small class="block text-xs text-slate-400">10 runs à lancer</small>
+              </span>
+              <svg class="h-4 w-4 shrink-0 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+            <div class="px-3 pb-1.5 pl-[7.75rem]">
+              <div class="new text-xs">
+                <span class="new-badge">nouveau</span>
+                <p class="text-amber-400">Surcoût en 10 jobs au lieu de 1</p>
+                <ul class="mt-0.5 space-y-0.5">
+                  <li class="break-words"><span class="tabular-nums text-amber-400">+3</span> <span class="text-slate-300">Self-Harmonizing Power Core</span> <span class="tabular-nums text-slate-500">(+11 %)</span></li>
+                </ul>
+              </div>
+            </div>
+            <button type="button" class="block px-3 pb-1.5 pl-[7.75rem] text-xs text-cyan-400 hover:text-cyan-300">▸ Répartie sur 3 pilotes</button>
+          </div>
+        </section>
+      </aside>
+      <ul class="mt-2.5 list-disc pl-5 text-xs text-slate-400 space-y-1">
+        <li>Bloc visible même replié : le choix vitesse ou matières se fait avant de déplier.</li>
+        <li>Une ligne par matière en surcoût, nom complet sur plusieurs lignes si besoin (pas de troncature).</li>
+        <li>Ambre comme « Accès inconnu » : à surveiller, pas une erreur.</li>
+      </ul>
+    </figure>
+
+    <figure class="w-[320px] flex-none">
+      <figcaption class="cap mb-2 text-slate-400">Après · <b class="text-cyan-300 font-semibold">marge de sécurité 10 %</b></figcaption>
+      <aside class="border border-slate-800 bg-slate-950">
+        <h2 class="border-b border-slate-800 px-3 py-2.5 font-display text-base font-semibold tracking-wide text-slate-100">À faire du projet</h2>
+        <section class="border-b border-slate-800 last:border-b-0">
+          <header class="flex items-center gap-2 px-3 pb-1 pt-2">
+            <span class="min-w-0 truncate font-display text-sm font-semibold tracking-wide text-cyan-300" title="K-6K16 - Sotiyo de production T3">K-6K16 - Sotiyo de production T3</span>
+            <span class="shrink-0 text-xs text-slate-500">K-6K16</span>
+            <span class="shrink-0 whitespace-nowrap rounded-sm border border-emerald-400/30 px-1.5 text-[10.5px] text-emerald-400">vous y êtes</span>
+          </header>
+          <div>
+            <button type="button" class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60">
+              <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">Lancer</span>
+              <span class="h-8 w-8 shrink-0 border border-slate-700 bg-gradient-to-br from-amber-900 to-slate-600"></span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm text-slate-200" title="Legion Core - Augmented Antimatter Reactor">Legion Core - Augmented Antimatter Reactor</span>
+                <small class="block text-xs text-slate-400">10 runs à lancer</small>
+              </span>
+              <svg class="h-4 w-4 shrink-0 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+            <div class="px-3 pb-1.5 pl-[7.75rem]">
+              <div class="new text-xs">
+                <span class="new-badge">nouveau</span>
+                <p class="text-slate-400">Surcoût en 10 jobs au lieu de 1</p>
+                <ul class="mt-0.5 space-y-0.5">
+                  <li class="break-words text-slate-500"><span class="tabular-nums">+3</span> Self-Harmonizing Power Core <span class="tabular-nums">(+11 %)</span></li>
+                </ul>
+                <span class="mt-0.5 inline-block rounded-sm border border-emerald-400/30 px-1 text-[10.5px] text-emerald-400">couvert par la marge de sécurité</span>
+              </div>
+            </div>
+            <button type="button" class="block px-3 pb-1.5 pl-[7.75rem] text-xs text-cyan-400 hover:text-cyan-300">▸ Répartie sur 3 pilotes</button>
+          </div>
+        </section>
+      </aside>
+      <ul class="mt-2.5 list-disc pl-5 text-xs text-slate-400 space-y-1">
+        <li>Marge 10 % : 27 requis, 30 à acheter (ceil(27 × 1,10)), soit +3 : le surcoût est couvert.</li>
+        <li>Tout est couvert : le bloc passe en gris et porte la puce verte, style du badge « vous y êtes ».</li>
+      </ul>
+    </figure>
+  </div>
+
+  <h2 class="mt-12 font-display text-lg font-semibold uppercase tracking-wider text-slate-100">2 · Plusieurs matières en surcoût <span class="ml-2 font-sans text-xs normal-case tracking-normal text-slate-500">20 runs, ME 10, 7 jobs (6 × 3 + 1 × 2) au lieu de 1, répartition dépliée</span></h2>
+
+  <div class="mt-3 flex flex-wrap items-start gap-8">
+    <figure class="w-[320px] flex-none">
+      <figcaption class="cap mb-2 text-slate-400">Avant · <b class="text-cyan-300 font-semibold">actuel, déplié</b></figcaption>
+      <aside class="border border-slate-800 bg-slate-950">
+        <h2 class="border-b border-slate-800 px-3 py-2.5 font-display text-base font-semibold tracking-wide text-slate-100">À faire du projet</h2>
+        <section class="border-b border-slate-800 last:border-b-0">
+          <header class="flex items-center gap-2 px-3 pb-1 pt-2">
+            <span class="min-w-0 truncate font-display text-sm font-semibold tracking-wide text-cyan-300" title="K-6K16 - Sotiyo de production T3">K-6K16 - Sotiyo de production T3</span>
+            <span class="shrink-0 text-xs text-slate-500">K-6K16</span>
+          </header>
+          <div>
+            <button type="button" class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60">
+              <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">Lancer</span>
+              <span class="h-8 w-8 shrink-0 border border-slate-700 bg-gradient-to-br from-indigo-900 to-slate-600"></span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm text-slate-200" title="Legion Defensive - Covert Reconfiguration">Legion Defensive - Covert Reconfiguration</span>
+                <small class="block text-xs text-slate-400">20 runs à lancer</small>
+              </span>
+              <svg class="h-4 w-4 shrink-0 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+            <button type="button" aria-expanded="true" class="block px-3 pb-1.5 pl-[7.75rem] text-xs text-cyan-400 hover:text-cyan-300">▾ Répartie sur 3 pilotes</button>
+            <table class="ml-[7.75rem] mr-3 text-xs mb-2 w-[calc(100%-8.5rem)]">
+              <thead><tr class="text-left text-[10.5px] uppercase tracking-wider text-slate-500"><th class="font-medium pr-2.5 whitespace-nowrap">Pilote</th><th class="font-medium pr-2.5 whitespace-nowrap">Jobs × runs</th><th class="text-right font-medium pr-2.5 whitespace-nowrap">Runs</th><th></th></tr></thead>
+              <tbody>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[7.5rem] pr-2.5">srekcud Beta</td><td class="py-0.5 text-slate-300 whitespace-nowrap pr-2.5 tabular-nums">3 × 3</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-2.5">9</td><td class="py-0.5 text-right"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300 transition-colors hover:border-cyan-500/40 hover:text-cyan-300">Copier</button></td></tr>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[7.5rem] pr-2.5">srekcud Epsilon</td><td class="py-0.5 text-slate-300 whitespace-nowrap pr-2.5 tabular-nums">2 × 3</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-2.5">6</td><td class="py-0.5 text-right"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300 transition-colors hover:border-cyan-500/40 hover:text-cyan-300">Copier</button></td></tr>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[7.5rem] pr-2.5">srekcud Zeta</td><td class="py-0.5 text-slate-300 whitespace-nowrap pr-2.5 tabular-nums">1 × 3 + 1 × 2</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-2.5">5</td><td class="py-0.5 text-right"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300 transition-colors hover:border-cyan-500/40 hover:text-cyan-300">Copier</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </aside>
+    </figure>
+
+    <figure class="w-[320px] flex-none">
+      <figcaption class="cap mb-2 text-slate-400">Après · <b class="text-cyan-300 font-semibold">sans marge de sécurité</b></figcaption>
+      <aside class="border border-slate-800 bg-slate-950">
+        <h2 class="border-b border-slate-800 px-3 py-2.5 font-display text-base font-semibold tracking-wide text-slate-100">À faire du projet</h2>
+        <section class="border-b border-slate-800 last:border-b-0">
+          <header class="flex items-center gap-2 px-3 pb-1 pt-2">
+            <span class="min-w-0 truncate font-display text-sm font-semibold tracking-wide text-cyan-300" title="K-6K16 - Sotiyo de production T3">K-6K16 - Sotiyo de production T3</span>
+            <span class="shrink-0 text-xs text-slate-500">K-6K16</span>
+          </header>
+          <div>
+            <button type="button" class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60">
+              <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">Lancer</span>
+              <span class="h-8 w-8 shrink-0 border border-slate-700 bg-gradient-to-br from-indigo-900 to-slate-600"></span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm text-slate-200" title="Legion Defensive - Covert Reconfiguration">Legion Defensive - Covert Reconfiguration</span>
+                <small class="block text-xs text-slate-400">20 runs à lancer</small>
+              </span>
+              <svg class="h-4 w-4 shrink-0 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+            <div class="px-3 pb-1.5 pl-[7.75rem]">
+              <div class="new text-xs">
+                <span class="new-badge">nouveau</span>
+                <p class="text-amber-400">Surcoût en 7 jobs au lieu de 1</p>
+                <ul class="mt-0.5 space-y-0.5">
+                  <li class="break-words"><span class="tabular-nums text-amber-400">+6</span> <span class="text-slate-300">Self-Harmonizing Power Core</span> <span class="tabular-nums text-slate-500">(+11 %)</span></li>
+                  <li class="break-words"><span class="tabular-nums text-amber-400">+3</span> <span class="text-slate-300">Fulleroferrocene Power Conduits</span> <span class="tabular-nums text-slate-500">(+3 %)</span></li>
+                  <li class="break-words"><span class="tabular-nums text-amber-400">+1</span> <span class="text-slate-300">Electromechanical Interface Nexus</span> <span class="tabular-nums text-slate-500">(+1 %)</span></li>
+                </ul>
+              </div>
+            </div>
+            <button type="button" aria-expanded="true" class="block px-3 pb-1.5 pl-[7.75rem] text-xs text-cyan-400 hover:text-cyan-300">▾ Répartie sur 3 pilotes</button>
+            <table class="ml-[7.75rem] mr-3 text-xs mb-2 w-[calc(100%-8.5rem)]">
+              <thead><tr class="text-left text-[10.5px] uppercase tracking-wider text-slate-500"><th class="font-medium pr-2.5 whitespace-nowrap">Pilote</th><th class="font-medium pr-2.5 whitespace-nowrap">Jobs × runs</th><th class="text-right font-medium pr-2.5 whitespace-nowrap">Runs</th><th></th></tr></thead>
+              <tbody>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[7.5rem] pr-2.5">srekcud Beta</td><td class="py-0.5 text-slate-300 whitespace-nowrap pr-2.5 tabular-nums">3 × 3</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-2.5">9</td><td class="py-0.5 text-right"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300 transition-colors hover:border-cyan-500/40 hover:text-cyan-300">Copier</button></td></tr>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[7.5rem] pr-2.5">srekcud Epsilon</td><td class="py-0.5 text-slate-300 whitespace-nowrap pr-2.5 tabular-nums">2 × 3</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-2.5">6</td><td class="py-0.5 text-right"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300 transition-colors hover:border-cyan-500/40 hover:text-cyan-300">Copier</button></td></tr>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[7.5rem] pr-2.5">srekcud Zeta</td><td class="py-0.5 text-slate-300 whitespace-nowrap pr-2.5 tabular-nums">1 × 3 + 1 × 2</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-2.5">5</td><td class="py-0.5 text-right"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300 transition-colors hover:border-cyan-500/40 hover:text-cyan-300">Copier</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </aside>
+      <ul class="mt-2.5 list-disc pl-5 text-xs text-slate-400 space-y-1">
+        <li>Base par run 3, 5 et 7 : 54 / 90 / 126 en un job, 60 / 93 / 127 en 7 jobs.</li>
+        <li>Matières triées par surcoût relatif décroissant ; celles sans surcoût ne sont pas listées.</li>
+        <li>Le bloc reste au-dessus de la bascule : le tableau par pilote ne change pas.</li>
+      </ul>
+    </figure>
+
+    <figure class="w-[320px] flex-none">
+      <figcaption class="cap mb-2 text-slate-400">Après · <b class="text-cyan-300 font-semibold">marge de sécurité 5 %, couverture partielle</b></figcaption>
+      <aside class="border border-slate-800 bg-slate-950">
+        <h2 class="border-b border-slate-800 px-3 py-2.5 font-display text-base font-semibold tracking-wide text-slate-100">À faire du projet</h2>
+        <section class="border-b border-slate-800 last:border-b-0">
+          <header class="flex items-center gap-2 px-3 pb-1 pt-2">
+            <span class="min-w-0 truncate font-display text-sm font-semibold tracking-wide text-cyan-300" title="K-6K16 - Sotiyo de production T3">K-6K16 - Sotiyo de production T3</span>
+            <span class="shrink-0 text-xs text-slate-500">K-6K16</span>
+          </header>
+          <div>
+            <button type="button" class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60">
+              <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">Lancer</span>
+              <span class="h-8 w-8 shrink-0 border border-slate-700 bg-gradient-to-br from-indigo-900 to-slate-600"></span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm text-slate-200" title="Legion Defensive - Covert Reconfiguration">Legion Defensive - Covert Reconfiguration</span>
+                <small class="block text-xs text-slate-400">20 runs à lancer</small>
+              </span>
+              <svg class="h-4 w-4 shrink-0 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+            <div class="px-3 pb-1.5 pl-[7.75rem]">
+              <div class="new text-xs">
+                <span class="new-badge">nouveau</span>
+                <p class="text-amber-400">Surcoût en 7 jobs au lieu de 1</p>
+                <ul class="mt-0.5 space-y-0.5">
+                  <li class="break-words"><span class="tabular-nums text-amber-400">+6</span> <span class="text-slate-300">Self-Harmonizing Power Core</span> <span class="tabular-nums text-slate-500">(+11 %)</span></li>
+                  <li class="break-words text-slate-500"><span class="tabular-nums">+3</span> Fulleroferrocene Power Conduits <span class="tabular-nums">(+3 %)</span> <span class="inline-block rounded-sm border border-emerald-400/30 px-1 text-[10.5px] text-emerald-400">couvert par la marge</span></li>
+                  <li class="break-words text-slate-500"><span class="tabular-nums">+1</span> Electromechanical Interface Nexus <span class="tabular-nums">(+1 %)</span> <span class="inline-block rounded-sm border border-emerald-400/30 px-1 text-[10.5px] text-emerald-400">couvert par la marge</span></li>
+                </ul>
+              </div>
+            </div>
+            <button type="button" aria-expanded="true" class="block px-3 pb-1.5 pl-[7.75rem] text-xs text-cyan-400 hover:text-cyan-300">▾ Répartie sur 3 pilotes</button>
+            <table class="ml-[7.75rem] mr-3 text-xs mb-2 w-[calc(100%-8.5rem)]">
+              <thead><tr class="text-left text-[10.5px] uppercase tracking-wider text-slate-500"><th class="font-medium pr-2.5 whitespace-nowrap">Pilote</th><th class="font-medium pr-2.5 whitespace-nowrap">Jobs × runs</th><th class="text-right font-medium pr-2.5 whitespace-nowrap">Runs</th><th></th></tr></thead>
+              <tbody>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[7.5rem] pr-2.5">srekcud Beta</td><td class="py-0.5 text-slate-300 whitespace-nowrap pr-2.5 tabular-nums">3 × 3</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-2.5">9</td><td class="py-0.5 text-right"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300 transition-colors hover:border-cyan-500/40 hover:text-cyan-300">Copier</button></td></tr>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[7.5rem] pr-2.5">srekcud Epsilon</td><td class="py-0.5 text-slate-300 whitespace-nowrap pr-2.5 tabular-nums">2 × 3</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-2.5">6</td><td class="py-0.5 text-right"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300 transition-colors hover:border-cyan-500/40 hover:text-cyan-300">Copier</button></td></tr>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[7.5rem] pr-2.5">srekcud Zeta</td><td class="py-0.5 text-slate-300 whitespace-nowrap pr-2.5 tabular-nums">1 × 3 + 1 × 2</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-2.5">5</td><td class="py-0.5 text-right"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300 transition-colors hover:border-cyan-500/40 hover:text-cyan-300">Copier</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </aside>
+      <ul class="mt-2.5 list-disc pl-5 text-xs text-slate-400 space-y-1">
+        <li>Marge 5 % : +3 sur 54 (ne couvre pas +6), +5 sur 90 et +7 sur 126 (couvrent +3 et +1).</li>
+        <li>Une matière couverte passe en gris avec la puce courte ; le titre reste ambre tant qu'une matière ne l'est pas.</li>
+      </ul>
+    </figure>
+  </div>
+
+  <h2 class="mt-12 font-display text-lg font-semibold uppercase tracking-wider text-slate-100">3 · Aucun surcoût <span class="ml-2 font-sans text-xs normal-case tracking-normal text-slate-500">réaction, ME 0, quantités entières par run : rien ne s'affiche</span></h2>
+
+  <div class="mt-3 flex flex-wrap items-start gap-8">
+    <figure class="w-[320px] flex-none">
+      <figcaption class="cap mb-2 text-slate-400">Avant · <b class="text-cyan-300 font-semibold">actuel</b></figcaption>
+      <aside class="border border-slate-800 bg-slate-950">
+        <h2 class="border-b border-slate-800 px-3 py-2.5 font-display text-base font-semibold tracking-wide text-slate-100">À faire du projet</h2>
+        <section class="border-b border-slate-800 last:border-b-0">
+          <header class="flex items-center gap-2 px-3 pb-1 pt-2">
+            <span class="min-w-0 truncate font-display text-sm font-semibold tracking-wide text-cyan-300" title="0UBC-R - Let's Cook Jessy - T2 Reaction">0UBC-R - Let's Cook Jessy - T2 Reaction</span>
+            <span class="shrink-0 text-xs text-slate-500">0UBC-R</span>
+          </header>
+          <div>
+            <button type="button" class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60">
+              <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">Lancer</span>
+              <span class="h-8 w-8 shrink-0 border border-slate-700 bg-gradient-to-br from-stone-800 to-amber-800"></span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm text-slate-200">Fernite Carbide</span>
+                <small class="block text-xs text-slate-400">3 018 runs à lancer</small>
+              </span>
+              <svg class="h-4 w-4 shrink-0 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+            <button type="button" class="block px-3 pb-1.5 pl-[7.75rem] text-xs text-cyan-400 hover:text-cyan-300">▸ Répartie sur 6 pilotes</button>
+          </div>
+        </section>
+      </aside>
+    </figure>
+
+    <figure class="w-[320px] flex-none">
+      <figcaption class="cap mb-2 text-slate-400">Après · <b class="text-cyan-300 font-semibold">inchangé</b></figcaption>
+      <aside class="border border-slate-800 bg-slate-950">
+        <h2 class="border-b border-slate-800 px-3 py-2.5 font-display text-base font-semibold tracking-wide text-slate-100">À faire du projet</h2>
+        <section class="border-b border-slate-800 last:border-b-0">
+          <header class="flex items-center gap-2 px-3 pb-1 pt-2">
+            <span class="min-w-0 truncate font-display text-sm font-semibold tracking-wide text-cyan-300" title="0UBC-R - Let's Cook Jessy - T2 Reaction">0UBC-R - Let's Cook Jessy - T2 Reaction</span>
+            <span class="shrink-0 text-xs text-slate-500">0UBC-R</span>
+          </header>
+          <div>
+            <button type="button" class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60">
+              <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">Lancer</span>
+              <span class="h-8 w-8 shrink-0 border border-slate-700 bg-gradient-to-br from-stone-800 to-amber-800"></span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm text-slate-200">Fernite Carbide</span>
+                <small class="block text-xs text-slate-400">3 018 runs à lancer</small>
+              </span>
+              <svg class="h-4 w-4 shrink-0 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+            <button type="button" class="block px-3 pb-1.5 pl-[7.75rem] text-xs text-cyan-400 hover:text-cyan-300">▸ Répartie sur 6 pilotes</button>
+          </div>
+        </section>
+      </aside>
+      <ul class="mt-2.5 list-disc pl-5 text-xs text-slate-400 space-y-1">
+        <li>Réparti mais sans aucune unité en plus : pas de bloc, pas de mention « 0 ».</li>
+        <li>Idem pour un lancement en un seul job ou un découpage limité au plafond de runs du blueprint (déjà dans la BOM).</li>
+      </ul>
+    </figure>
+  </div>
+
+  <h2 class="mt-12 font-display text-lg font-semibold uppercase tracking-wider text-slate-100">4 · Page À faire, toutes les actions <span class="ml-2 font-sans text-xs normal-case tracking-normal text-slate-500">views/IndustryTodo.vue, même composant, répartition toujours affichée, cas 1 sans marge</span></h2>
+
+  <div class="mt-3 grid gap-8 xl:grid-cols-2">
+    <figure>
+      <figcaption class="cap mb-2 text-slate-400">Avant · <b class="text-cyan-300 font-semibold">actuel</b></figcaption>
+      <div class="max-w-3xl border border-slate-800 bg-slate-950">
+        <div class="flex items-center gap-2 border-b border-slate-800 px-3 py-2.5">
+          <h2 class="font-display text-base font-semibold tracking-wide text-slate-100">À faire</h2>
+          <span class="text-xs text-slate-400">1 action sur 1 projet, rangées par lieu</span>
+        </div>
+        <section class="border-b border-slate-800 last:border-b-0">
+          <header class="flex items-center gap-2 px-3 pb-1 pt-2">
+            <span class="min-w-0 truncate font-display text-sm font-semibold tracking-wide text-cyan-300">K-6K16 - Sotiyo de production T3</span>
+            <span class="shrink-0 text-xs text-slate-500">K-6K16</span>
+          </header>
+          <div>
+            <a class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60">
+              <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">Lancer</span>
+              <span class="h-8 w-8 shrink-0 border border-slate-700 bg-gradient-to-br from-amber-900 to-slate-600"></span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm text-slate-200">Legion Core - Augmented Antimatter Reactor</span>
+                <small class="block text-xs text-slate-400">10 runs à lancer</small>
+                <span class="mt-0.5 inline-block rounded-sm border border-slate-700 px-1 text-[10.5px] text-slate-400">Legion x10</span>
+              </span>
+              <svg class="h-4 w-4 shrink-0 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </a>
+            <table class="ml-[7.75rem] mr-3 text-xs mb-1.5">
+              <thead><tr class="text-left text-[10.5px] uppercase tracking-wider text-slate-500"><th class="font-medium pr-4">Pilote</th><th class="font-medium pr-4">Jobs × runs par job</th><th class="text-right font-medium pr-4">Runs</th><th></th></tr></thead>
+              <tbody>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[12rem] pr-4">srekcud Beta</td><td class="py-0.5 text-slate-300 pr-4">4 × 1</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-4">4</td><td class="py-0.5"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300">Copier</button></td></tr>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[12rem] pr-4">srekcud Epsilon</td><td class="py-0.5 text-slate-300 pr-4">3 × 1</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-4">3</td><td class="py-0.5"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300">Copier</button></td></tr>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[12rem] pr-4">srekcud Zeta</td><td class="py-0.5 text-slate-300 pr-4">3 × 1</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-4">3</td><td class="py-0.5"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300">Copier</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption class="cap mb-2 text-slate-400">Après · <b class="text-cyan-300 font-semibold">sans marge de sécurité</b></figcaption>
+      <div class="max-w-3xl border border-slate-800 bg-slate-950">
+        <div class="flex items-center gap-2 border-b border-slate-800 px-3 py-2.5">
+          <h2 class="font-display text-base font-semibold tracking-wide text-slate-100">À faire</h2>
+          <span class="text-xs text-slate-400">1 action sur 1 projet, rangées par lieu</span>
+        </div>
+        <section class="border-b border-slate-800 last:border-b-0">
+          <header class="flex items-center gap-2 px-3 pb-1 pt-2">
+            <span class="min-w-0 truncate font-display text-sm font-semibold tracking-wide text-cyan-300">K-6K16 - Sotiyo de production T3</span>
+            <span class="shrink-0 text-xs text-slate-500">K-6K16</span>
+          </header>
+          <div>
+            <a class="flex w-full items-center gap-2 px-3 py-1.5 text-left transition-colors hover:bg-slate-800/60">
+              <span class="w-16 shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-amber-400">Lancer</span>
+              <span class="h-8 w-8 shrink-0 border border-slate-700 bg-gradient-to-br from-amber-900 to-slate-600"></span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm text-slate-200">Legion Core - Augmented Antimatter Reactor</span>
+                <small class="block text-xs text-slate-400">10 runs à lancer</small>
+                <span class="mt-0.5 inline-block rounded-sm border border-slate-700 px-1 text-[10.5px] text-slate-400">Legion x10</span>
+              </span>
+              <svg class="h-4 w-4 shrink-0 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </a>
+            <div class="px-3 pb-1.5 pl-[7.75rem]">
+              <div class="new inline-block text-xs">
+                <span class="new-badge">nouveau</span>
+                <p class="text-amber-400">Surcoût en 10 jobs au lieu de 1</p>
+                <ul class="mt-0.5 space-y-0.5">
+                  <li class="break-words"><span class="tabular-nums text-amber-400">+3</span> <span class="text-slate-300">Self-Harmonizing Power Core</span> <span class="tabular-nums text-slate-500">(+11 %)</span></li>
+                </ul>
+              </div>
+            </div>
+            <table class="ml-[7.75rem] mr-3 text-xs mb-1.5">
+              <thead><tr class="text-left text-[10.5px] uppercase tracking-wider text-slate-500"><th class="font-medium pr-4">Pilote</th><th class="font-medium pr-4">Jobs × runs par job</th><th class="text-right font-medium pr-4">Runs</th><th></th></tr></thead>
+              <tbody>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[12rem] pr-4">srekcud Beta</td><td class="py-0.5 text-slate-300 pr-4">4 × 1</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-4">4</td><td class="py-0.5"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300">Copier</button></td></tr>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[12rem] pr-4">srekcud Epsilon</td><td class="py-0.5 text-slate-300 pr-4">3 × 1</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-4">3</td><td class="py-0.5"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300">Copier</button></td></tr>
+                <tr class="border-t border-slate-800"><td class="truncate py-0.5 text-slate-200 max-w-[12rem] pr-4">srekcud Zeta</td><td class="py-0.5 text-slate-300 pr-4">3 × 1</td><td class="py-0.5 text-right tabular-nums text-slate-400 pr-4">3</td><td class="py-0.5"><button type="button" class="rounded border border-slate-600 bg-slate-800/60 px-2 py-0.5 text-slate-300">Copier</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <ul class="mt-2.5 list-disc pl-5 text-xs text-slate-400 space-y-1">
+        <li>Le bloc suit le composant partagé : même place, même texte, sur la page À faire comme dans le projet.</li>
+      </ul>
+    </figure>
+  </div>
+
+  <h2 class="mt-12 font-display text-lg font-semibold uppercase tracking-wider text-slate-100">Points à trancher</h2>
+  <ul class="mt-2 list-disc pl-5 text-[13px] text-slate-400 space-y-1 max-w-5xl">
+    <li>L'écran compte des pilotes (« Répartie sur 3 pilotes »), pas des slots : le bloc parle de jobs (« en 10 jobs au lieu de 1 »), seul nombre qui explique l'arrondi. Les jobs au-delà des slots libres vont à « Pilote au choix » et comptent aussi.</li>
+    <li>Aucun bouton pour choisir « un seul job » : le joueur tranche en jeu, la répartition affichée et copiée reste celle de #1737. Les quantités « Acheter » et le multibuy restent celles de la BOM : le surcoût n'y est pas ajouté.</li>
+    <li>La marge de sécurité (#2245) ne s'applique qu'aux matières premières. Un surcoût sur un composant fabriqué dans le projet ne peut jamais être « couvert » et demanderait des runs en plus en amont : le bloc l'affiche en ambre sans puce.</li>
+    <li>La couverture se compare à la marge de la matière sur tout le projet, pas sur cette seule ligne : une matière partagée par plusieurs lignes peut consommer sa marge ailleurs.</li>
+    <li>Titre « Surcoût en N jobs au lieu de M » : M vaut le nombre de jobs de la BOM (plus de 1 quand le plafond de runs du blueprint découpe déjà).</li>
+  </ul>
+
+  <div class="mt-10 border-t border-slate-800 pt-4 text-xs text-slate-500">
+    <p class="cap mb-2 text-slate-400">Libellés nouveaux · FR / EN</p>
+    <table class="text-xs">
+      <tbody class="divide-y divide-slate-800/60">
+        <tr><td class="py-1 pr-6 text-slate-300">Surcoût en {jobs} jobs au lieu de {bomJobs}</td><td class="py-1 text-slate-400">Extra in {jobs} jobs instead of {bomJobs}</td></tr>
+        <tr><td class="py-1 pr-6 text-slate-300">+{quantity} {material} (+{percent} %)</td><td class="py-1 text-slate-400">+{quantity} {material} (+{percent}%)</td></tr>
+        <tr><td class="py-1 pr-6 text-slate-300">couvert par la marge de sécurité <span class="text-slate-500">(à valider)</span></td><td class="py-1 text-slate-400">covered by the safety margin</td></tr>
+        <tr><td class="py-1 pr-6 text-slate-300">couvert par la marge <span class="text-slate-500">(à valider)</span></td><td class="py-1 text-slate-400">covered by the margin</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

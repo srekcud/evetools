@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>#2245 · Marge de sécurité sur les matières premières</title>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['Rajdhani', 'Rajdhani Fallback', 'sans-serif'],
+          mono: ['Share Tech Mono', 'Share Tech Mono Fallback', 'monospace'],
+        },
+        colors: {
+          slate: { 500: '#8796a6' },
+          cyan: { 600: '#007595' },
+        },
+      },
+    },
+  }
+</script>
+<style>
+  @font-face { font-family: 'Rajdhani'; font-weight: 600; src: url('../../../frontend/public/fonts/rajdhani-600-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Rajdhani'; font-weight: 700; src: url('../../../frontend/public/fonts/rajdhani-700-latin.woff2') format('woff2'); }
+  @font-face { font-family: 'Share Tech Mono'; src: url('../../../frontend/public/fonts/share-tech-mono-400-latin.woff2') format('woff2'); }
+  body { font-variant-numeric: tabular-nums; }
+  .new { outline: 1px dashed rgba(52, 211, 153, .75); outline-offset: 3px; position: relative; }
+  .new-badge { position: absolute; top: -10px; right: -6px; font-size: 10px; line-height: 1; letter-spacing: .08em; text-transform: uppercase; padding: 2px 5px; border-radius: 3px; background: #064e3b; color: #6ee7b7; border: 1px solid rgba(52, 211, 153, .6); font-family: 'Rajdhani', sans-serif; font-weight: 700; }
+  .cap { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+</style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans text-sm">
+<div class="px-7 pt-6 pb-16 max-w-[1500px]">
+
+  <h1 class="font-display text-2xl font-bold uppercase tracking-[0.08em] text-slate-100">#2245 · Marge de sécurité sur les matières premières</h1>
+  <p class="mt-1 max-w-5xl text-[13px] text-slate-400">Pourcentage ajouté aux matières premières (feuilles de la BOM) pour absorber les arrondis du ME : quantité à acheter = ceil(requis × (1 + marge)). Défaut dans Réglages › Industrie, surchargeable dans « Modifier le projet », comme la durée max des jobs. 0 % par défaut, de 0 à 50 %. Exemple : défaut du compte 5 %, projet solo surchargé à 10 %. Les écrans reprennent les composants réels (classes et libellés FR de <code class="text-slate-300">fr.json</code>). Les éléments neufs sont entourés en pointillés verts avec un badge.</p>
+  <p class="mt-2 inline-flex items-center gap-3 text-xs text-slate-400"><span class="new inline-block px-2 py-0.5">élément nouveau<span class="new-badge">nouveau</span></span> <span>le reste est l'écran actuel</span></p>
+
+  <h2 class="mt-10 font-display text-lg font-semibold uppercase tracking-wider text-slate-100">1 · Réglages › Industrie <span class="ml-2 font-sans text-xs normal-case tracking-normal text-slate-500">views/Settings.vue + components/industry/IndustrySettings.vue</span></h2>
+
+  <div class="mt-3 grid gap-8 xl:grid-cols-2">
+    <figure>
+      <figcaption class="cap mb-2 text-slate-400">Avant · <b class="text-cyan-300 font-semibold">actuel</b></figcaption>
+      <div class="border border-slate-800 bg-slate-950 p-5">
+        <nav class="mb-6 flex min-w-0 border-b border-slate-800">
+          <a class="flex min-w-0 items-center gap-1.5 border-b-2 px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-400">Personnages</a>
+          <a class="flex min-w-0 items-center gap-1.5 border-b-2 px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-wider border-cyan-400 text-cyan-300">Paramètres</a>
+        </nav>
+        <h2 class="mb-6 font-display text-2xl font-bold uppercase tracking-[0.08em] text-slate-100">Paramètres</h2>
+        <div class="flex gap-6">
+          <nav class="flex w-40 shrink-0 flex-col gap-0.5">
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">Compte</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">Affichage</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">Marché</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-cyan-400 bg-cyan-400/10 text-slate-50">Industrie</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">Minage</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">PVE</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">Patrimoine</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">Notifications</a>
+          </nav>
+          <section class="min-w-0 flex-1 space-y-4">
+            <h2 class="font-display text-lg font-semibold uppercase tracking-wider text-slate-200">Industrie</h2>
+            <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
+              <div class="px-6 py-4 border-b border-slate-800">
+                <label class="block text-xs text-slate-500 mb-1.5">Durée max des jobs</label>
+                <div class="flex items-center gap-3">
+                  <input type="number" value="2.0" class="w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500">
+                  <p class="text-xs text-slate-500">Les jobs dépassant cette durée seront découpés automatiquement</p>
+                </div>
+              </div>
+              <div class="divide-y divide-slate-800">
+                <div><button class="w-full px-6 py-3.5 flex items-center justify-between"><span class="text-sm font-medium text-slate-200">Frais</span><svg class="w-4 h-4 text-slate-400 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button><div class="px-6 pb-4 text-xs italic text-slate-600">contenu Frais inchangé</div></div>
+                <div><button class="w-full px-6 py-3.5 flex items-center justify-between"><span class="text-sm font-medium text-slate-200">Compétences</span><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></div>
+                <div><button class="w-full px-6 py-3.5 flex items-center justify-between"><span class="text-sm font-medium text-slate-200">Structures</span><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></div>
+                <div><button class="w-full px-6 py-3.5 flex items-center justify-between"><span class="text-sm font-medium text-slate-200">Blacklist</span><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption class="cap mb-2 text-slate-400">Après · <b class="text-cyan-300 font-semibold">défaut du compte à 5 %</b></figcaption>
+      <div class="border border-slate-800 bg-slate-950 p-5">
+        <nav class="mb-6 flex min-w-0 border-b border-slate-800">
+          <a class="flex min-w-0 items-center gap-1.5 border-b-2 px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-400">Personnages</a>
+          <a class="flex min-w-0 items-center gap-1.5 border-b-2 px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-wider border-cyan-400 text-cyan-300">Paramètres</a>
+        </nav>
+        <h2 class="mb-6 font-display text-2xl font-bold uppercase tracking-[0.08em] text-slate-100">Paramètres</h2>
+        <div class="flex gap-6">
+          <nav class="flex w-40 shrink-0 flex-col gap-0.5">
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">Compte</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">Affichage</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">Marché</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-cyan-400 bg-cyan-400/10 text-slate-50">Industrie</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">Minage</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">PVE</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">Patrimoine</a>
+            <a class="flex w-full items-center rounded-md border-l-2 px-3 py-2 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-300">Notifications</a>
+          </nav>
+          <section class="min-w-0 flex-1 space-y-4">
+            <h2 class="font-display text-lg font-semibold uppercase tracking-wider text-slate-200">Industrie</h2>
+            <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
+              <div class="px-6 py-4 border-b border-slate-800">
+                <label class="block text-xs text-slate-500 mb-1.5">Durée max des jobs</label>
+                <div class="flex items-center gap-3">
+                  <input type="number" value="2.0" class="w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500">
+                  <p class="text-xs text-slate-500">Les jobs dépassant cette durée seront découpés automatiquement</p>
+                </div>
+              </div>
+              <div class="px-6 py-4 border-b border-slate-800">
+                <div class="new">
+                  <span class="new-badge">nouveau</span>
+                  <label class="block text-xs text-slate-500 mb-1.5">Marge de sécurité matières (%)</label>
+                  <div class="flex items-center gap-3">
+                    <input type="number" value="5" min="0" max="50" step="1" class="w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500">
+                    <p class="text-xs text-slate-500">Ajoutée aux matières premières à acheter, arrondie à l'unité supérieure. De 0 à 50 %.</p>
+                  </div>
+                  <p role="alert" class="mt-1.5 text-xs text-red-400 opacity-40">Échec de l'enregistrement de la marge de sécurité. <span class="text-slate-600">(seulement en cas d'erreur)</span></p>
+                </div>
+              </div>
+              <div class="divide-y divide-slate-800">
+                <div><button class="w-full px-6 py-3.5 flex items-center justify-between"><span class="text-sm font-medium text-slate-200">Frais</span><svg class="w-4 h-4 text-slate-400 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button><div class="px-6 pb-4 text-xs italic text-slate-600">contenu Frais inchangé</div></div>
+                <div><button class="w-full px-6 py-3.5 flex items-center justify-between"><span class="text-sm font-medium text-slate-200">Compétences</span><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></div>
+                <div><button class="w-full px-6 py-3.5 flex items-center justify-between"><span class="text-sm font-medium text-slate-200">Structures</span><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></div>
+                <div><button class="w-full px-6 py-3.5 flex items-center justify-between"><span class="text-sm font-medium text-slate-200">Blacklist</span><svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <ul class="mt-2.5 list-disc pl-5 text-xs text-slate-400 space-y-1">
+        <li>Même bloc que la durée max des jobs, juste en dessous, enregistré au changement (PATCH des réglages industrie).</li>
+        <li>Nombre entier de 0 à 50, borné à la saisie et côté serveur ; champ vide = 0.</li>
+        <li>Le même composant est aussi affiché dans Industrie › Atelier (réglages repliables de <code>views/Industry.vue</code>) : le champ y apparaît à l'identique.</li>
+      </ul>
+    </figure>
+  </div>
+
+  <h2 class="mt-12 font-display text-lg font-semibold uppercase tracking-wider text-slate-100">2 · Modifier le projet <span class="ml-2 font-sans text-xs normal-case tracking-normal text-slate-500">components/group-industry/detail/ProjectEditModal.vue + MaxJobDurationField.vue</span></h2>
+
+  <div class="mt-3 grid gap-8 lg:grid-cols-3">
+    <figure>
+      <figcaption class="cap mb-2 text-slate-400">Avant · <b class="text-cyan-300 font-semibold">actuel</b></figcaption>
+      <div class="bg-slate-950/80 p-4">
+        <div class="relative bg-slate-900 rounded-2xl shadow-2xl w-full border border-slate-700 max-w-md">
+          <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-100">Modifier le projet</h2>
+            <button class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+          </div>
+          <div class="px-6 py-5 space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-400 mb-1">Nom du projet</label>
+              <input type="text" value="Sabre x5" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+            </div>
+            <div class="text-xs italic text-slate-600">Noms des containers, Frais courtier %, Taxe de vente %, Structure de vente, Personnages producteurs : inchangés</div>
+            <div>
+              <label class="block text-sm font-medium text-slate-400 mb-1">Durée max des jobs</label>
+              <div class="flex items-center gap-3">
+                <input type="number" value="2" class="w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono">
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5">Valeur de vos réglages industrie. Les jobs plus longs sont découpés.</p>
+            </div>
+            <div>
+              <label class="flex items-center gap-2.5"><input type="checkbox" class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 accent-cyan-500"><span class="text-sm font-medium text-slate-400">Runs fixes</span></label>
+              <p class="text-xs text-slate-500 mt-1.5">Chaque ligne du projet est un job avec ses propres runs : les lignes identiques ne sont pas additionnées, et la durée max des jobs ne les découpe pas.</p>
+            </div>
+            <div>
+              <label class="flex items-center gap-2.5"><input type="checkbox" class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 accent-cyan-500"><span class="text-sm font-medium text-slate-400">Projet privé</span></label>
+              <p class="text-xs text-slate-500 mt-1.5">Absent de la découverte de la corporation, sans adhésion par code.</p>
+            </div>
+          </div>
+          <div class="px-6 py-4 border-t border-slate-800 flex items-center justify-end gap-3">
+            <button class="px-4 py-2.5 bg-slate-800 rounded-lg text-slate-300 text-sm font-medium">Annuler</button>
+            <button class="px-6 py-2.5 rounded-lg bg-cyan-600 font-medium text-white text-sm">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption class="cap mb-2 text-slate-400">Après · <b class="text-cyan-300 font-semibold">valeur du compte (5 %)</b></figcaption>
+      <div class="bg-slate-950/80 p-4">
+        <div class="relative bg-slate-900 rounded-2xl shadow-2xl w-full border border-slate-700 max-w-md">
+          <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-100">Modifier le projet</h2>
+            <button class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+          </div>
+          <div class="px-6 py-5 space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-400 mb-1">Nom du projet</label>
+              <input type="text" value="Sabre x5" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+            </div>
+            <div class="text-xs italic text-slate-600">Noms des containers, Frais courtier %, Taxe de vente %, Structure de vente, Personnages producteurs : inchangés</div>
+            <div>
+              <label class="block text-sm font-medium text-slate-400 mb-1">Durée max des jobs</label>
+              <div class="flex items-center gap-3">
+                <input type="number" value="2" class="w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono">
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5">Valeur de vos réglages industrie. Les jobs plus longs sont découpés.</p>
+            </div>
+            <div class="new">
+              <span class="new-badge">nouveau</span>
+              <label class="block text-sm font-medium text-slate-400 mb-1">Marge de sécurité matières (%)</label>
+              <div class="flex items-center gap-3">
+                <input type="number" value="5" min="0" max="50" step="1" class="w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono">
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5">Valeur de vos réglages industrie. Ajoutée aux matières premières à acheter.</p>
+            </div>
+            <div>
+              <label class="flex items-center gap-2.5"><input type="checkbox" class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 accent-cyan-500"><span class="text-sm font-medium text-slate-400">Runs fixes</span></label>
+              <p class="text-xs text-slate-500 mt-1.5">Chaque ligne du projet est un job avec ses propres runs : les lignes identiques ne sont pas additionnées, et la durée max des jobs ne les découpe pas.</p>
+            </div>
+            <div>
+              <label class="flex items-center gap-2.5"><input type="checkbox" class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 accent-cyan-500"><span class="text-sm font-medium text-slate-400">Projet privé</span></label>
+              <p class="text-xs text-slate-500 mt-1.5">Absent de la découverte de la corporation, sans adhésion par code.</p>
+            </div>
+          </div>
+          <div class="px-6 py-4 border-t border-slate-800 flex items-center justify-end gap-3">
+            <button class="px-4 py-2.5 bg-slate-800 rounded-lg text-slate-300 text-sm font-medium">Annuler</button>
+            <button class="px-6 py-2.5 rounded-lg bg-cyan-600 font-medium text-white text-sm">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption class="cap mb-2 text-slate-400">Après · <b class="text-cyan-300 font-semibold">surchargée à 10 % pour ce projet</b></figcaption>
+      <div class="bg-slate-950/80 p-4">
+        <div class="relative bg-slate-900 rounded-2xl shadow-2xl w-full border border-slate-700 max-w-md">
+          <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-100">Modifier le projet</h2>
+            <button class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+          </div>
+          <div class="px-6 py-5 space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-400 mb-1">Nom du projet</label>
+              <input type="text" value="Sabre x5" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+            </div>
+            <div class="text-xs italic text-slate-600">Noms des containers, Frais courtier %, Taxe de vente %, Structure de vente, Personnages producteurs : inchangés</div>
+            <div>
+              <label class="block text-sm font-medium text-slate-400 mb-1">Durée max des jobs</label>
+              <div class="flex items-center gap-3">
+                <input type="number" value="2" class="w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono">
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5">Valeur de vos réglages industrie. Les jobs plus longs sont découpés.</p>
+            </div>
+            <div class="new">
+              <span class="new-badge">nouveau</span>
+              <label class="block text-sm font-medium text-slate-400 mb-1">Marge de sécurité matières (%)</label>
+              <div class="flex items-center gap-3">
+                <input type="number" value="10" min="0" max="50" step="1" class="w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono">
+                <button type="button" class="text-xs text-slate-400 underline hover:text-slate-200">Reprendre ma valeur par défaut</button>
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5">Propre à ce projet (défaut du compte : 5 %). Ajoutée aux matières premières à acheter.</p>
+            </div>
+            <div>
+              <label class="flex items-center gap-2.5"><input type="checkbox" class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 accent-cyan-500"><span class="text-sm font-medium text-slate-400">Runs fixes</span></label>
+              <p class="text-xs text-slate-500 mt-1.5">Chaque ligne du projet est un job avec ses propres runs : les lignes identiques ne sont pas additionnées, et la durée max des jobs ne les découpe pas.</p>
+            </div>
+            <div>
+              <label class="flex items-center gap-2.5"><input type="checkbox" class="w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 accent-cyan-500"><span class="text-sm font-medium text-slate-400">Projet privé</span></label>
+              <p class="text-xs text-slate-500 mt-1.5">Absent de la découverte de la corporation, sans adhésion par code.</p>
+            </div>
+          </div>
+          <div class="px-6 py-4 border-t border-slate-800 flex items-center justify-end gap-3">
+            <button class="px-4 py-2.5 bg-slate-800 rounded-lg text-slate-300 text-sm font-medium">Annuler</button>
+            <button class="px-6 py-2.5 rounded-lg bg-cyan-600 font-medium text-white text-sm">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+      <ul class="mt-2.5 list-disc pl-5 text-xs text-slate-400 space-y-1">
+        <li>Même patron que <code>MaxJobDurationField</code> : vide (null) = valeur du compte, affichée grisée dans le champ ; une saisie la fixe pour ce projet ; « Reprendre ma valeur par défaut » remet null.</li>
+        <li>Placé juste sous la durée max des jobs ; désactivé quand le projet est terminé, comme elle.</li>
+        <li>Le même champ apparaît dans la fenêtre de création (<code>NewProjectModal.vue</code>), qui affiche déjà la durée max des jobs.</li>
+      </ul>
+    </figure>
+  </div>
+
+  <h2 class="mt-12 font-display text-lg font-semibold uppercase tracking-wider text-slate-100">3 · Projet › Approvisionnement › Matériaux à sourcer <span class="ml-2 font-sans text-xs normal-case tracking-normal text-slate-500">ProjectSection.vue + ProjectSourcingSection.vue + BomTable.vue</span></h2>
+  <p class="mt-1 max-w-5xl text-[13px] text-slate-400">Projet solo, marge du projet 10 %. Self-Harmonizing Power Core : 27 requis → 30 à acheter (+3). Tritanium : 1 250 → 1 375 (+125), 500 livrés. Nanoelectrical Microprocessor : couvert, reste 0, aucune marge à acheter. Filtre « Tous » pour voir les trois lignes.</p>
+
+  <figure class="mt-4">
+    <figcaption class="cap mb-2 text-slate-400">Avant · <b class="text-cyan-300 font-semibold">actuel</b></figcaption>
+    <div class="border border-slate-800 bg-slate-950 p-5 overflow-x-auto">
+      <nav class="mb-6 flex min-w-0 border-b border-slate-800">
+        <a class="flex min-w-0 items-center gap-1.5 border-b-2 px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-400">Atelier</a>
+        <a class="flex min-w-0 items-center gap-1.5 border-b-2 px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-400">À faire</a>
+        <a class="flex min-w-0 items-center gap-1.5 border-b-2 px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-wider border-cyan-400 text-cyan-300">Projets</a>
+        <a class="flex min-w-0 items-center gap-1.5 border-b-2 px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-400">Analyse</a>
+        <a class="flex min-w-0 items-center gap-1.5 border-b-2 px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-400">Production</a>
+        <a class="flex min-w-0 items-center gap-1.5 border-b-2 px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-400">Usine et stock</a>
+        <a class="flex min-w-0 items-center gap-1.5 border-b-2 px-3 py-2.5 font-display text-sm font-semibold uppercase tracking-wider border-transparent text-slate-400">Revenus</a>
+        <a class="ml-auto flex shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 py-2.5 font-display text-xs font-semibold uppercase tracking-wider text-slate-400">Réglages</a>
+      </nav>
+      <div class="mb-4 flex items-center gap-2 text-sm"><span class="text-slate-500">Projets</span><span class="text-slate-500">›</span><span class="text-slate-300">Sabre x5</span></div>
+      <details open class="group border border-slate-800 bg-slate-900/60">
+        <summary class="flex list-none items-center gap-2 px-4 py-3 font-display text-sm font-semibold uppercase tracking-widest text-slate-300">
+          <svg class="h-3 w-3 flex-none text-slate-500 rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          Approvisionnement
+          <span class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-400">3</span>
+          <span class="ml-1.5 rounded border border-amber-500/45 bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal text-amber-300">2 à traiter</span>
+        </summary>
+        <div class="px-4 pb-4 pt-2">
+          <div class="mb-6">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Matériaux à sourcer</h2>
+              <div class="flex items-center gap-2"><button class="px-3 py-1.5 bg-cyan-500/10 text-cyan-300 text-xs font-medium rounded-lg border border-cyan-500/30">Évaluer dans l'Évaluateur</button></div>
+            </div>
+            <div class="mb-2 flex flex-wrap gap-1">
+              <button class="rounded-full border px-3 py-1 text-xs border-slate-700 text-slate-300">À traiter · 2</button>
+              <button class="rounded-full border px-3 py-1 text-xs border-slate-700 text-slate-300">Couverts · 1</button>
+              <button class="rounded-full border px-3 py-1 text-xs border-cyan-500/50 bg-cyan-500/10 text-cyan-300">Tous · 3</button>
+            </div>
+            <div class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden">
+              <table class="w-full text-sm min-w-[64rem]">
+                <thead>
+                  <tr class="text-xs text-slate-500 uppercase tracking-wider border-b border-slate-800/50">
+                    <th class="text-left py-2.5 px-6 w-8"></th>
+                    <th class="text-left py-2.5 px-3">Item</th>
+                    <th class="text-right py-2.5 px-3">Requis</th>
+                    <th class="text-right py-2.5 px-3">Livré</th>
+                    <th class="text-right py-2.5 px-3">Restant</th>
+                    <th class="text-left py-2.5 px-3 w-36">Progression</th>
+                    <th class="text-left py-2.5 px-3">Statut</th>
+                    <th class="text-left py-2.5 px-3"></th>
+                    <th class="text-right py-2.5 px-6">Coût restant est.<div class="text-xs text-slate-500 font-normal normal-case tracking-normal mt-0.5">(moy. Jita 5 %)</div></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/30">
+                  <tr>
+                    <td class="py-2.5 px-6"><div class="w-7 h-7 rounded bg-gradient-to-br from-indigo-900 to-slate-600 border border-slate-700"></div></td>
+                    <td class="py-2.5 px-3 max-w-[16rem]"><span class="flex items-center gap-1.5 min-w-0"><svg class="h-3 w-3 flex-none text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="truncate text-slate-200" title="Self-Harmonizing Power Core">Self-Harmonizing Power Core</span></span></td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-300">27</td>
+                    <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap text-red-400">0</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-red-400">27</td>
+                    <td class="py-2.5 px-3"><div class="flex items-center gap-2"><div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden"><div class="h-full rounded-full bg-red-500/70" style="width:0%"></div></div><span class="text-xs font-mono min-w-8 shrink-0 text-right text-red-400">0%</span></div></td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><span class="rounded border px-1.5 py-0.5 text-xs uppercase tracking-wider border-slate-600 text-slate-400">À sourcer</span></td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><button class="rounded border border-emerald-500/40 px-2 py-0.5 text-xs text-emerald-300">J'ai fourni</button></td>
+                    <td class="py-2.5 px-6 text-right font-mono text-slate-400">49,7 M<div><span class="font-mono text-xs uppercase tracking-wider text-slate-500">Jita · pondéré</span></div></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-6"><div class="w-7 h-7 rounded bg-gradient-to-br from-slate-500 to-slate-300 border border-slate-700"></div></td>
+                    <td class="py-2.5 px-3 max-w-[16rem]"><span class="flex items-center gap-1.5 min-w-0"><svg class="h-3 w-3 flex-none text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="truncate text-slate-200">Tritanium</span></span></td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-300">1 250</td>
+                    <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap text-amber-400">500</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-amber-400">750</td>
+                    <td class="py-2.5 px-3"><div class="flex items-center gap-2"><div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden"><div class="h-full rounded-full bg-amber-500/70" style="width:40%"></div></div><span class="text-xs font-mono min-w-8 shrink-0 text-right text-slate-500">40%</span></div></td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><span class="rounded border px-1.5 py-0.5 text-xs uppercase tracking-wider border-slate-600 text-slate-400">À sourcer</span></td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><button class="rounded border border-emerald-500/40 px-2 py-0.5 text-xs text-emerald-300">J'ai fourni</button></td>
+                    <td class="py-2.5 px-6 text-right font-mono text-slate-400">3,0 K<div><span class="font-mono text-xs uppercase tracking-wider text-slate-500">Jita · pondéré</span></div></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-6"><div class="w-7 h-7 rounded bg-gradient-to-br from-emerald-900 to-slate-600 border border-slate-700"></div></td>
+                    <td class="py-2.5 px-3 max-w-[16rem]"><span class="flex items-center gap-1.5 min-w-0"><svg class="h-3 w-3 flex-none text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="truncate text-slate-200" title="Nanoelectrical Microprocessor">Nanoelectrical Microprocessor</span></span></td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-300">12</td>
+                    <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap text-emerald-400">14</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-emerald-400">0</td>
+                    <td class="py-2.5 px-3"><div class="flex items-center gap-2"><div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden"><div class="h-full rounded-full bg-emerald-500/70" style="width:100%"></div></div><span class="text-xs font-mono min-w-8 shrink-0 text-right text-emerald-400">100%</span></div></td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><span class="rounded border px-1.5 py-0.5 text-xs uppercase tracking-wider border-emerald-500/40 text-emerald-400">Couvert</span></td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><span class="rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-xs text-emerald-300">Fourni ×14</span></td>
+                    <td class="py-2.5 px-6 text-right font-mono text-slate-400">0<div><span class="font-mono text-xs uppercase tracking-wider text-slate-500">Jita · pondéré</span></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="bg-slate-900/80 rounded-xl border border-slate-800 p-5">
+            <div class="flex items-center gap-6">
+              <div><p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Total items</p><p class="text-lg font-mono font-semibold text-slate-200">3</p></div>
+              <div class="w-px h-8 bg-slate-800"></div>
+              <div><p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Coût total est.</p><p class="text-lg font-mono font-semibold text-slate-200">53,41 M ISK</p></div>
+            </div>
+            <p class="text-xs text-slate-500 mt-3">Prix : moyenne des 5 % meilleurs ordres de vente Jita</p>
+          </div>
+        </div>
+      </details>
+    </div>
+  </figure>
+
+  <figure class="mt-8">
+    <figcaption class="cap mb-2 text-slate-400">Après · <b class="text-cyan-300 font-semibold">marge 10 %, fixée sur ce projet</b></figcaption>
+    <div class="border border-slate-800 bg-slate-950 p-5 overflow-x-auto">
+      <div class="mb-4 flex items-center gap-2 text-sm"><span class="text-slate-500">Projets</span><span class="text-slate-500">›</span><span class="text-slate-300">Sabre x5</span></div>
+      <details open class="group border border-slate-800 bg-slate-900/60">
+        <summary class="flex list-none items-center gap-2 px-4 py-3 font-display text-sm font-semibold uppercase tracking-widest text-slate-300">
+          <svg class="h-3 w-3 flex-none text-slate-500 rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          Approvisionnement
+          <span class="ml-1.5 rounded px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal bg-slate-700 text-slate-400">3</span>
+          <span class="ml-1.5 rounded border border-amber-500/45 bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium normal-case tracking-normal text-amber-300">2 à traiter</span>
+        </summary>
+        <div class="px-4 pb-4 pt-2">
+          <div class="mb-6">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">Matériaux à sourcer</h2>
+                <span class="new rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-xs text-cyan-300" title="Ajoutée aux matières premières à acheter, arrondie à l'unité supérieure">Marge de sécurité 10 % · ce projet<span class="new-badge">nouveau</span></span>
+              </div>
+              <div class="flex items-center gap-2"><button class="px-3 py-1.5 bg-cyan-500/10 text-cyan-300 text-xs font-medium rounded-lg border border-cyan-500/30">Évaluer dans l'Évaluateur</button></div>
+            </div>
+            <div class="mb-2 flex flex-wrap gap-1">
+              <button class="rounded-full border px-3 py-1 text-xs border-slate-700 text-slate-300">À traiter · 2</button>
+              <button class="rounded-full border px-3 py-1 text-xs border-slate-700 text-slate-300">Couverts · 1</button>
+              <button class="rounded-full border px-3 py-1 text-xs border-cyan-500/50 bg-cyan-500/10 text-cyan-300">Tous · 3</button>
+            </div>
+            <div class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden">
+              <table class="w-full text-sm min-w-[64rem]">
+                <thead>
+                  <tr class="text-xs text-slate-500 uppercase tracking-wider border-b border-slate-800/50">
+                    <th class="text-left py-2.5 px-6 w-8"></th>
+                    <th class="text-left py-2.5 px-3">Item</th>
+                    <th class="text-right py-2.5 px-3">Requis</th>
+                    <th class="text-right py-2.5 px-3">Livré</th>
+                    <th class="text-right py-2.5 px-3">Restant</th>
+                    <th class="text-left py-2.5 px-3 w-36">Progression</th>
+                    <th class="text-left py-2.5 px-3">Statut</th>
+                    <th class="text-left py-2.5 px-3"></th>
+                    <th class="text-right py-2.5 px-6">Coût restant est.<div class="text-xs text-slate-500 font-normal normal-case tracking-normal mt-0.5">(moy. Jita 5 %)</div></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/30">
+                  <tr>
+                    <td class="py-2.5 px-6"><div class="w-7 h-7 rounded bg-gradient-to-br from-indigo-900 to-slate-600 border border-slate-700"></div></td>
+                    <td class="py-2.5 px-3 max-w-[16rem]"><span class="flex items-center gap-1.5 min-w-0"><svg class="h-3 w-3 flex-none text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="truncate text-slate-200" title="Self-Harmonizing Power Core">Self-Harmonizing Power Core</span></span></td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-300 whitespace-nowrap">27<span class="new ml-1.5 text-xs font-sans text-cyan-400" title="27 requis × 1,10 = 29,7, arrondi à 30">+3 marge<span class="new-badge">nouveau</span></span></td>
+                    <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap text-red-400">0</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-red-400">30</td>
+                    <td class="py-2.5 px-3"><div class="flex items-center gap-2"><div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden"><div class="h-full rounded-full bg-red-500/70" style="width:0%"></div></div><span class="text-xs font-mono min-w-8 shrink-0 text-right text-red-400">0%</span></div></td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><span class="rounded border px-1.5 py-0.5 text-xs uppercase tracking-wider border-slate-600 text-slate-400">À sourcer</span></td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><button class="rounded border border-emerald-500/40 px-2 py-0.5 text-xs text-emerald-300">J'ai fourni</button></td>
+                    <td class="py-2.5 px-6 text-right font-mono text-slate-400">55,2 M<div><span class="font-mono text-xs uppercase tracking-wider text-slate-500">Jita · pondéré</span></div></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-6"><div class="w-7 h-7 rounded bg-gradient-to-br from-slate-500 to-slate-300 border border-slate-700"></div></td>
+                    <td class="py-2.5 px-3 max-w-[16rem]"><span class="flex items-center gap-1.5 min-w-0"><svg class="h-3 w-3 flex-none text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="truncate text-slate-200">Tritanium</span></span></td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-300 whitespace-nowrap">1 250<span class="new ml-1.5 text-xs font-sans text-cyan-400" title="1 250 requis × 1,10 = 1 375">+125 marge<span class="new-badge">nouveau</span></span></td>
+                    <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap text-amber-400">500</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-amber-400">875</td>
+                    <td class="py-2.5 px-3"><div class="flex items-center gap-2"><div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden"><div class="h-full rounded-full bg-amber-500/70" style="width:36%"></div></div><span class="text-xs font-mono min-w-8 shrink-0 text-right text-slate-500">36%</span></div></td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><span class="rounded border px-1.5 py-0.5 text-xs uppercase tracking-wider border-slate-600 text-slate-400">À sourcer</span></td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><button class="rounded border border-emerald-500/40 px-2 py-0.5 text-xs text-emerald-300">J'ai fourni</button></td>
+                    <td class="py-2.5 px-6 text-right font-mono text-slate-400">3,5 K<div><span class="font-mono text-xs uppercase tracking-wider text-slate-500">Jita · pondéré</span></div></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-6"><div class="w-7 h-7 rounded bg-gradient-to-br from-emerald-900 to-slate-600 border border-slate-700"></div></td>
+                    <td class="py-2.5 px-3 max-w-[16rem]"><span class="flex items-center gap-1.5 min-w-0"><svg class="h-3 w-3 flex-none text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="truncate text-slate-200" title="Nanoelectrical Microprocessor">Nanoelectrical Microprocessor</span></span></td>
+                    <td class="py-2.5 px-3 text-right font-mono text-slate-300 whitespace-nowrap">12<span class="new ml-1.5 text-xs font-sans text-cyan-400" title="12 requis × 1,10 = 13,2, arrondi à 14">+2 marge<span class="new-badge">nouveau</span></span></td>
+                    <td class="py-2.5 px-3 text-right font-mono whitespace-nowrap text-emerald-400">14</td>
+                    <td class="py-2.5 px-3 text-right font-mono text-emerald-400">0</td>
+                    <td class="py-2.5 px-3"><div class="flex items-center gap-2"><div class="flex-1 h-1.5 bg-slate-700 rounded-full overflow-hidden"><div class="h-full rounded-full bg-emerald-500/70" style="width:100%"></div></div><span class="text-xs font-mono min-w-8 shrink-0 text-right text-emerald-400">100%</span></div></td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><span class="rounded border px-1.5 py-0.5 text-xs uppercase tracking-wider border-emerald-500/40 text-emerald-400">Couvert</span></td>
+                    <td class="py-2.5 px-3 whitespace-nowrap"><span class="rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-xs text-emerald-300">Fourni ×14</span></td>
+                    <td class="py-2.5 px-6 text-right font-mono text-slate-400">0<div><span class="font-mono text-xs uppercase tracking-wider text-slate-500">Jita · pondéré</span></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="bg-slate-900/80 rounded-xl border border-slate-800 p-5">
+            <div class="flex items-center gap-6">
+              <div><p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Total items</p><p class="text-lg font-mono font-semibold text-slate-200">3</p></div>
+              <div class="w-px h-8 bg-slate-800"></div>
+              <div><p class="text-xs text-slate-500 uppercase tracking-wider mb-1">Coût total est.</p><p class="text-lg font-mono font-semibold text-slate-200">59,55 M ISK</p></div>
+            </div>
+            <p class="text-xs text-slate-500 mt-3">Prix : moyenne des 5 % meilleurs ordres de vente Jita</p>
+          </div>
+        </div>
+      </details>
+    </div>
+    <ul class="mt-2.5 list-disc pl-5 text-xs text-slate-400 space-y-1 max-w-5xl">
+      <li>« Requis » garde la quantité exacte de la BOM ; la marge s'affiche à côté (« +3 marge », infobulle avec le calcul). « Restant », « Progression », « Coût restant est. » et le total partent de la quantité avec marge (27 + 3 − 0 livré = 30 ; Tritanium 36 % = 500 / 1 375).</li>
+      <li>Nanoelectrical Microprocessor : 14 livrés couvrent 12 + 2 de marge, reste 0, statut « Couvert ». Avec 12 livrés seulement, la ligne repasserait « À sourcer » avec 2 restants (point à trancher, voir plus bas).</li>
+      <li>Pastille de source en tête du tableau : « ce projet » si la marge est surchargée, « défaut du compte » sinon ; rien à 0 %, et aucune mention « +0 marge » sur les lignes.</li>
+      <li>Le bouton « Évaluer dans l'Évaluateur » envoie les restants avec marge (30 et 875).</li>
+    </ul>
+    <div class="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+      <span>Variante de la pastille sans surcharge :</span>
+      <span class="new rounded border border-slate-700 bg-slate-800/60 px-1.5 py-0.5 text-xs text-slate-300">Marge de sécurité 5 % · défaut du compte<span class="new-badge">nouveau</span></span>
+    </div>
+  </figure>
+
+  <h2 class="mt-12 font-display text-lg font-semibold uppercase tracking-wider text-slate-100">4 · Où acheter les matériaux et copie multibuy <span class="ml-2 font-sans text-xs normal-case tracking-normal text-slate-500">SourcingFoldPanel.vue + MaterialSourcing.vue</span></h2>
+  <p class="mt-1 max-w-5xl text-[13px] text-slate-400">Panneau repliable sous le tableau, dans la même section Approvisionnement. Seules les lignes avec un restant y figurent : Nanoelectrical Microprocessor (reste 0) n'y est ni avant ni après.</p>
+
+  <div class="mt-4 grid gap-8 2xl:grid-cols-2">
+    <figure>
+      <figcaption class="cap mb-2 text-slate-400">Avant · <b class="text-cyan-300 font-semibold">actuel</b></figcaption>
+      <div class="border border-slate-800 bg-slate-950 p-4 overflow-x-auto">
+        <div class="mb-3 rounded-xl border border-slate-800">
+          <button class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left">
+            <span class="flex min-w-0 items-center gap-2"><svg class="h-3 w-3 flex-none text-slate-500 rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="flex-none text-xs font-semibold uppercase tracking-wider text-slate-300">Où acheter les matériaux</span></span>
+            <span class="min-w-0 truncate text-xs text-slate-500">Jita + import 50,12 M · structure 52,65 M</span>
+          </button>
+          <div class="px-3 pt-2">
+            <section class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden mb-6">
+              <header class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-800">
+                <h2 class="font-display text-sm font-semibold uppercase tracking-widest text-cyan-400">Où acheter les matériaux</h2>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+                  <span class="px-2 py-1 rounded border border-slate-700">K-6K16 - Forge Market</span>
+                  <span class="px-2 py-1 rounded border border-slate-700">Jita vers K-6K16 : 1 200 ISK / m³ + pont 350 ISK / m³</span>
+                </div>
+              </header>
+              <table class="w-full min-w-[40rem] text-sm">
+                <thead><tr class="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-500"><th class="px-4 py-2 font-medium text-left">Matériau</th><th class="px-4 py-2 font-medium text-right">Restant</th><th class="px-4 py-2 font-medium text-right">Jita + import</th><th class="px-4 py-2 font-medium text-right">Structure</th><th class="px-4 py-2 font-medium text-right">Acheter à</th></tr></thead>
+                <tbody class="divide-y divide-slate-800/60">
+                  <tr class="align-top">
+                    <td class="px-4 py-3 max-w-[16rem]"><div class="flex items-center gap-2 min-w-0"><div class="w-8 h-8 rounded border border-slate-700 bg-gradient-to-br from-indigo-900 to-slate-600 flex-shrink-0"></div><span class="truncate font-medium text-slate-100" title="Self-Harmonizing Power Core">Self-Harmonizing Power Core</span></div></td>
+                    <td class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">27</td>
+                    <td class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">50,12 M</td>
+                    <td class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">52,65 M</td>
+                    <td class="px-4 py-3 text-right"><span class="inline-block px-2 py-0.5 rounded border text-xs uppercase tracking-wider border-amber-500/50 text-amber-300">Jita</span><div class="mt-1 text-xs text-slate-400">économie 2,53 M</div></td>
+                  </tr>
+                  <tr class="align-top">
+                    <td class="px-4 py-3 max-w-[16rem]"><div class="flex items-center gap-2 min-w-0"><div class="w-8 h-8 rounded border border-slate-700 bg-gradient-to-br from-slate-500 to-slate-300 flex-shrink-0"></div><span class="truncate font-medium text-slate-100">Tritanium</span></div></td>
+                    <td class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">750</td>
+                    <td class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">3,15 K</td>
+                    <td class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">2,93 K</td>
+                    <td class="px-4 py-3 text-right"><span class="inline-block px-2 py-0.5 rounded border text-xs uppercase tracking-wider border-cyan-500/50 text-cyan-300">structure</span><div class="mt-1 text-xs text-slate-400">économie 220</div></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-3 border-t border-slate-800">
+                <dl class="flex flex-wrap gap-6">
+                  <div><dt class="text-xs uppercase tracking-wider text-slate-500">Jita + import</dt><dd class="font-mono tabular-nums text-slate-200">50,12 M</dd></div>
+                  <div><dt class="text-xs uppercase tracking-wider text-slate-500">Structure</dt><dd class="font-mono tabular-nums text-slate-200">52,65 M</dd></div>
+                  <div><dt class="text-xs uppercase tracking-wider text-slate-500">Meilleur</dt><dd class="font-mono tabular-nums font-semibold text-emerald-400">50,12 M</dd></div>
+                </dl>
+                <div class="flex flex-wrap gap-3">
+                  <button class="px-4 py-2 rounded-lg border border-amber-500/50 bg-amber-500/20 text-amber-300 text-sm">Copier Jita (1)</button>
+                  <button class="px-4 py-2 rounded-lg border border-cyan-500/50 bg-cyan-500/20 text-cyan-300 text-sm">Copier K-6K16 (1)</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <p class="cap mt-1 mb-1 text-slate-500">Contenu copié (presse-papiers, illustration)</p>
+        <pre class="rounded border border-slate-800 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-300">Self-Harmonizing Power Core	27</pre>
+        <pre class="mt-1 rounded border border-slate-800 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-300">Tritanium	750</pre>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption class="cap mb-2 text-slate-400">Après · <b class="text-cyan-300 font-semibold">marge 10 %</b></figcaption>
+      <div class="border border-slate-800 bg-slate-950 p-4 overflow-x-auto">
+        <div class="mb-3 rounded-xl border border-slate-800">
+          <button class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left">
+            <span class="flex min-w-0 items-center gap-2"><svg class="h-3 w-3 flex-none text-slate-500 rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="flex-none text-xs font-semibold uppercase tracking-wider text-slate-300">Où acheter les matériaux</span></span>
+            <span class="min-w-0 truncate text-xs text-slate-500">Jita + import 55,69 M · structure 58,50 M</span>
+          </button>
+          <div class="px-3 pt-2">
+            <section class="bg-slate-900/80 rounded-xl border border-slate-800 overflow-hidden mb-6">
+              <header class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-800">
+                <h2 class="font-display text-sm font-semibold uppercase tracking-widest text-cyan-400">Où acheter les matériaux</h2>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+                  <span class="px-2 py-1 rounded border border-slate-700">K-6K16 - Forge Market</span>
+                  <span class="px-2 py-1 rounded border border-slate-700">Jita vers K-6K16 : 1 200 ISK / m³ + pont 350 ISK / m³</span>
+                  <span class="new px-2 py-1 rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-300">Marge de sécurité 10 % · ce projet<span class="new-badge">nouveau</span></span>
+                </div>
+              </header>
+              <table class="w-full min-w-[40rem] text-sm">
+                <thead><tr class="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-500"><th class="px-4 py-2 font-medium text-left">Matériau</th><th class="px-4 py-2 font-medium text-right">Restant</th><th class="px-4 py-2 font-medium text-right">Jita + import</th><th class="px-4 py-2 font-medium text-right">Structure</th><th class="px-4 py-2 font-medium text-right">Acheter à</th></tr></thead>
+                <tbody class="divide-y divide-slate-800/60">
+                  <tr class="align-top">
+                    <td class="px-4 py-3 max-w-[16rem]"><div class="flex items-center gap-2 min-w-0"><div class="w-8 h-8 rounded border border-slate-700 bg-gradient-to-br from-indigo-900 to-slate-600 flex-shrink-0"></div><span class="truncate font-medium text-slate-100" title="Self-Harmonizing Power Core">Self-Harmonizing Power Core</span></div></td>
+                    <td class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">30<div class="new mt-1 inline-block font-sans text-xs text-cyan-400">dont +3 marge<span class="new-badge">nouveau</span></div></td>
+                    <td class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">55,69 M</td>
+                    <td class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">58,50 M</td>
+                    <td class="px-4 py-3 text-right"><span class="inline-block px-2 py-0.5 rounded border text-xs uppercase tracking-wider border-amber-500/50 text-amber-300">Jita</span><div class="mt-1 text-xs text-slate-400">économie 2,81 M</div></td>
+                  </tr>
+                  <tr class="align-top">
+                    <td class="px-4 py-3 max-w-[16rem]"><div class="flex items-center gap-2 min-w-0"><div class="w-8 h-8 rounded border border-slate-700 bg-gradient-to-br from-slate-500 to-slate-300 flex-shrink-0"></div><span class="truncate font-medium text-slate-100">Tritanium</span></div></td>
+                    <td class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">875<div class="new mt-1 inline-block font-sans text-xs text-cyan-400">dont +125 marge<span class="new-badge">nouveau</span></div></td>
+                    <td class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">3,68 K</td>
+                    <td class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">3,42 K</td>
+                    <td class="px-4 py-3 text-right"><span class="inline-block px-2 py-0.5 rounded border text-xs uppercase tracking-wider border-cyan-500/50 text-cyan-300">structure</span><div class="mt-1 text-xs text-slate-400">économie 257</div></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-3 border-t border-slate-800">
+                <dl class="flex flex-wrap gap-6">
+                  <div><dt class="text-xs uppercase tracking-wider text-slate-500">Jita + import</dt><dd class="font-mono tabular-nums text-slate-200">55,69 M</dd></div>
+                  <div><dt class="text-xs uppercase tracking-wider text-slate-500">Structure</dt><dd class="font-mono tabular-nums text-slate-200">58,50 M</dd></div>
+                  <div><dt class="text-xs uppercase tracking-wider text-slate-500">Meilleur</dt><dd class="font-mono tabular-nums font-semibold text-emerald-400">55,69 M</dd></div>
+                </dl>
+                <div class="flex flex-wrap gap-3">
+                  <button class="px-4 py-2 rounded-lg border border-amber-500/50 bg-amber-500/20 text-amber-300 text-sm">Copier Jita (1)</button>
+                  <button class="px-4 py-2 rounded-lg border border-cyan-500/50 bg-cyan-500/20 text-cyan-300 text-sm">Copier K-6K16 (1)</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <p class="cap mt-1 mb-1 text-slate-500">Contenu copié (presse-papiers, illustration)</p>
+        <pre class="new rounded border border-slate-800 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-300">Self-Harmonizing Power Core	30<span class="new-badge">nouveau</span></pre>
+        <pre class="new mt-3 rounded border border-slate-800 bg-slate-900 px-3 py-2 font-mono text-xs text-slate-300">Tritanium	875<span class="new-badge">nouveau</span></pre>
+      </div>
+      <ul class="mt-2.5 list-disc pl-5 text-xs text-slate-400 space-y-1">
+        <li>La colonne « Restant » et les montants partent de la quantité avec marge ; la part de marge est rappelée sous la quantité.</li>
+        <li>La copie multibuy garde le format actuel (nom, tabulation, quantité) : le jeu reçoit 30 et 875, sans mention de la marge.</li>
+        <li>Le résumé du panneau replié (« Jita + import … · structure … ») suit les nouveaux totaux.</li>
+      </ul>
+    </figure>
+  </div>
+
+  <h2 class="mt-12 font-display text-lg font-semibold uppercase tracking-wider text-slate-100">Points à trancher</h2>
+  <ul class="mt-2 list-disc pl-5 text-[13px] text-slate-400 space-y-1 max-w-5xl">
+    <li>Ligne déjà couverte à la quantité exacte quand la marge est activée (12 livrés pour 12 requis) : elle repasse « À sourcer » avec 2 restants. Proposition : oui, c'est le sur-stock voulu ; le badge « N à traiter » de la section grimpe en conséquence.</li>
+    <li>Le projet n'a pas de page de réglages de production : la surcharge vit dans la fenêtre « Modifier le projet » (et « Nouveau projet »), comme la durée max des jobs.</li>
+    <li>« Où acheter les matériaux » d'un projet de groupe ne liste que les matériaux pris avec « Je m'en charge » : la quantité prise par un membre doit alors inclure sa part de marge.</li>
+  </ul>
+
+  <div class="mt-10 border-t border-slate-800 pt-4 text-xs text-slate-500">
+    <p class="cap mb-2 text-slate-400">Libellés nouveaux · FR / EN</p>
+    <table class="text-xs">
+      <tbody class="divide-y divide-slate-800/60">
+        <tr><td class="py-1 pr-6 text-slate-300">Marge de sécurité matières (%)</td><td class="py-1 text-slate-400">Raw material safety margin (%)</td></tr>
+        <tr><td class="py-1 pr-6 text-slate-300">Ajoutée aux matières premières à acheter, arrondie à l'unité supérieure. De 0 à 50 %.</td><td class="py-1 text-slate-400">Added to the raw materials to buy, rounded up. From 0 to 50 %.</td></tr>
+        <tr><td class="py-1 pr-6 text-slate-300">Échec de l'enregistrement de la marge de sécurité.</td><td class="py-1 text-slate-400">The safety margin could not be saved.</td></tr>
+        <tr><td class="py-1 pr-6 text-slate-300">Valeur de vos réglages industrie. Ajoutée aux matières premières à acheter.</td><td class="py-1 text-slate-400">Value from your industry settings. Added to the raw materials to buy.</td></tr>
+        <tr><td class="py-1 pr-6 text-slate-300">Propre à ce projet (défaut du compte : {percent} %). Ajoutée aux matières premières à acheter.</td><td class="py-1 text-slate-400">Specific to this project (account default: {percent} %). Added to the raw materials to buy.</td></tr>
+        <tr><td class="py-1 pr-6 text-slate-300">Reprendre ma valeur par défaut <span class="text-slate-500">(texte existant)</span></td><td class="py-1 text-slate-400">Use my default value</td></tr>
+        <tr><td class="py-1 pr-6 text-slate-300">Marge de sécurité {percent} % · ce projet</td><td class="py-1 text-slate-400">Safety margin {percent} % · this project</td></tr>
+        <tr><td class="py-1 pr-6 text-slate-300">Marge de sécurité {percent} % · défaut du compte</td><td class="py-1 text-slate-400">Safety margin {percent} % · account default</td></tr>
+        <tr><td class="py-1 pr-6 text-slate-300">+{quantity} marge</td><td class="py-1 text-slate-400">+{quantity} margin</td></tr>
+        <tr><td class="py-1 pr-6 text-slate-300">dont +{quantity} marge</td><td class="py-1 text-slate-400">incl. +{quantity} margin</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>
