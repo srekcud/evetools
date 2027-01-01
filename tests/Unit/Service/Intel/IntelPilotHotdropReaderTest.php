@@ -104,6 +104,8 @@ final class IntelPilotHotdropReaderTest extends TestCase
             'killmail_time' => '2027-01-01T11:00:00Z',
             'attackers' => [['character_id' => self::PILOT_ID, 'ship_type_id' => self::PILOT_SHIP_TYPE_ID]],
             'victim' => ['ship_type_id' => 1],
+            'solar_system_id' => 30_000_001,
+            'zkb' => ['solo' => false],
         ];
     }
 
@@ -116,6 +118,8 @@ final class IntelPilotHotdropReaderTest extends TestCase
             'killmail_time' => '2027-01-01T10:00:00Z',
             'attackers' => [['character_id' => 1, 'ship_type_id' => 2]],
             'victim' => ['ship_type_id' => 3, 'items' => [['flag' => 27, 'item_type_id' => $generatorTypeId]]],
+            'solar_system_id' => 30_000_001,
+            'zkb' => ['solo' => false],
         ];
     }
 

@@ -18,12 +18,14 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 
 #[CoversClass(ZkillboardClient::class)]
 #[Group('issue-2204')]
+#[Group('issue-2206')]
 final class ZkillboardClientPilotKillmailsTest extends TestCase
 {
     private const string BASE_URL = 'https://zkillboard.test';
     private const string NOW = '2027-01-01 12:00:00';
     private const int PILOT_ID = 2_204_001;
     private const int OTHER_PILOT_ID = 2_204_002;
+    private const int SOLAR_SYSTEM_ID = 30_002_206;
     private const int PILOT_SHIP_TYPE_ID = 9_204_010;
     private const int CYNO_TYPE_ID = 9_204_001;
     private const int CARGO_CYNO_TYPE_ID = 9_204_004;
@@ -38,11 +40,23 @@ final class ZkillboardClientPilotKillmailsTest extends TestCase
 
         $kills = $client->fetchKills(self::PILOT_ID);
 
-        $this->assertEquals([new PilotKillmail(strtotime('2027-01-01T11:00:00Z'), 3, self::PILOT_SHIP_TYPE_ID, [])], $kills);
+        $this->assertEquals([new PilotKillmail(strtotime('2027-01-01T11:00:00Z'), 3, self::PILOT_SHIP_TYPE_ID, [], false, self::SOLAR_SYSTEM_ID)], $kills);
         $this->assertSame([[
             'url' => 'https://zkillboard.test/api/kills/characterID/2204001/',
             'userAgent' => ['User-Agent: evetools (https://github.com/srekcud/evetools)'],
         ]], $requests);
+    }
+
+    public function testKillsCarryTheSoloFlagOfZkillboardAndTheSolarSystem(): void
+    {
+        $solo = $this->kill('2027-01-01T11:00:00Z');
+        $solo['zkb'] = ['solo' => true];
+        $solo['solar_system_id'] = 30_000_142;
+
+        $kills = $this->clientAnswering([$this->okResponse([$solo, $this->kill('2027-01-01T10:00:00Z')])])->fetchKills(self::PILOT_ID);
+
+        $this->assertSame([true, false], array_map(static fn (PilotKillmail $kill): bool => $kill->solo, $kills));
+        $this->assertSame([30_000_142, self::SOLAR_SYSTEM_ID], array_map(static fn (PilotKillmail $kill): int => $kill->solarSystemId, $kills));
     }
 
     public function testKillWithoutThePilotAmongItsAttackersHasAnUnknownShip(): void
@@ -68,7 +82,7 @@ final class ZkillboardClientPilotKillmailsTest extends TestCase
 
         $losses = $client->fetchLosses(self::PILOT_ID);
 
-        $this->assertEquals([new PilotKillmail(strtotime('2027-01-01T10:00:00Z'), 1, self::PILOT_SHIP_TYPE_ID, [self::CYNO_TYPE_ID])], $losses);
+        $this->assertEquals([new PilotKillmail(strtotime('2027-01-01T10:00:00Z'), 1, self::PILOT_SHIP_TYPE_ID, [self::CYNO_TYPE_ID], false, self::SOLAR_SYSTEM_ID)], $losses);
         $this->assertSame('https://zkillboard.test/api/losses/characterID/2204001/', $requests[0]['url']);
     }
 
@@ -178,6 +192,11 @@ final class ZkillboardClientPilotKillmailsTest extends TestCase
         yield 'items not a list' => [[[...$loss, 'victim' => ['ship_type_id' => 1, 'items' => 'cargo']]]];
         yield 'item not an object' => [[[...$loss, 'victim' => ['ship_type_id' => 1, 'items' => ['cargo']]]]];
         yield 'item without a flag' => [[[...$loss, 'victim' => ['ship_type_id' => 1, 'items' => [['item_type_id' => 1]]]]]];
+        yield 'no zkb' => [[[...$loss, 'zkb' => null]]];
+        yield 'solo not a boolean' => [[[...$loss, 'zkb' => ['solo' => 1]]]];
+        yield 'no solo' => [[[...$loss, 'zkb' => []]]];
+        yield 'no solar system' => [[[...$loss, 'solar_system_id' => null]]];
+        yield 'solar system not an integer' => [[[...$loss, 'solar_system_id' => '30000142']]];
         yield 'item without a type' => [[[...$loss, 'victim' => ['ship_type_id' => 1, 'items' => [['flag' => 27]]]]]];
     }
 
@@ -216,6 +235,7 @@ final class ZkillboardClientPilotKillmailsTest extends TestCase
                 ['damage_done' => 10],
             ],
             'victim' => ['ship_type_id' => 2],
+            'solar_system_id' => self::SOLAR_SYSTEM_ID,
             'zkb' => ['solo' => false],
         ];
     }
@@ -245,6 +265,7 @@ final class ZkillboardClientPilotKillmailsTest extends TestCase
                     ['flag' => 12, 'item_type_id' => self::LOW_SLOT_TYPE_ID, 'quantity_destroyed' => 1],
                 ],
             ],
+            'solar_system_id' => self::SOLAR_SYSTEM_ID,
             'zkb' => ['solo' => false],
         ];
     }

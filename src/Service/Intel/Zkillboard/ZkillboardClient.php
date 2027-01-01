@@ -22,8 +22,8 @@ final readonly class ZkillboardClient
     private const string LOSSES_PATH = '/api/losses/characterID/%d/';
     private const string CACHE_KEY_PREFIX = 'intel_zkill_';
     private const string SYSTEM_CACHE_KEY_PREFIX = 'intel_zkill_system_';
-    private const string KILLS_CACHE_KEY_PREFIX = 'intel_zkill_kills_';
-    private const string LOSSES_CACHE_KEY_PREFIX = 'intel_zkill_losses_';
+    private const string KILLS_CACHE_KEY_PREFIX = 'intel_zkill_kills_v2_';
+    private const string LOSSES_CACHE_KEY_PREFIX = 'intel_zkill_losses_v2_';
     private const int FIRST_HIGH_SLOT_FLAG = 27;
     private const int LAST_HIGH_SLOT_FLAG = 34;
     private const string BLOCKED_UNTIL_CACHE_KEY = 'intel_zkill_blocked_until';
@@ -239,6 +239,8 @@ final readonly class ZkillboardClient
                 \count($attackers),
                 $pilotIsVictim ? self::integer($victim['ship_type_id'] ?? null, 'victim.ship_type_id') : $this->attackerShipTypeId($entry['attackers'], $characterId),
                 $pilotIsVictim ? $this->highSlotTypeIds($victim['items'] ?? []) : [],
+                $this->solo($entry['zkb'] ?? null),
+                self::integer($entry['solar_system_id'] ?? null, 'solar_system_id'),
             );
         }
 
@@ -290,6 +292,15 @@ final readonly class ZkillboardClient
         } catch (\DateMalformedStringException $exception) {
             throw new \UnexpectedValueException('zKillboard returned a "killmail_time" that is not a date', 0, $exception);
         }
+    }
+
+    private function solo(mixed $zkb): bool
+    {
+        if (!\is_array($zkb) || !\is_bool($zkb['solo'] ?? null)) {
+            throw new \UnexpectedValueException('zKillboard returned a killmail without a boolean "zkb.solo"');
+        }
+
+        return $zkb['solo'];
     }
 
     private function locationId(mixed $zkb): ?int
