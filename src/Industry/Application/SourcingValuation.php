@@ -41,6 +41,8 @@ final class SourcingValuation
         private readonly ?int $marketSolarSystemId,
         private readonly array $buys,
         private readonly array $markets,
+        private readonly ?SlotHourPricing $slotHourPricing = null,
+        private readonly ?BuildSlotHours $buildSlotHours = null,
     ) {
     }
 
@@ -120,7 +122,7 @@ final class SourcingValuation
             if (null === $option || !$option->eligible || !$option->total->isKnown()) {
                 continue;
             }
-            if (null === $best || !$options[$best->value]->total->amount()->isAtMost($option->total->amount())) {
+            if (null === $best || !$options[$best->value]->comparableAmount()->isAtMost($option->comparableAmount())) {
                 $best = $choice;
             }
         }
@@ -190,8 +192,40 @@ final class SourcingValuation
         }
         $transport = $this->transportOver($typeId, fn (int $quantity, ?ProductionStructure $station): Cost => $this->moveCostOf($typeId, $quantity, $builder, $station));
         $total = $inputs->plus($installation)->plus($transport);
+        $slotHours = $this->slotHoursOf($typeId, $builder);
 
-        return new DeliveredSourcingOption(SourcingChoice::Build, $total, $inputs, $installation, $transport, $total->isKnown(), null, $builder?->id);
+        return new DeliveredSourcingOption(
+            SourcingChoice::Build,
+            $total,
+            $inputs,
+            $installation,
+            $transport,
+            $total->isKnown(),
+            null,
+            $builder?->id,
+            $slotHours,
+            null === $slotHours || null === $this->slotHourPricing ? null : new Isk($slotHours * $this->slotHourPricing->valuePerHour->amount),
+        );
+    }
+
+    private function slotHoursOf(int $typeId, ?ProductionStructure $builder): ?float
+    {
+        if (null === $this->slotHourPricing || null === $this->buildSlotHours) {
+            return null;
+        }
+
+        $hours = 0.0;
+        foreach ($this->universe->jobsByProduct[$typeId] as $job) {
+            $recipe = $this->blueprints->recipeFor($job->productTypeId)
+                ?? throw new \LogicException(\sprintf('Job of product %d has no recipe.', $job->productTypeId));
+            $jobHours = $this->buildSlotHours->of($job, $recipe, $builder, $this->slotHourPricing->skills);
+            if (null === $jobHours) {
+                return null;
+            }
+            $hours += $jobHours;
+        }
+
+        return $hours;
     }
 
     /**
