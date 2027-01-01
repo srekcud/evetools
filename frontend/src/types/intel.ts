@@ -14,11 +14,16 @@ export type IntelRoutePath = NonNullable<IntelRouteData['shortest']>
 
 export type IntelRouteSystem = IntelRoutePath['systems'][number]
 
+export const INTEL_ROUTE_PREFERENCES = ['shortest', 'safer', 'avoidHighSec'] as const
+
+export type IntelRoutePreference = (typeof INTEL_ROUTE_PREFERENCES)[number]
+
 export type IntelRouteQuery = {
   fromSolarSystemId: number
   toSolarSystemId: number
   useBridges: boolean
   avoidSolarSystemIds: number[]
+  preference?: IntelRoutePreference
 }
 
 export type IntelSystemStat = components['schemas']['IntelSystemStats']['systems'][number]

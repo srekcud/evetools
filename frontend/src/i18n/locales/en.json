@@ -8242,6 +8242,12 @@
       "to": "To",
       "useBridges": "Use the bridges",
       "avoidFlagged": "Avoid the flagged systems",
+      "preference": {
+        "label": "Route preference",
+        "shortest": "Shortest",
+        "safer": "Safer",
+        "avoidHighSec": "Avoid high sec"
+      },
       "noDeparture": "Pick a departure system or locate one of your characters.",
       "pickDestination": "Pick a destination.",
       "loading": "Computing the route...",

@@ -14,6 +14,8 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class MapSolarSystemRepository extends ServiceEntityRepository
 {
+    private const float LOWEST_HIGH_SEC_TRUE_SECURITY = 0.45;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, MapSolarSystem::class);
@@ -101,5 +103,20 @@ class MapSolarSystemRepository extends ServiceEntityRepository
             ->orderBy('s.solarSystemId', 'ASC')
             ->getQuery()
             ->getArrayResult());
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function findHighSecuritySolarSystemIds(): array
+    {
+        $rows = $this->createQueryBuilder('s')
+            ->select('s.solarSystemId')
+            ->where('s.security >= :lowestHighSecurity')
+            ->setParameter('lowestHighSecurity', self::LOWEST_HIGH_SEC_TRUE_SECURITY)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_values(array_map(intval(...), $rows));
     }
 }

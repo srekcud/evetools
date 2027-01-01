@@ -237,6 +237,7 @@ export const useIntelMapStore = defineStore('intelMap', () => {
       fromSolarSystemId: String(query.fromSolarSystemId),
       toSolarSystemId: String(query.toSolarSystemId),
       useBridges: query.useBridges ? '1' : '0',
+      preference: query.preference ?? 'shortest',
     })
     if (query.avoidSolarSystemIds.length > 0) parameters.set('avoid', query.avoidSolarSystemIds.join(','))
     await track('route', () => apiRequest<IntelRouteData>(`/intel/route?${parameters.toString()}`), value => {
