@@ -2,7 +2,8 @@ import { createPinia, setActivePinia } from 'pinia'
 import { apiRequest } from '@/services/api'
 import { useIntelLocalScanStore } from '@/stores/intelLocalScan'
 import { useIntelPilotsStore } from '@/stores/intelPilots'
-import { summaryOf } from './pilotDangerFixtures'
+import { deferred } from '../deferred'
+import { cardOf, summaryOf } from './pilotDangerFixtures'
 import type { PilotSummary } from '@/intel/pilotDanger'
 import type { ResolvedPilot } from '@/intel/pilotRows'
 
@@ -150,5 +151,123 @@ describe('intel local scan store', () => {
     await first
 
     expect(store.resolved.map(pilot => pilot.name)).toEqual(['Pilot 7'])
+  })
+})
+
+const CARD_PATH = '/intel/pilots/card?characterId='
+
+function cardPaths(): string[] {
+  return mockedApiRequest.mock.calls.map(call => call[0]).filter(path => path.startsWith(CARD_PATH))
+}
+
+function unavailableCardOf(characterId: number, retryAfterSeconds: number | null) {
+  return cardOf(characterId, {
+    state: 'unavailable',
+    retryAfterSeconds,
+    score: null,
+    level: null,
+    hints: [],
+    hotdrop: { state: 'unavailable', retryAfterSeconds, hints: [], unknownHints: [] },
+  })
+}
+
+describe('intel local scan store markers', () => {
+  it('reads the pilot sheet of each pilot of the group one after the other and of nobody else', async () => {
+    mockedApiRequest.mockImplementation(async (path: string) => cardOf(Number(path.replace(CARD_PATH, ''))))
+    const store = useIntelLocalScanStore()
+
+    await store.readMarkers('corporation:2001', [10001, 10002, 10003])
+
+    expect(cardPaths()).toEqual([`${CARD_PATH}10001`, `${CARD_PATH}10002`, `${CARD_PATH}10003`])
+    expect([...useIntelPilotsStore().cards.keys()]).toEqual([10001, 10002, 10003])
+    expect(store.markerReads.size).toBe(0)
+    expect(store.readingGroupKey).toBeNull()
+  })
+
+  it('does not request again a sheet that was already read', async () => {
+    mockedApiRequest.mockImplementation(async (path: string) => cardOf(Number(path.replace(CARD_PATH, ''))))
+    const store = useIntelLocalScanStore()
+    await store.readMarkers('corporation:2001', [10001])
+
+    await store.readMarkers('alliance:3001', [10001, 10002])
+
+    expect(cardPaths()).toEqual([`${CARD_PATH}10001`, `${CARD_PATH}10002`])
+  })
+
+  it('pauses on a sheet zKillboard cannot serve and leaves the pilots after it unread', async () => {
+    mockedApiRequest.mockImplementation(async (path: string) => {
+      const characterId = Number(path.replace(CARD_PATH, ''))
+      return characterId === 10002 ? unavailableCardOf(characterId, 60) : cardOf(characterId)
+    })
+    const store = useIntelLocalScanStore()
+
+    await store.readMarkers('corporation:2001', [10001, 10002, 10003])
+
+    expect(cardPaths()).toEqual([`${CARD_PATH}10001`, `${CARD_PATH}10002`])
+    expect(store.markerReads.get('corporation:2001')).toEqual({ state: 'paused', retryAfterSeconds: 60, cause: null })
+    expect(store.readingGroupKey).toBeNull()
+  })
+
+  it('requests again the sheet that was unavailable when the read is retried', async () => {
+    let zkillboardPaused = true
+    mockedApiRequest.mockImplementation(async (path: string) => {
+      const characterId = Number(path.replace(CARD_PATH, ''))
+      return characterId === 10002 && zkillboardPaused ? unavailableCardOf(characterId, 60) : cardOf(characterId)
+    })
+    const store = useIntelLocalScanStore()
+    await store.readMarkers('corporation:2001', [10001, 10002, 10003])
+    zkillboardPaused = false
+
+    await store.readMarkers('corporation:2001', [10001, 10002, 10003])
+
+    expect(cardPaths()).toEqual([`${CARD_PATH}10001`, `${CARD_PATH}10002`, `${CARD_PATH}10002`, `${CARD_PATH}10003`])
+    expect(useIntelPilotsStore().cards.get(10002)?.zkillboard.state).toBe('ready')
+    expect(store.markerReads.size).toBe(0)
+  })
+
+  it('stops on a failed request and keeps its cause', async () => {
+    mockedApiRequest.mockImplementation(async (path: string) => {
+      const characterId = Number(path.replace(CARD_PATH, ''))
+      if (characterId === 10002) throw new Error('EVE API down')
+      return cardOf(characterId)
+    })
+    const store = useIntelLocalScanStore()
+
+    await store.readMarkers('corporation:2001', [10001, 10002, 10003])
+
+    expect(cardPaths()).toEqual([`${CARD_PATH}10001`, `${CARD_PATH}10002`])
+    expect(store.markerReads.get('corporation:2001')).toEqual({ state: 'failed', retryAfterSeconds: null, cause: 'EVE API down' })
+  })
+
+  it('reads one group at a time', async () => {
+    const firstSheet = deferred<unknown>()
+    mockedApiRequest.mockImplementationOnce(() => firstSheet.promise)
+    mockedApiRequest.mockImplementation(async (path: string) => cardOf(Number(path.replace(CARD_PATH, ''))))
+    const store = useIntelLocalScanStore()
+
+    const first = store.readMarkers('corporation:2001', [10001])
+    await store.readMarkers('corporation:2002', [10002])
+
+    expect(store.readingGroupKey).toBe('corporation:2001')
+    expect(cardPaths()).toEqual([`${CARD_PATH}10001`])
+    firstSheet.resolve(cardOf(10001))
+    await first
+    expect(store.readingGroupKey).toBeNull()
+  })
+
+  it('stops reading the group once the scan is cleared', async () => {
+    const firstSheet = deferred<unknown>()
+    mockedApiRequest.mockImplementationOnce(() => firstSheet.promise)
+    mockedApiRequest.mockImplementation(async (path: string) => cardOf(Number(path.replace(CARD_PATH, ''))))
+    const store = useIntelLocalScanStore()
+
+    const reading = store.readMarkers('corporation:2001', [10001, 10002])
+    store.clear()
+    firstSheet.resolve(cardOf(10001))
+    await reading
+
+    expect(cardPaths()).toEqual([`${CARD_PATH}10001`])
+    expect(store.readingGroupKey).toBeNull()
+    expect(store.markerReads.size).toBe(0)
   })
 })

@@ -87,5 +87,12 @@ export const useIntelPilotsStore = defineStore('intelPilots', () => {
     return started
   }
 
-  return { dangers, cards, retryAfterSeconds, errors, loadDangers, loadCard }
+  function forgetCard(characterId: number): void {
+    if (!cards.value.has(characterId)) return
+    const remaining = new Map(cards.value)
+    remaining.delete(characterId)
+    cards.value = remaining
+  }
+
+  return { dangers, cards, retryAfterSeconds, errors, loadDangers, loadCard, forgetCard }
 })
