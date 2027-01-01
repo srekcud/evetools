@@ -25,6 +25,8 @@ final readonly class ProductionOpportunity
         public ?float $iskPerSlotHour,
         public array $missingSkills,
         public bool $groupHint,
+        public int $ownOnSale,
+        public int $ownPlannedUnsold,
     ) {
     }
 }

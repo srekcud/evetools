@@ -7,6 +7,7 @@ namespace App\MessageHandler;
 use App\Industry\Application\CostIndicesSynchronizer;
 use App\Message\SyncCostIndices;
 use App\Service\Admin\SyncTracker;
+use App\Service\Industry\CostIndexWatcher;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
@@ -17,6 +18,7 @@ final readonly class SyncCostIndicesHandler
         private CostIndicesSynchronizer $synchronizer,
         private LoggerInterface $logger,
         private SyncTracker $syncTracker,
+        private CostIndexWatcher $costIndexWatcher,
     ) {
     }
 
@@ -40,6 +42,21 @@ final readonly class SyncCostIndicesHandler
             $this->syncTracker->fail('cost-indices', $e->getMessage());
 
             throw $e;
+        }
+
+        $this->watchStructureSystems();
+    }
+
+    private function watchStructureSystems(): void
+    {
+        try {
+            $alerts = $this->costIndexWatcher->recordAndAlert();
+
+            $this->logger->info('Structure system cost indices recorded', ['alerts' => $alerts]);
+        } catch (\Throwable $e) {
+            $this->logger->error('Structure system cost index history failed', [
+                'error' => $e->getMessage(),
+            ]);
         }
     }
 }

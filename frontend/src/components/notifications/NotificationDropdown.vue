@@ -36,6 +36,7 @@ const categories: { key: NotificationCategory | undefined; labelKey: string }[] 
   { key: 'moon_chunk', labelKey: 'notificationHub.categories.moon_chunk' },
   { key: 'structure_fuel', labelKey: 'notificationHub.categories.structure_fuel' },
   { key: 'donation', labelKey: 'notificationHub.categories.donation' },
+  { key: 'intel', labelKey: 'notificationHub.categories.intel' },
   { key: 'sde_build', labelKey: 'notificationHub.categories.sde_build' },
 ]
 

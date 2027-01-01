@@ -95,7 +95,7 @@ class ProjectSellOrdersReader
     /**
      * @return list<string>
      */
-    private function charactersToReconnect(User $viewer): array
+    public function charactersToReconnect(User $viewer): array
     {
         $names = [];
         foreach ($viewer->getCharacters() as $character) {

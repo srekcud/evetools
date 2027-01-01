@@ -126,7 +126,7 @@ function stockpileItem(overrides: Partial<StockpileItemStatus> & Pick<StockpileI
     stockValue: null,
     deficit: 80,
     deficitCost: null,
-    sourceProductTypeId: null,
+    sourceProductTypeId: null, inProduction: 0, onSale: 0,
     locations: [{ locationId: 60_003_760, locationName: 'Jita IV - Moon 4', systemName: 'Jita', quantity: 120 }],
     suggestedProjectRuns: null,
     ...overrides,
@@ -156,6 +156,7 @@ export const STOCKPILE_STATUS: StockpileStatus = {
   importsWithoutPlan: [],
   failedProducts: [],
   missingPriceTypeIds: [],
+  incomingSources: { runningJobs: false, sellOrders: false, charactersToReconnect: [], jobsWithUnknownOutput: 0 },
 }
 
 export const SLOT_CHARACTERS: RunningJobsCharacter[] = [

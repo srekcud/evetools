@@ -4,18 +4,28 @@ import { useI18n } from 'vue-i18n'
 import IntelCard from '@/components/intel/IntelCard.vue'
 import IntelDangerScore from '@/components/intel/IntelDangerScore.vue'
 import IntelStandingPill from '@/components/intel/IntelStandingPill.vue'
+import UnknownValue from '@/components/common/UnknownValue.vue'
 import { BUTTON_ACCENT_CLASS, BUTTON_DEFAULT_CLASS, BUTTON_SMALL_CLASS, LABEL_CLASS } from '@/components/intel/intelStyles'
 import { useEveImages } from '@/composables/useEveImages'
 import { useFormatters } from '@/composables/useFormatters'
 import { useOpenWindow } from '@/composables/useOpenWindow'
 import { readyDanger, type PilotCard, type PilotStanding, type PilotSummary } from '@/intel/pilotDanger'
+import { formatSecurityStatus, securityTone, type SecurityTone } from '@/intel/pilotProfile'
 import type { PilotRow } from '@/intel/pilotRows'
 import { formatReportAge, reportAgeSeconds } from '@/intel/reportAge'
 
 const PORTRAIT_SIZE = 128
 const SHIP_ICON_SIZE = 32
 const FULL_BAR_PERCENT = 100
+const MINIMUM_BAR_PERCENT = 4
+const HOUR_LABELS = [0, 6, 12, 18]
+const MINIMUM_COMBAT_KILLS = 5
 const SECONDS_PER_HOUR = 3600
+const SECURITY_TONE_CLASS = {
+  negative: 'text-red-400',
+  neutral: 'text-slate-100',
+  positive: 'text-slate-100',
+} as const satisfies Record<SecurityTone, string>
 
 const props = withDefaults(defineProps<{
   row: PilotRow | null
@@ -48,10 +58,31 @@ const standing = computed<PilotStanding | null>(() => {
   return props.summary === null ? null : props.summary.standing
 })
 const retryAfter = computed(() => (zkillboard.value === null ? props.retryAfterSeconds : zkillboard.value.retryAfterSeconds))
+const hotdrop = computed(() => (zkillboard.value === null || !showsShips.value ? null : zkillboard.value.hotdrop))
+const unknownHotdropHints = computed(() => (hotdrop.value === null ? '' : hotdrop.value.unknownHints.map(hint => t(`intel.pilots.card.hotdropHints.${hint}`)).join(', ')))
+const hotdropUnknownTitle = computed(() => (hotdrop.value === null ? undefined : unavailableTitle(hotdrop.value)))
+const combat = computed(() => (zkillboard.value === null || !showsShips.value ? null : zkillboard.value.combat))
+const combatUnknownTitle = computed(() => (combat.value === null ? undefined : unavailableTitle(combat.value)))
+const mostKillsInAnHour = computed(() => (combat.value === null ? 0 : Math.max(...combat.value.hourlyKills)))
 const topShips = computed(() => (zkillboard.value === null ? [] : zkillboard.value.topShips))
 const mostKills = computed(() => Math.max(...topShips.value.map(ship => ship.kills)))
 const showsShips = computed(() => zkillboard.value !== null && danger.value !== null && readyDanger(danger.value) !== null)
+const profile = computed(() => (props.card === null ? null : props.card.profile))
+const securityStatusText = computed(() => (profile.value === null ? null : formatSecurityStatus(profile.value.securityStatus)))
+const securityStatusClass = computed(() => {
+  if (profile.value === null || profile.value.securityStatus === null) return ''
+  return SECURITY_TONE_CLASS[securityTone(profile.value.securityStatus)]
+})
 const { openInfo } = useOpenWindow()
+
+function unavailableTitle(reading: { state: string; retryAfterSeconds: number | null }): string | undefined {
+  if (reading.state !== 'unavailable') return undefined
+  return reading.retryAfterSeconds === null ? t('intel.danger.unavailableNoDelay') : t('intel.danger.unavailable', { seconds: reading.retryAfterSeconds })
+}
+
+function hourBarPercent(kills: number): number {
+  return mostKillsInAnHour.value === 0 ? 0 : Math.max(MINIMUM_BAR_PERCENT, (kills / mostKillsInAnHour.value) * FULL_BAR_PERCENT)
+}
 
 function openPilot(): void {
   if (props.row !== null && props.row.characterId !== null) void openInfo(props.row.characterId)
@@ -108,6 +139,33 @@ function seenAt(at: number): string {
           <p class="font-mono text-lg text-slate-100">{{ t('intel.pilots.card.recentKills', { count: zkillboard.recentKills }, zkillboard.recentKills) }}</p>
         </div>
       </div>
+      <div v-if="profile !== null">
+        <p :class="[LABEL_CLASS, 'mb-1.5']">{{ t('intel.pilots.card.profile.title') }}</p>
+        <dl class="grid grid-cols-3 gap-px overflow-hidden rounded-md bg-slate-800">
+          <div class="bg-slate-900 px-2.5 py-2">
+            <dt :class="LABEL_CLASS">{{ t('intel.pilots.card.profile.age') }}</dt>
+            <dd class="font-mono text-lg text-slate-100">
+              <template v-if="profile.ageDays !== null">{{ t('intel.pilots.card.profile.ageDays', { count: formatNumber(profile.ageDays, 0) }, profile.ageDays) }}</template>
+              <UnknownValue v-else />
+            </dd>
+          </div>
+          <div class="bg-slate-900 px-2.5 py-2">
+            <dt :class="LABEL_CLASS">{{ t('intel.pilots.card.profile.securityStatus') }}</dt>
+            <dd class="font-mono text-lg" :class="securityStatusClass">
+              <template v-if="securityStatusText !== null">{{ securityStatusText }}</template>
+              <UnknownValue v-else />
+            </dd>
+          </div>
+          <div class="bg-slate-900 px-2.5 py-2">
+            <dt :class="LABEL_CLASS">{{ t('intel.pilots.card.profile.corporations') }}</dt>
+            <dd class="font-mono text-lg text-slate-100">
+              <template v-if="profile.recentCorporationCount !== null">{{ formatNumber(profile.recentCorporationCount, 0) }}</template>
+              <UnknownValue v-else />
+            </dd>
+          </div>
+        </dl>
+        <p class="mt-1 text-[12.5px] leading-snug text-slate-500">{{ t('intel.pilots.card.profile.note') }}</p>
+      </div>
       <div v-if="showsShips && topShips.length > 0">
         <p :class="[LABEL_CLASS, 'mb-1.5']">{{ t('intel.pilots.card.topShips') }}</p>
         <ul class="flex flex-col gap-1.5">
@@ -124,6 +182,58 @@ function seenAt(at: number): string {
       <ul v-if="showsShips && zkillboard !== null && zkillboard.hints.length > 0" class="flex flex-wrap gap-1.5">
         <li v-for="hint in zkillboard.hints" :key="hint" class="rounded-sm border border-red-400/50 px-2 py-px font-display text-xs font-bold uppercase tracking-wider text-red-400">{{ t(`intel.pilots.card.hints.${hint}`) }}</li>
       </ul>
+      <ul v-if="hotdrop !== null && hotdrop.hints.length > 0" class="flex flex-wrap gap-1.5" :aria-label="t('intel.pilots.card.hotdropLabel')">
+        <li v-for="hint in hotdrop.hints" :key="hint" class="rounded-sm border border-amber-400/60 px-2 py-px font-display text-xs font-bold uppercase tracking-wider text-amber-300">{{ t(`intel.pilots.card.hotdropHints.${hint}`) }}</li>
+      </ul>
+      <p v-if="hotdrop !== null && hotdrop.unknownHints.length > 0" class="text-xs text-slate-500" :title="hotdropUnknownTitle">{{ t('intel.pilots.card.hotdropUnknown', { hints: unknownHotdropHints }) }}</p>
+      <div v-if="combat !== null && combat.state === 'ready' && combat.killCount !== null && combat.soloPercentage !== null && combat.averageGangSize !== null">
+        <p :class="[LABEL_CLASS, 'mb-1.5']">{{ t('intel.pilots.card.combatTitle') }}</p>
+        <dl class="grid grid-cols-3 gap-px overflow-hidden rounded-md bg-slate-800">
+          <div class="bg-slate-900 px-2.5 py-2">
+            <dt :class="LABEL_CLASS">{{ t('intel.pilots.card.combatSolo') }}</dt>
+            <dd class="font-mono text-lg text-slate-100">{{ formatNumber(combat.soloPercentage, 0) }} %</dd>
+          </div>
+          <div class="bg-slate-900 px-2.5 py-2">
+            <dt :class="LABEL_CLASS">{{ t('intel.pilots.card.combatGang') }}</dt>
+            <dd class="font-mono text-lg text-slate-100">{{ formatNumber(combat.averageGangSize, 1) }}</dd>
+          </div>
+          <div class="bg-slate-900 px-2.5 py-2">
+            <dt :class="LABEL_CLASS">{{ t('intel.pilots.card.combatKills') }}</dt>
+            <dd class="font-mono text-lg text-slate-100">{{ formatNumber(combat.killCount, 0) }}</dd>
+          </div>
+        </dl>
+        <p :class="[LABEL_CLASS, 'mb-1 mt-2']">{{ t('intel.pilots.card.combatHours') }}</p>
+        <ol class="flex h-10 items-end gap-px" data-testid="combat-hours">
+          <li v-for="(kills, hour) in combat.hourlyKills" :key="hour" class="flex h-full flex-1 items-end" :title="t('intel.pilots.card.combatHourKills', { hour, count: kills }, kills)">
+            <i class="block w-full" :class="kills === 0 ? 'bg-white/10' : 'bg-slate-300'" :style="{ height: `${kills === 0 ? MINIMUM_BAR_PERCENT : hourBarPercent(kills)}%` }"></i>
+          </li>
+        </ol>
+        <div class="mt-0.5 flex justify-between font-mono text-xs text-slate-500" aria-hidden="true">
+          <span v-for="hour in HOUR_LABELS" :key="hour">{{ hour }}</span>
+        </div>
+        <div class="mt-2 grid grid-cols-2 gap-3">
+          <div>
+            <p :class="[LABEL_CLASS, 'mb-1']">{{ t('intel.pilots.card.combatSystems') }}</p>
+            <ul class="flex flex-col gap-0.5 text-[12.5px] text-slate-200">
+              <li v-for="system in combat.systems" :key="system.solarSystemId" class="flex justify-between gap-2">
+                <span class="min-w-0 truncate"><template v-if="system.solarSystemName !== null">{{ system.solarSystemName }}</template><UnknownValue v-else /></span>
+                <span class="shrink-0 font-mono text-slate-400">{{ system.kills }}</span>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <p :class="[LABEL_CLASS, 'mb-1']">{{ t('intel.pilots.card.combatShips') }}</p>
+            <ul class="flex flex-col gap-0.5 text-[12.5px] text-slate-200">
+              <li v-for="ship in combat.ships" :key="ship.shipTypeId" class="flex justify-between gap-2">
+                <span class="min-w-0 truncate"><template v-if="ship.shipName !== null">{{ ship.shipName }}</template><UnknownValue v-else /></span>
+                <span class="shrink-0 font-mono text-slate-400">{{ ship.kills }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p class="mt-1 text-[12.5px] leading-snug text-slate-500">{{ t('intel.pilots.card.combatNote') }}</p>
+      </div>
+      <p v-else-if="combat !== null" class="text-xs text-slate-500" :title="combatUnknownTitle">{{ t('intel.pilots.card.combatUnknown', { count: MINIMUM_COMBAT_KILLS }) }}</p>
       <p v-if="cardError !== null" role="alert" class="text-xs text-red-400">{{ t('intel.pilots.card.failed', { cause: cardError }) }}</p>
       <p v-else-if="card === null && row.characterId !== null" class="text-xs text-slate-400" role="status">{{ t('intel.pilots.card.loading') }}</p>
       <div>

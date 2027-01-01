@@ -37,6 +37,7 @@ final class UserNotificationPreferenceRepositoryTest extends IntegrationTestCase
                 'escalation' => 60,
                 'esi' => null,
                 'industry' => null,
+                'intel' => null,
                 'mining_operation' => null,
                 'moon_chunk' => null,
                 'planetary' => 1440,
@@ -45,5 +46,22 @@ final class UserNotificationPreferenceRepositoryTest extends IntegrationTestCase
             ],
             $thresholds,
         );
+    }
+
+    #[Group('issue-2208')]
+    public function testTheIntelCategoryIsOffByDefaultAndEveryOtherCategoryIsOn(): void
+    {
+        $user = $this->createUser();
+        $this->flushAndClear();
+        $user = $this->em->find($user::class, $user->getId());
+
+        $enabled = [];
+        foreach ($this->repository->getOrCreateAll($user) as $preference) {
+            $enabled[$preference->getCategory()] = $preference->isEnabled();
+        }
+
+        self::assertFalse($enabled['intel']);
+        unset($enabled['intel']);
+        self::assertSame([true], array_values(array_unique($enabled)));
     }
 }

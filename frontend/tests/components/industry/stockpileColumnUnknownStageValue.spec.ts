@@ -21,7 +21,7 @@ const UNPRICED_COMPONENT_TARGET: StockpileItemStatus = {
   unitPrice: null,
   stockValue: null,
   deficitCost: null,
-  sourceProductTypeId: null,
+  sourceProductTypeId: null, inProduction: 0, onSale: 0,
   locations: [],
 }
 

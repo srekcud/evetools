@@ -17,9 +17,11 @@ use App\Service\Industry\Project\DeliveredSourcingPresenter;
 use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectAccessChecker;
 use App\Service\Industry\Project\ProjectSourcingChoices;
+use App\Service\Industry\Project\SlotHourPricingReader;
 use App\Service\Memory\ReadScopeMemory;
 use App\Service\TypeNameResolver;
 use App\Service\UuidOrNotFound;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
@@ -38,6 +40,7 @@ final readonly class ProjectSourcingDecisionsProvider implements ProviderInterfa
         private CachedStructureRepository $cachedStructureRepository,
         private TypeNameResolver $typeNameResolver,
         private ReadScopeMemory $memory,
+        private SlotHourPricingReader $slotHourPricingReader,
     ) {
     }
 
@@ -70,6 +73,12 @@ final readonly class ProjectSourcingDecisionsProvider implements ProviderInterfa
         $request = $context['request'] ?? null;
         $buys = $this->choices->buysOf($project, $request?->query->getString('buy') ?? '', $request?->query->getString('build') ?? '');
 
+        try {
+            $slotHours = $this->slotHourPricingReader->read($user, $owner, $request?->query->getString('slotHourValue') ?? '');
+        } catch (\InvalidArgumentException $e) {
+            throw new BadRequestHttpException($e->getMessage(), $e);
+        }
+
         $marketStructureId = $user->getEffectiveMarketStructureId();
         try {
             $universe = $this->projectService->planWithPurchasesOf($project, $owner, []);
@@ -82,6 +91,7 @@ final readonly class ProjectSourcingDecisionsProvider implements ProviderInterfa
                 array_values(array_map(static fn ($item): int => $item->getTypeId(), $project->getItems()->toArray())),
                 $buys,
                 $this->choices->marketsOf($project),
+                $slotHours->pricing,
             );
         } catch (\RuntimeException $e) {
             throw new UnprocessableEntityHttpException($e->getMessage(), $e);
@@ -97,6 +107,8 @@ final readonly class ProjectSourcingDecisionsProvider implements ProviderInterfa
         );
         $resource->totals = DeliveredSourcingPresenter::totalsOf($sourcing);
         $resource->boughtTypeIds = $sourcing->boughtTypeIds;
+        $resource->slotHourValue = $slotHours->valuePerHour();
+        $resource->slotHourUnavailableReason = $slotHours->unavailableReason;
 
         return $resource;
     }

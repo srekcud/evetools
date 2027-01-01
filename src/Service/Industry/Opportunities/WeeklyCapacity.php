@@ -12,6 +12,7 @@ final readonly class WeeklyCapacity
         public int $marketLimit,
         public ?int $capitalLimit,
         public int $slotsLimit,
+        public int $committedUnits = 0,
     ) {
     }
 }

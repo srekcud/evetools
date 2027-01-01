@@ -13,7 +13,11 @@ use Psr\Log\LoggerInterface;
 
 class NotificationDispatcher
 {
-    private const array DISCORD_CATEGORIES = [Notification::CATEGORY_PLANETARY, Notification::CATEGORY_STRUCTURE_FUEL];
+    private const array DISCORD_CATEGORIES = [
+        Notification::CATEGORY_PLANETARY,
+        Notification::CATEGORY_STRUCTURE_FUEL,
+        Notification::CATEGORY_INTEL,
+    ];
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,

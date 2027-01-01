@@ -2500,7 +2500,7 @@ export type paths = {
         };
         /**
          * Decide buy or build for each intermediate of the project, from the base materials up
-         * @description Returns one row per base material and per intermediate with the build, Jita plus import and capital market options at their delivered cost, the recommended and the chosen option, and the totals of the recalculated plan. The optional buy and build query parameters (comma separated type ids) replace the stored choices for this reading only.
+         * @description Returns one row per base material and per intermediate with the build, Jita plus import and capital market options at their delivered cost, the recommended and the chosen option, and the totals of the recalculated plan. The optional buy and build query parameters (comma separated type ids) replace the stored choices for this reading only. The optional slotHourValue query parameter (ISK per slot hour, or realized for the reader's own ISK per hour of the last 30 days) adds the value of the slot hours of a build to its cost in the comparison; it is off by default and changes no plan.
          */
         get: operations["api_industryprojects_projectIdsourcing-decisions_get"];
         put?: never;
@@ -3455,6 +3455,26 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/intel/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a hostile intel report through the Web push and Discord channels of the pilot
+         * @description Send a hostile intel report through the Web push and Discord channels of the pilot
+         */
+        post: operations["api_intelalerts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/intel/bridges": {
         parameters: {
             query?: never;
@@ -3503,8 +3523,8 @@ export type paths = {
             cookie?: never;
         };
         /**
-         * Identity, standing and zKillboard statistics of one pilot
-         * @description Identity, standing and zKillboard statistics of one pilot
+         * Identity, standing, public character profile and zKillboard statistics of one pilot
+         * @description Identity, standing, public character profile and zKillboard statistics of one pilot
          */
         get: operations["api_intelpilotscard_get"];
         put?: never;
@@ -3591,6 +3611,26 @@ export type paths = {
          * @description Shortest route between two solar systems and the shortest route that avoids some systems
          */
         get: operations["api_intelroute_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/intel/route-danger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gate camp hints read from the last hour of zKillboard killmails of solar systems
+         * @description Gate camp hints read from the last hour of zKillboard killmails of solar systems
+         */
+        get: operations["api_intelroute-danger_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -10326,6 +10366,7 @@ export type components = {
         IndustryOpportunities: {
             capitalCap: number | null;
             capitalStructureName: string | null;
+            charactersToReconnect: string[];
             freeSlots: {
                 manufacturing: number;
                 reaction: number;
@@ -10345,6 +10386,8 @@ export type components = {
                     name: string | null;
                     skillId: number;
                 }[];
+                ownOnSale: number;
+                ownPlannedUnsold: number;
                 profitPerUnit: number;
                 sellPrice: number;
                 typeId: number;
@@ -10364,6 +10407,7 @@ export type components = {
         "IndustryOpportunities.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             capitalCap: number | null;
             capitalStructureName: string | null;
+            charactersToReconnect: string[];
             freeSlots: {
                 manufacturing: number;
                 reaction: number;
@@ -10383,6 +10427,8 @@ export type components = {
                     name: string | null;
                     skillId: number;
                 }[];
+                ownOnSale: number;
+                ownPlannedUnsold: number;
                 profitPerUnit: number;
                 sellPrice: number;
                 typeId: number;
@@ -12172,6 +12218,23 @@ export type components = {
             };
             projectId: string;
         };
+        IntelAlert: {
+            /** @default intel-alert */
+            id: string;
+            /** @default false */
+            sent: boolean;
+        };
+        "IntelAlert.IntelAlertInput": {
+            channel: unknown;
+            hostileCount?: unknown;
+            solarSystemId: unknown;
+        };
+        "IntelAlert.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @default intel-alert */
+            id: string;
+            /** @default false */
+            sent: boolean;
+        };
         IntelBridge: {
             allianceId: number | null;
             bridges: {
@@ -12267,6 +12330,11 @@ export type components = {
             /** @default pilot-card */
             id: string;
             name?: string;
+            profile: {
+                ageDays: number | null;
+                recentCorporationCount: number | null;
+                securityStatus: number | null;
+            };
             standing: {
                 reason: string | null;
                 source: string | null;
@@ -12274,7 +12342,31 @@ export type components = {
                 value: number | null;
             };
             zkillboard: {
+                combat: {
+                    averageGangSize: number | null;
+                    hourlyKills: number[];
+                    killCount: number | null;
+                    retryAfterSeconds: number | null;
+                    ships: {
+                        kills: number;
+                        shipName: string | null;
+                        shipTypeId: number;
+                    }[];
+                    soloPercentage: number | null;
+                    state: string;
+                    systems: {
+                        kills: number;
+                        solarSystemId: number;
+                        solarSystemName: string | null;
+                    }[];
+                };
                 hints: string[];
+                hotdrop: {
+                    hints: string[];
+                    retryAfterSeconds: number | null;
+                    state: string;
+                    unknownHints: string[];
+                };
                 level: string | null;
                 recentKills: number | null;
                 retryAfterSeconds: number | null;
@@ -12304,6 +12396,11 @@ export type components = {
             /** @default pilot-card */
             id: string;
             name?: string;
+            profile: {
+                ageDays: number | null;
+                recentCorporationCount: number | null;
+                securityStatus: number | null;
+            };
             standing: {
                 reason: string | null;
                 source: string | null;
@@ -12311,7 +12408,31 @@ export type components = {
                 value: number | null;
             };
             zkillboard: {
+                combat: {
+                    averageGangSize: number | null;
+                    hourlyKills: number[];
+                    killCount: number | null;
+                    retryAfterSeconds: number | null;
+                    ships: {
+                        kills: number;
+                        shipName: string | null;
+                        shipTypeId: number;
+                    }[];
+                    soloPercentage: number | null;
+                    state: string;
+                    systems: {
+                        kills: number;
+                        solarSystemId: number;
+                        solarSystemName: string | null;
+                    }[];
+                };
                 hints: string[];
+                hotdrop: {
+                    hints: string[];
+                    retryAfterSeconds: number | null;
+                    state: string;
+                    unknownHints: string[];
+                };
                 level: string | null;
                 recentKills: number | null;
                 retryAfterSeconds: number | null;
@@ -12459,6 +12580,34 @@ export type components = {
                 }[];
                 viaAnsiblexGate: boolean;
             } | null;
+        };
+        IntelRouteDanger: {
+            /** @default route-danger */
+            id: string;
+            retryAfterSeconds: number | null;
+            systems: {
+                hints: ("interdictor" | "smartbomb" | "gate_kill")[] | null;
+                killCount: number | null;
+                lastKillAt: string | null;
+                readAt: string | null;
+                solarSystemId: number;
+                /** @enum {string} */
+                state: "ready" | "pending" | "unknown";
+            }[];
+        };
+        "IntelRouteDanger.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @default route-danger */
+            id: string;
+            retryAfterSeconds: number | null;
+            systems: {
+                hints: ("interdictor" | "smartbomb" | "gate_kill")[] | null;
+                killCount: number | null;
+                lastKillAt: string | null;
+                readAt: string | null;
+                solarSystemId: number;
+                /** @enum {string} */
+                state: "ready" | "pending" | "unknown";
+            }[];
         };
         IntelShip: {
             /** @default ships */
@@ -18576,6 +18725,8 @@ export type components = {
                             perUnit: number | null;
                             perUnitIfSurplusReused: number | null;
                             price: number | null;
+                            slotCost: number | null;
+                            slotHours: number | null;
                             structureId: string | null;
                             total: number | null;
                             transport: number | null;
@@ -18592,6 +18743,8 @@ export type components = {
                             perUnit: number | null;
                             perUnitIfSurplusReused: number | null;
                             price: number | null;
+                            slotCost: number | null;
+                            slotHours: number | null;
                             structureId: string | null;
                             total: number | null;
                             transport: number | null;
@@ -18608,6 +18761,8 @@ export type components = {
                             perUnit: number | null;
                             perUnitIfSurplusReused: number | null;
                             price: number | null;
+                            slotCost: number | null;
+                            slotHours: number | null;
                             structureId: string | null;
                             total: number | null;
                             transport: number | null;
@@ -18625,6 +18780,9 @@ export type components = {
                     typeName: string | null;
                     volumePerUnit: number | null;
                 }[];
+                /** @enum {string|null} */
+                slotHourUnavailableReason: "isk_per_hour_unknown" | "isk_per_hour_not_positive" | null;
+                slotHourValue: number | null;
                 totals: {
                     installation: number | null;
                     missingData: {
@@ -18791,6 +18949,8 @@ export type components = {
                             perUnit: number | null;
                             perUnitIfSurplusReused: number | null;
                             price: number | null;
+                            slotCost: number | null;
+                            slotHours: number | null;
                             structureId: string | null;
                             total: number | null;
                             transport: number | null;
@@ -18807,6 +18967,8 @@ export type components = {
                             perUnit: number | null;
                             perUnitIfSurplusReused: number | null;
                             price: number | null;
+                            slotCost: number | null;
+                            slotHours: number | null;
                             structureId: string | null;
                             total: number | null;
                             transport: number | null;
@@ -18823,6 +18985,8 @@ export type components = {
                             perUnit: number | null;
                             perUnitIfSurplusReused: number | null;
                             price: number | null;
+                            slotCost: number | null;
+                            slotHours: number | null;
                             structureId: string | null;
                             total: number | null;
                             transport: number | null;
@@ -18840,6 +19004,9 @@ export type components = {
                     typeName: string | null;
                     volumePerUnit: number | null;
                 }[];
+                /** @enum {string|null} */
+                slotHourUnavailableReason: "isk_per_hour_unknown" | "isk_per_hour_not_positive" | null;
+                slotHourValue: number | null;
                 totals: {
                     installation: number | null;
                     missingData: {
@@ -19469,6 +19636,8 @@ export type components = {
                         perUnit: number | null;
                         perUnitIfSurplusReused: number | null;
                         price: number | null;
+                        slotCost: number | null;
+                        slotHours: number | null;
                         structureId: string | null;
                         total: number | null;
                         transport: number | null;
@@ -19485,6 +19654,8 @@ export type components = {
                         perUnit: number | null;
                         perUnitIfSurplusReused: number | null;
                         price: number | null;
+                        slotCost: number | null;
+                        slotHours: number | null;
                         structureId: string | null;
                         total: number | null;
                         transport: number | null;
@@ -19501,6 +19672,8 @@ export type components = {
                         perUnit: number | null;
                         perUnitIfSurplusReused: number | null;
                         price: number | null;
+                        slotCost: number | null;
+                        slotHours: number | null;
                         structureId: string | null;
                         total: number | null;
                         transport: number | null;
@@ -19518,6 +19691,9 @@ export type components = {
                 typeName: string | null;
                 volumePerUnit: number | null;
             }[];
+            /** @enum {string|null} */
+            slotHourUnavailableReason: "isk_per_hour_unknown" | "isk_per_hour_not_positive" | null;
+            slotHourValue: number | null;
             totals: {
                 installation: number | null;
                 missingData: {
@@ -19554,6 +19730,8 @@ export type components = {
                         perUnit: number | null;
                         perUnitIfSurplusReused: number | null;
                         price: number | null;
+                        slotCost: number | null;
+                        slotHours: number | null;
                         structureId: string | null;
                         total: number | null;
                         transport: number | null;
@@ -19570,6 +19748,8 @@ export type components = {
                         perUnit: number | null;
                         perUnitIfSurplusReused: number | null;
                         price: number | null;
+                        slotCost: number | null;
+                        slotHours: number | null;
                         structureId: string | null;
                         total: number | null;
                         transport: number | null;
@@ -19586,6 +19766,8 @@ export type components = {
                         perUnit: number | null;
                         perUnitIfSurplusReused: number | null;
                         price: number | null;
+                        slotCost: number | null;
+                        slotHours: number | null;
                         structureId: string | null;
                         total: number | null;
                         transport: number | null;
@@ -19603,6 +19785,9 @@ export type components = {
                 typeName: string | null;
                 volumePerUnit: number | null;
             }[];
+            /** @enum {string|null} */
+            slotHourUnavailableReason: "isk_per_hour_unknown" | "isk_per_hour_not_positive" | null;
+            slotHourValue: number | null;
             totals: {
                 installation: number | null;
                 missingData: {
@@ -21777,6 +21962,12 @@ export type components = {
                 typeId: number;
             }[];
             importsWithoutPlan: number[];
+            incomingSources: {
+                charactersToReconnect: string[];
+                jobsWithUnknownOutput: number;
+                runningJobs: boolean;
+                sellOrders: boolean;
+            };
             kpis: {
                 bottleneck: {
                     blocksProducts: number;
@@ -21819,12 +22010,14 @@ export type components = {
                 deficit: number;
                 deficitCost: number | null;
                 id: string;
+                inProduction: number;
                 locations: {
                     locationId: number;
                     locationName: string;
                     quantity: number;
                     systemName: string | null;
                 }[];
+                onSale: number;
                 percent: number;
                 priceSources: {
                     deficit: {
@@ -21869,12 +22062,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -21920,12 +22115,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -21971,12 +22168,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -22022,12 +22221,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -22081,6 +22282,12 @@ export type components = {
                 typeId: number;
             }[];
             importsWithoutPlan: number[];
+            incomingSources: {
+                charactersToReconnect: string[];
+                jobsWithUnknownOutput: number;
+                runningJobs: boolean;
+                sellOrders: boolean;
+            };
             kpis: {
                 bottleneck: {
                     blocksProducts: number;
@@ -22123,12 +22330,14 @@ export type components = {
                 deficit: number;
                 deficitCost: number | null;
                 id: string;
+                inProduction: number;
                 locations: {
                     locationId: number;
                     locationName: string;
                     quantity: number;
                     systemName: string | null;
                 }[];
+                onSale: number;
                 percent: number;
                 priceSources: {
                     deficit: {
@@ -22173,12 +22382,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -22224,12 +22435,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -22275,12 +22488,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -22326,12 +22541,14 @@ export type components = {
                         deficit: number;
                         deficitCost: number | null;
                         id: string;
+                        inProduction: number;
                         locations: {
                             locationId: number;
                             locationName: string;
                             quantity: number;
                             systemName: string | null;
                         }[];
+                        onSale: number;
                         percent: number;
                         priceSources: {
                             deficit: {
@@ -32900,6 +33117,66 @@ export interface operations {
             };
         };
     };
+    api_intelalerts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new IntelAlert resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntelAlert.IntelAlertInput"];
+                "application/ld+json": components["schemas"]["IntelAlert.IntelAlertInput"];
+            };
+        };
+        responses: {
+            /** @description IntelAlert resource created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntelAlert"];
+                    "application/ld+json": components["schemas"]["IntelAlert.jsonld"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
     api_intelbridges_get: {
         parameters: {
             query?: {
@@ -33251,6 +33528,8 @@ export interface operations {
                 /** @description Comma separated solar system ids, at most 50 */
                 avoid?: string;
                 fromSolarSystemId: number;
+                /** @description Route kept beside the plain shortest one: shortest, safer (fewest low sec and null sec systems) or avoidHighSec */
+                preference?: "shortest" | "safer" | "avoidHighSec";
                 toSolarSystemId: number;
                 useBridges?: 0 | 1;
             };
@@ -33268,6 +33547,52 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["IntelRoute"];
                     "application/ld+json": components["schemas"]["IntelRoute.jsonld"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "api_intelroute-danger_get": {
+        parameters: {
+            query: {
+                /** @description Comma separated solar system ids, at most 20 */
+                ids: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description IntelRouteDanger resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntelRouteDanger"];
+                    "application/ld+json": components["schemas"]["IntelRouteDanger.jsonld"];
                 };
             };
             /** @description Forbidden */

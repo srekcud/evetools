@@ -31,7 +31,7 @@ const UNPRICED_COMPONENT_TARGET: StockpileItemStatus = {
   unitPrice: null,
   stockValue: null,
   deficitCost: null,
-  sourceProductTypeId: null,
+  sourceProductTypeId: null, inProduction: 0, onSale: 0,
   locations: [],
 }
 
@@ -51,7 +51,7 @@ const MEXALLON_TARGET: StockpileItemStatus = {
   unitPrice: 50,
   stockValue: 100,
   deficitCost: 400,
-  sourceProductTypeId: null,
+  sourceProductTypeId: null, inProduction: 0, onSale: 0,
   locations: [],
 }
 
@@ -75,6 +75,7 @@ const STOCKPILE_WITH_A_CRITICAL_TARGET_WITHOUT_PRICE: StockpileStatus = {
   importsWithoutPlan: [],
   failedProducts: [],
   missingPriceTypeIds: [UNPRICED_COMPONENT_TARGET.typeId],
+  incomingSources: { runningJobs: false, sellOrders: false, charactersToReconnect: [], jobsWithUnknownOutput: 0 },
 }
 
 async function mountDashboard(locale: 'en' | 'fr') {

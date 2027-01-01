@@ -6,14 +6,14 @@ import IntelCard from '@/components/intel/IntelCard.vue'
 import IntelCheckbox from '@/components/intel/IntelCheckbox.vue'
 import IntelRoutePath from '@/components/intel/IntelRoutePath.vue'
 import IntelSystemPicker from '@/components/intel/IntelSystemPicker.vue'
-import { BUTTON_DEFAULT_CLASS, BUTTON_PRIMARY_CLASS } from '@/components/intel/intelStyles'
+import { BUTTON_DEFAULT_CLASS, BUTTON_PRIMARY_CLASS, FIELD_CLASS } from '@/components/intel/intelStyles'
 import { useOpenWindow } from '@/composables/useOpenWindow'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import type { SolarSystemRef } from '@/intel/intelReportParser'
-import { routeReasons, routeTraffic, type RouteTraffic } from '@/intel/routeAdvice'
+import { routeCamps, routeDangerSystemIds, routeReasons, routeTraffic, type RouteCamp, type RouteTraffic } from '@/intel/routeAdvice'
 import { systemsToAvoid } from '@/intel/threats'
 import { useIntelMapStore } from '@/stores/intelMap'
-import type { SolarSystemChoice } from '@/types/intel'
+import { INTEL_ROUTE_PREFERENCES, type IntelRoutePreference, type SolarSystemChoice } from '@/types/intel'
 
 const MAX_AVOIDED_SYSTEMS = 50
 const SECONDS_PER_MINUTE = 60
@@ -33,6 +33,7 @@ const departureOverride = ref<SolarSystemRef | null>(null)
 const destination = ref<SolarSystemRef | null>(null)
 const useBridges = ref(true)
 const avoidFlagged = ref(true)
+const preference = ref<IntelRoutePreference>('shortest')
 const waypointOutcome = ref<'posted' | 'failed' | null>(null)
 
 const departure = computed(() => departureOverride.value ?? props.origin)
@@ -48,7 +49,8 @@ const retained = computed(() => intelStore.route?.retained ?? null)
 const reasons = computed(() => (shortest.value === null ? [] : routeReasons(shortest.value.systems.map(system => system.solarSystemId), props.reports, props.nowMs)))
 const displayedPath = computed(() => retained.value ?? shortest.value)
 const traffic = computed(() => (displayedPath.value === null ? [] : routeTraffic(displayedPath.value.systems.map(system => system.solarSystemId), intelStore.routeStats)))
-const warnedIds = computed(() => [...new Set([...reasons.value.map(reason => reason.solarSystemId), ...traffic.value.map(entry => entry.solarSystemId)])])
+const camps = computed(() => (displayedPath.value === null ? null : routeCamps(displayedPath.value.systems.map(system => system.solarSystemId), intelStore.routeDanger, props.nowMs)))
+const warnedIds = computed(() => [...new Set([...reasons.value.map(reason => reason.solarSystemId), ...traffic.value.map(entry => entry.solarSystemId), ...(camps.value?.camps ?? []).map(camp => camp.solarSystemId)])])
 const avoidedOnShortest = computed(() => (shortest.value === null ? [] : shortest.value.systems.filter(system => avoidedIds.value.includes(system.solarSystemId))))
 const bridgeCount = computed(() => (shortest.value === null ? 0 : shortest.value.systems.filter(system => system.viaAnsiblexFromPrevious).length))
 
@@ -67,6 +69,16 @@ function reasonText(reason: { solarSystemId: number; hostileCount: number | null
 
 function trafficText(entry: RouteTraffic): string {
   return t('intel.route.traffic', { system: nameOf(entry.solarSystemId), ships: entry.shipKills, pods: entry.podKills, jumps: entry.jumps })
+}
+
+function campText(camp: RouteCamp): string {
+  return t('intel.route.camp', {
+    system: nameOf(camp.solarSystemId),
+    hints: camp.hints.map(hint => t(`intel.route.campHint.${hint}`)).join(', '),
+    kills: camp.killCount,
+    minutes: camp.lastKillAgeMinutes,
+    readMinutes: camp.readAgeMinutes,
+  })
 }
 
 function pickDestination(system: SolarSystemChoice): void {
@@ -96,7 +108,7 @@ function applyQueryDestination(): void {
 }
 
 watch(
-  () => [departure.value?.id, destination.value?.id, useBridges.value, avoidedIds.value.join(',')] as const,
+  () => [departure.value?.id, destination.value?.id, useBridges.value, preference.value, avoidedIds.value.join(',')] as const,
   () => {
     waypointOutcome.value = null
     if (departure.value === null || destination.value === null) {
@@ -108,6 +120,7 @@ watch(
       toSolarSystemId: destination.value.id,
       useBridges: useBridges.value,
       avoidSolarSystemIds: avoidedIds.value,
+      preference: preference.value,
     })
   },
   { immediate: true },
@@ -119,6 +132,7 @@ watch(
     if (route === null || route.shortest === null) return
     const pathSystems = [...route.shortest.systems, ...(route.retained?.systems ?? [])]
     void intelStore.loadRouteStats([...new Set(pathSystems.map(system => system.solarSystemId))])
+    void intelStore.loadRouteDanger(routeDangerSystemIds((route.retained ?? route.shortest).systems.map(system => system.solarSystemId)))
   },
 )
 
@@ -132,7 +146,10 @@ watch(() => queryRoute.query.to, applyQueryDestination, { immediate: true })
         <IntelSystemPicker :label="t('intel.route.from')" :selected-name="departure === null ? null : departure.name" @pick="pickDeparture" />
         <IntelSystemPicker :label="t('intel.route.to')" :selected-name="destination === null ? null : destination.name" @pick="pickDestination" />
       </div>
-      <div class="flex flex-wrap gap-x-3.5 gap-y-1.5">
+      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+        <select v-model="preference" :aria-label="t('intel.route.preference.label')" :class="FIELD_CLASS">
+          <option v-for="option in INTEL_ROUTE_PREFERENCES" :key="option" :value="option">{{ t(`intel.route.preference.${option}`) }}</option>
+        </select>
         <IntelCheckbox v-model="useBridges" :label="t('intel.route.useBridges')" />
         <IntelCheckbox v-model="avoidFlagged" :label="t('intel.route.avoidFlagged')" />
       </div>
@@ -159,6 +176,9 @@ watch(() => queryRoute.query.to, applyQueryDestination, { immediate: true })
         </div>
         <p v-for="entry in traffic" :key="entry.solarSystemId" class="text-[11.5px] text-amber-300">{{ trafficText(entry) }}</p>
         <p v-if="intelStore.errors.routeStats !== null" role="status" class="text-[11.5px] text-slate-400">{{ t('intel.route.trafficUnknown') }}</p>
+        <p v-for="camp in camps?.camps ?? []" :key="`camp-${camp.solarSystemId}`" class="text-[11.5px] text-red-300">{{ campText(camp) }}</p>
+        <p v-if="!intelStore.loading.routeDanger && camps !== null && camps.unknownCount > 0" role="status" class="text-[11.5px] text-slate-400">{{ t('intel.route.campsUnknown', { count: camps.unknownCount }, camps.unknownCount) }}</p>
+        <p v-if="camps !== null && camps.uncheckedCount > 0" role="status" class="text-[11.5px] text-slate-400">{{ t('intel.route.campsUnchecked', { count: camps.uncheckedCount }, camps.uncheckedCount) }}</p>
         <IntelRoutePath v-if="retained !== null" :systems="retained.systems" :warned-ids="warnedIds" />
       </template>
       <div class="flex items-center gap-2">

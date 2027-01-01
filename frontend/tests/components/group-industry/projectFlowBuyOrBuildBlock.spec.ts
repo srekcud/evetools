@@ -608,3 +608,130 @@ describe('ProjectFlowCardDetail buy or build block', () => {
     expect(textOf(silent, 'switch-error')).not.toContain('Something else')
   })
 })
+
+describe('ProjectFlowCardDetail buy or build block, value of a slot hour', () => {
+  const SLOT_HOUR_KEY = 'evetools_sourcing_slot_hour_value'
+
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  function slotAwareDecisions(overrides: Partial<SourcingDecisions> = {}, row: Partial<SourcingRow> = {}): SourcingDecisions {
+    return {
+      ...decisionsOf([armorPlatesRow({
+        options: {
+          build: sourcingOption({ total: 900_000, perUnit: 22_500, slotHours: 10, slotCost: 500_000 }),
+          jita: sourcingOption({ total: 1_000_000, perUnit: 25_000 }),
+        },
+        chosen: 'build',
+        recommended: 'jita',
+        ...row,
+      })]),
+      slotHourValue: 50_000,
+      ...overrides,
+    }
+  }
+
+  function decisionsUrls(): string[] {
+    return vi.mocked(apiRequest).mock.calls.map(([endpoint]) => String(endpoint)).filter(endpoint => endpoint.split('?')[0] === DECISIONS_PATH)
+  }
+
+  it('shows the slot hours, the value of an hour and their cost on the build option, and counts them in the gap', async () => {
+    answerApi({ decisions: slotAwareDecisions() })
+
+    const wrapper = await builtArmorPlates()
+
+    expect(textOf(wrapper, 'slot-hour-build')).toBe(messageOf('en', 'groupIndustry.flow.detail.buyOrBuild.slotHour.figure')
+      .replace('{hours}', formatNumber(10, 1))
+      .replace('{value}', formatIsk(50_000))
+      .replace('{cost}', formatIsk(500_000)))
+    expect(textOf(wrapper, 'gap')).toContain(formatIsk(400_000))
+    expect(part(wrapper, 'slot-hour-jita').exists()).toBe(false)
+  })
+
+  it('says the slot hours are unknown, never zero, when the option is on and the build carries none', async () => {
+    answerApi({ decisions: slotAwareDecisions({}, {
+      options: {
+        build: sourcingOption({ total: 900_000, perUnit: 22_500 }),
+        jita: sourcingOption({ total: 1_000_000, perUnit: 25_000 }),
+      },
+    }) })
+
+    const wrapper = await builtArmorPlates()
+
+    expect(textOf(wrapper, 'slot-hour-build')).toBe(messageOf('en', 'groupIndustry.flow.detail.buyOrBuild.slotHour.hoursUnknown'))
+  })
+
+  it('shows nothing about slot hours while the option is off', async () => {
+    const wrapper = await builtArmorPlates()
+
+    expect(part(wrapper, 'slot-hour-build').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="flow-detail-slot-hour-unavailable"]').exists()).toBe(false)
+    expect(wrapper.get<HTMLInputElement>('[data-testid="flow-detail-slot-hour-toggle"]').element.checked).toBe(false)
+    expect(decisionsUrls()).toEqual([DECISIONS_PATH])
+  })
+
+  it('reads the decisions again with the realized value when the option is switched on, and remembers it', async () => {
+    const wrapper = await builtArmorPlates()
+
+    await wrapper.get('[data-testid="flow-detail-slot-hour-toggle"]').setValue(true)
+    await flushPromises()
+
+    expect(decisionsUrls().at(-1)).toBe(`${DECISIONS_PATH}?slotHourValue=realized`)
+    expect(localStorage.getItem(SLOT_HOUR_KEY)).toBe('realized')
+  })
+
+  it('reads the decisions again with the entered value, remembers it and forgets it when the option is switched off', async () => {
+    const wrapper = await builtArmorPlates()
+    await wrapper.get('[data-testid="flow-detail-slot-hour-toggle"]').setValue(true)
+    await flushPromises()
+
+    await wrapper.get('[data-testid="flow-detail-slot-hour-entered"]').setValue(true)
+    await wrapper.get('[data-testid="flow-detail-slot-hour-input"]').setValue('50000')
+    await wrapper.get('[data-testid="flow-detail-slot-hour-apply"]').trigger('click')
+    await flushPromises()
+
+    expect(decisionsUrls().at(-1)).toBe(`${DECISIONS_PATH}?slotHourValue=50000`)
+    expect(localStorage.getItem(SLOT_HOUR_KEY)).toBe('50000')
+
+    await wrapper.get('[data-testid="flow-detail-slot-hour-toggle"]').setValue(false)
+    await flushPromises()
+
+    expect(decisionsUrls().at(-1)).toBe(DECISIONS_PATH)
+    expect(localStorage.getItem(SLOT_HOUR_KEY)).toBeNull()
+  })
+
+  it('reads the remembered value on the first reading of the detail', async () => {
+    localStorage.setItem(SLOT_HOUR_KEY, '75000')
+
+    const wrapper = await builtArmorPlates()
+
+    expect(decisionsUrls()).toEqual([`${DECISIONS_PATH}?slotHourValue=75000`])
+    expect(wrapper.get<HTMLInputElement>('[data-testid="flow-detail-slot-hour-toggle"]').element.checked).toBe(true)
+    expect(wrapper.get<HTMLInputElement>('[data-testid="flow-detail-slot-hour-input"]').element.value).toBe('75000')
+  })
+
+  it('refuses to apply an entered value that is empty or negative', async () => {
+    const wrapper = await builtArmorPlates()
+    await wrapper.get('[data-testid="flow-detail-slot-hour-toggle"]').setValue(true)
+    await flushPromises()
+    await wrapper.get('[data-testid="flow-detail-slot-hour-entered"]').setValue(true)
+
+    const apply = wrapper.get<HTMLButtonElement>('[data-testid="flow-detail-slot-hour-apply"]')
+    expect(apply.element.disabled).toBe(true)
+    await wrapper.get('[data-testid="flow-detail-slot-hour-input"]').setValue('-5')
+    expect(apply.element.disabled).toBe(true)
+    await wrapper.get('[data-testid="flow-detail-slot-hour-input"]').setValue('0')
+    expect(apply.element.disabled).toBe(false)
+  })
+
+  it('tells why the realized value is unavailable and keeps the comparison in ISK', async () => {
+    localStorage.setItem(SLOT_HOUR_KEY, 'realized')
+    answerApi({ decisions: { ...decisionsOf([armorPlatesRow()]), slotHourUnavailableReason: 'isk_per_hour_unknown' } })
+
+    const wrapper = await builtArmorPlates()
+
+    expect(squashed(wrapper.get('[data-testid="flow-detail-slot-hour-unavailable"]').text())).toBe(messageOf('en', 'groupIndustry.flow.detail.buyOrBuild.slotHour.unavailable.isk_per_hour_unknown'))
+    expect(part(wrapper, 'slot-hour-build').exists()).toBe(false)
+  })
+})

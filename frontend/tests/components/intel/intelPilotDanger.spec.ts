@@ -89,6 +89,90 @@ describe('intel pilot card danger', () => {
     expect(text).toContain('Statistiques zKillboard, mises en cache 1 h. Note de danger calculée par evetools.')
   })
 
+  it('shows the hotdrop hints read from the kills and losses, without any unknown line when nothing is missing', () => {
+    const wrapper = mountCard(
+      summaryOf(9001, { score: 83, level: 'high', shipsDestroyed: 137, shipsLost: 29 }),
+      cardOf(9001, { hotdrop: { state: 'ready', retryAfterSeconds: null, hints: ['cyno', 'covert_cyno', 'black_ops', 'capital'], unknownHints: [] } }),
+    )
+    const chips = wrapper.findAll('ul[aria-label="Repères de hotdrop"] li').map(chip => chip.text())
+
+    expect(chips).toEqual(['Cyno', 'Cyno covert', 'Black Ops', 'Capital'])
+    expect(wrapper.text()).not.toContain('Pas assez de données')
+  })
+
+  it('says which hotdrop hints are unknown instead of showing their absence, with the retry delay when zKillboard is unavailable', () => {
+    const wrapper = mountCard(
+      summaryOf(9001, { score: 83, level: 'high', shipsDestroyed: 137, shipsLost: 29 }),
+      cardOf(9001, { hotdrop: { state: 'unavailable', retryAfterSeconds: 45, hints: [], unknownHints: ['cyno', 'covert_cyno', 'black_ops', 'capital'] } }),
+    )
+    const note = wrapper.findAll('p').filter(paragraph => paragraph.text().startsWith('Pas assez'))[0]
+
+    expect(wrapper.find('ul[aria-label="Repères de hotdrop"]').exists()).toBe(false)
+    expect(note.text()).toBe('Pas assez de données pour le dire : Cyno, Cyno covert, Black Ops, Capital')
+    expect(note.attributes('title')).toBe('zKillboard indisponible, réessai dans 45 s')
+  })
+
+  it('lists only the cyno hints as unknown when the pilot has kills but no loss', () => {
+    const wrapper = mountCard(
+      summaryOf(9001, { score: 83, level: 'high', shipsDestroyed: 137, shipsLost: 29 }),
+      cardOf(9001, { hotdrop: { state: 'ready', retryAfterSeconds: null, hints: ['black_ops'], unknownHints: ['cyno', 'covert_cyno'] } }),
+    )
+
+    expect(wrapper.text()).toContain('Pas assez de données pour le dire : Cyno, Cyno covert')
+    expect(wrapper.text()).not.toContain('Pas assez de données pour le dire : Cyno, Cyno covert, Black Ops')
+  })
+
+  it('shows the solo share, the average gang size, the kills read, the systems and the ships of the combat profile', () => {
+    const wrapper = mountCard(summaryOf(9001, { score: 83, level: 'high', shipsDestroyed: 137, shipsLost: 29 }), cardOf(9001))
+    const cells = wrapper.findAll('dl').filter(list => list.text().includes('Part solo'))[0].findAll('div').map(cell => cell.text())
+
+    expect(cells).toEqual(['Part solo12 %', 'Gang moyen7,4', 'Kills lus200'])
+    expect(wrapper.text()).toContain('Zones récentes')
+    expect(wrapper.text()).toContain('Kisogo')
+    expect(wrapper.text()).toContain('Perimeter')
+    expect(wrapper.text()).toContain('Vaisseaux récents')
+    expect(wrapper.text()).toContain('Sabre')
+  })
+
+  it('draws the twenty-four UTC hours with the kill count of each hour in its tooltip and a minimal bar for an empty hour', () => {
+    const wrapper = mountCard(summaryOf(9001, { score: 83, level: 'high', shipsDestroyed: 137, shipsLost: 29 }), cardOf(9001))
+    const hours = wrapper.findAll('[data-testid="combat-hours"] li')
+
+    expect(hours).toHaveLength(24)
+    expect(hours[17].attributes('title')).toBe('17 h UTC : 60 kills')
+    expect(hours[17].find('i').attributes('style')).toContain('height: 100%')
+    expect(hours[14].find('i').attributes('style')).toContain('height: 8.33')
+    expect(hours[0].attributes('title')).toBe('0 h UTC : 0 kills')
+    expect(hours[0].find('i').attributes('style')).toContain('height: 4%')
+  })
+
+  it('shows "inconnu" for a system or a ship whose name is not in the game data', () => {
+    const wrapper = mountCard(summaryOf(9001, { score: 83, level: 'high', shipsDestroyed: 137, shipsLost: 29 }), cardOf(9001))
+
+    expect(wrapper.text()).toContain('inconnu')
+  })
+
+  it('says the combat profile is unknown, without any figure, when fewer than five kills were read', () => {
+    const wrapper = mountCard(
+      summaryOf(9001, { score: 83, level: 'high', shipsDestroyed: 137, shipsLost: 29 }),
+      cardOf(9001, { combat: { state: 'unknown', retryAfterSeconds: null, killCount: null, soloPercentage: null, averageGangSize: null, hourlyKills: [], systems: [], ships: [] } }),
+    )
+
+    expect(wrapper.text()).toContain('Profil de combat inconnu : il faut au moins 5 kills lus.')
+    expect(wrapper.text()).not.toContain('Part solo')
+    expect(wrapper.find('[data-testid="combat-hours"]').exists()).toBe(false)
+  })
+
+  it('gives the retry delay in the tooltip of the unknown combat profile when zKillboard is unavailable', () => {
+    const wrapper = mountCard(
+      summaryOf(9001, { score: 83, level: 'high', shipsDestroyed: 137, shipsLost: 29 }),
+      cardOf(9001, { combat: { state: 'unavailable', retryAfterSeconds: 45, killCount: null, soloPercentage: null, averageGangSize: null, hourlyKills: [], systems: [], ships: [] } }),
+    )
+    const note = wrapper.findAll('p').filter(paragraph => paragraph.text().startsWith('Profil de combat inconnu'))[0]
+
+    expect(note.attributes('title')).toBe('zKillboard indisponible, réessai dans 45 s')
+  })
+
   it('shows "inconnu" and neither a note nor a hint for a pilot zKillboard knows nothing about', () => {
     const wrapper = mountCard(
       unknownSummaryOf(9001),
@@ -100,6 +184,9 @@ describe('intel pilot card danger', () => {
     expect(text).not.toContain('83')
     expect(text).not.toContain('Interdicteur')
     expect(text).not.toContain('Camp de porte')
+    expect(text).not.toContain('Cyno')
+    expect(text).not.toContain('Part solo')
+    expect(text).not.toContain('Profil de combat')
     expect(text).not.toContain('Loki')
   })
 })

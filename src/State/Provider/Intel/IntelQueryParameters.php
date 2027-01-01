@@ -91,6 +91,29 @@ final class IntelQueryParameters
         };
     }
 
+    /**
+     * @template T of \BackedEnum
+     *
+     * @param InputBag<string> $query
+     * @param class-string<T> $enumClass
+     * @param T $whenAbsent
+     *
+     * @return T
+     */
+    public static function choice(InputBag $query, string $name, string $enumClass, \BackedEnum $whenAbsent): \BackedEnum
+    {
+        $value = $query->get($name);
+        if (null === $value) {
+            return $whenAbsent;
+        }
+
+        return $enumClass::tryFrom((string) $value) ?? throw new UnprocessableEntityHttpException(\sprintf(
+            'The "%s" parameter must be one of: %s',
+            $name,
+            implode(', ', array_map(static fn (\BackedEnum $case): string => (string) $case->value, $enumClass::cases())),
+        ));
+    }
+
     private static function positiveInt(string $value, string $name): int
     {
         $integer = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => self::MAX_IDENTIFIER]]);

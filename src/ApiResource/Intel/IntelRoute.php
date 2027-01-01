@@ -23,6 +23,7 @@ use App\State\Provider\Intel\IntelRouteProvider;
                     new Model\Parameter(name: 'fromSolarSystemId', in: 'query', required: true, schema: ['type' => 'integer']),
                     new Model\Parameter(name: 'toSolarSystemId', in: 'query', required: true, schema: ['type' => 'integer']),
                     new Model\Parameter(name: 'useBridges', in: 'query', required: false, schema: ['type' => 'integer', 'enum' => [0, 1], 'default' => 1]),
+                    new Model\Parameter(name: 'preference', in: 'query', required: false, description: 'Route kept beside the plain shortest one: shortest, safer (fewest low sec and null sec systems) or avoidHighSec', schema: ['type' => 'string', 'enum' => ['shortest', 'safer', 'avoidHighSec'], 'default' => 'shortest']),
                     new Model\Parameter(name: 'avoid', in: 'query', required: false, description: 'Comma separated solar system ids, at most 50', schema: ['type' => 'string']),
                 ],
             ),

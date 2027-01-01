@@ -1,4 +1,5 @@
-import { routeReasons, routeTraffic } from '@/intel/routeAdvice'
+import { ROUTE_DANGER_MAX_SYSTEMS, routeCamps, routeDangerSystemIds, routeReasons, routeTraffic } from '@/intel/routeAdvice'
+import type { IntelRouteDangerSystem } from '@/types/intel'
 import { MINUTE_MS, NOW_MS, reportOf } from './intelFixtures'
 
 function systemOf(id: number) {
@@ -45,5 +46,57 @@ describe('route traffic', () => {
     expect(routeTraffic([40001, 40002, 40003], [statOf(40002, 0, 0, 30)])).toEqual([])
     expect(routeTraffic([40001, 40002, 40003], [])).toEqual([])
     expect(routeTraffic([40001, 40002], [statOf(40001, 4, 4, 4), statOf(40002, 4, 4, 4)])).toEqual([])
+  })
+})
+
+function dangerOf(solarSystemId: number, overrides: Partial<IntelRouteDangerSystem> = {}): IntelRouteDangerSystem {
+  return {
+    solarSystemId,
+    state: 'ready',
+    hints: [],
+    killCount: 0,
+    lastKillAt: null,
+    readAt: new Date(NOW_MS - 3 * MINUTE_MS).toISOString(),
+    ...overrides,
+  }
+}
+
+describe('route gate camps', () => {
+  const path = [40001, 40002, 40003, 40004]
+
+  it('asks about the intermediate systems only, at most twenty', () => {
+    const longPath = Array.from({ length: ROUTE_DANGER_MAX_SYSTEMS + 10 }, (_, index) => 40000 + index)
+
+    expect(routeDangerSystemIds(path)).toEqual([40002, 40003])
+    expect(routeDangerSystemIds(longPath)).toEqual(longPath.slice(1, ROUTE_DANGER_MAX_SYSTEMS + 1))
+  })
+
+  it('lists the systems with hints with the age of the last kill and of the read, and skips the quiet ones', () => {
+    const danger = [
+      dangerOf(40002, { hints: ['interdictor', 'gate_kill'], killCount: 4, lastKillAt: new Date(NOW_MS - 12 * MINUTE_MS).toISOString() }),
+      dangerOf(40003),
+    ]
+
+    expect(routeCamps(path, danger, NOW_MS)).toEqual({
+      camps: [{ solarSystemId: 40002, hints: ['interdictor', 'gate_kill'], killCount: 4, lastKillAgeMinutes: 12, readAgeMinutes: 3 }],
+      unknownCount: 0,
+      uncheckedCount: 0,
+    })
+  })
+
+  it('counts a system that was not read, is pending or is unknown as unknown, never as safe', () => {
+    const danger = [dangerOf(40002, { state: 'unknown', hints: null, killCount: null, readAt: null })]
+
+    expect(routeCamps(path, danger, NOW_MS)).toEqual({ camps: [], unknownCount: 2, uncheckedCount: 0 })
+    expect(routeCamps(path, [dangerOf(40002, { state: 'pending', hints: null, killCount: null, readAt: null }), dangerOf(40003)], NOW_MS).unknownCount).toBe(1)
+    expect(routeCamps(path, [], NOW_MS).unknownCount).toBe(2)
+  })
+
+  it('reports the systems beyond the checked limit and never a negative age', () => {
+    const longPath = Array.from({ length: ROUTE_DANGER_MAX_SYSTEMS + 5 }, (_, index) => 40000 + index)
+    const future = new Date(NOW_MS + 2 * MINUTE_MS).toISOString()
+
+    expect(routeCamps(longPath, [], NOW_MS).uncheckedCount).toBe(3)
+    expect(routeCamps(path, [dangerOf(40002, { hints: ['smartbomb'], killCount: 1, lastKillAt: future, readAt: future })], NOW_MS).camps[0]).toMatchObject({ lastKillAgeMinutes: 0, readAgeMinutes: 0 })
   })
 })

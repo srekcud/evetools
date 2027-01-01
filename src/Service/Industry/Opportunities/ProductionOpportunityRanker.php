@@ -103,13 +103,14 @@ final readonly class ProductionOpportunityRanker
         }
         $secondsPerUnit = null === $secondsPerRun ? null : $secondsPerRun / $scanRow['outputPerRun'];
 
+        $ownUnits = $context->ownPresence->unitsOf($market, $scanRow['typeId']);
         $quantity = null;
         $limitedBy = null;
         $weeklyProfit = null;
         $iskPerSlotHour = null;
         $freeSlots = null === $context->freeSlots ? null : ($isReaction ? $context->freeSlots->reaction : $context->freeSlots->manufacturing);
         if ([] === $missingSkills && null !== $secondsPerUnit && null !== $freeSlots) {
-            $weekly = $this->capacity->weekly($dailyVolume, $unitCost, $context->capitalCap, $freeSlots, $secondsPerUnit);
+            $weekly = $this->capacity->weekly($dailyVolume, $unitCost, $context->capitalCap, $freeSlots, $secondsPerUnit, $ownUnits->committed());
             $quantity = $weekly->quantity;
             $limitedBy = $weekly->limitedBy;
             $weeklyProfit = $quantity * $profitPerUnit;
@@ -135,6 +136,8 @@ final readonly class ProductionOpportunityRanker
             $iskPerSlotHour,
             $missingSkills,
             $groupHint,
+            $ownUnits->onSale,
+            $ownUnits->plannedUnsold,
         );
     }
 

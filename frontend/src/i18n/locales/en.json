@@ -2662,6 +2662,15 @@
         "buildable": "buildable"
       },
       "locationBreakdown": "Location Breakdown",
+      "incoming": {
+        "title": "Count as stock",
+        "runningJobs": "Output of running jobs",
+        "sellOrders": "Open sell orders",
+        "inProduction": "{count} in production",
+        "onSale": "{count} on sale",
+        "charactersToReconnect": "The sell orders of {names} cannot be read: reconnect them to count their orders.",
+        "jobsWithUnknownOutput": "{count} running job(s) produce an item missing from the game data and are not counted."
+      },
       "assetsBanner": {
         "neverSynced": "Your assets were never synchronised: the stock below is empty or incomplete.",
         "stale": "Your last assets sync is older than {hours} hours: the stock below may be out of date.",
@@ -2782,9 +2791,12 @@
         "slots": "Slots unknown"
       },
       "unknownCount": "{count} products left out: data missing",
+      "ownOnSale": "{count} already on sale",
+      "ownPlanned": "{count} planned in your projects",
+      "ordersUnknown": "Sell orders of {names} cannot be read: reconnect them, the units they already sell are not deducted",
       "feesUnknown": "Seller fees unknown: sync the skills and standings of your main character",
       "empty": "No profitable product to produce right now",
-      "footnote": "* Weekly profit if everything sells at the current price, net of the seller fees. Quantity = the smallest of the market (10 % of the daily volume × 7), the capital (cap ÷ unit cost) and the slots (free slots × 168 h ÷ time per unit)."
+      "footnote": "* Weekly profit if everything sells at the current price, net of the seller fees. Quantity = the smallest of the market (10 % of the daily volume × 7, minus the units you already sell or plan to sell there), the capital (cap ÷ unit cost) and the slots (free slots × 168 h ÷ time per unit)."
     },
     "sellMarkets": {
       "title": "Where to sell",
@@ -4048,11 +4060,12 @@
       "moon_chunk": "Moon Chunks",
       "structure_fuel": "Structure Fuel",
       "donation": "Donations received",
+      "intel": "Intel alerts",
       "sde_build": "SDE build"
     },
     "discord": {
       "title": "Discord",
-      "help": "The webhook URL is a secret: it is stored encrypted and never shown again. Only planetary industry and structure fuel alerts are sent to Discord.",
+      "help": "The webhook URL is a secret: it is stored encrypted and never shown again. Only planetary industry, structure fuel and Intel alerts are sent to Discord.",
       "urlLabel": "Webhook URL",
       "configured": "Configured",
       "notConfigured": "Not configured",
@@ -4377,6 +4390,19 @@
             "confirmToBuild": "{name} will be built instead of bought. The material list will be recalculated; a line with a linked job, a purchase or a contribution cannot be removed.",
             "confirm": "Confirm",
             "error": "The component could not be switched"
+          },
+          "slotHour": {
+            "toggle": "Count the value of a slot hour in the comparison",
+            "realized": "My realized ISK/h (30 days)",
+            "entered": "Entered value",
+            "inputLabel": "ISK per slot hour",
+            "apply": "Apply",
+            "figure": "slot: {hours} h × {value}/h = {cost}",
+            "hoursUnknown": "slot hours unknown (skills not synchronized)",
+            "unavailable": {
+              "isk_per_hour_unknown": "Your realized ISK/h is unknown: the comparison stays in ISK.",
+              "isk_per_hour_not_positive": "Your realized ISK/h is not positive: the comparison stays in ISK."
+            }
           }
         },
         "fields": {
@@ -8265,6 +8291,12 @@
       "to": "To",
       "useBridges": "Use the bridges",
       "avoidFlagged": "Avoid the flagged systems",
+      "preference": {
+        "label": "Route preference",
+        "shortest": "Shortest",
+        "safer": "Safer",
+        "avoidHighSec": "Avoid high sec"
+      },
       "noDeparture": "Pick a departure system or locate one of your characters.",
       "pickDestination": "Pick a destination.",
       "loading": "Computing the route...",
@@ -8279,6 +8311,14 @@
       "reasonUnknownCount": "passes through {system}: hostiles {minutes} min ago",
       "traffic": "{system}: last hour, {ships} ships and {pods} pods killed, {jumps} jumps",
       "trafficUnknown": "Kills and jumps of the last hour are unknown: the EVE API did not answer.",
+      "camp": "{system}: possible camp ({hints}), last kill {minutes} min ago, {kills} kills in the last hour (zKillboard read {readMinutes} min ago, kills under 5 min old are withheld)",
+      "campsUnknown": "Gate camps are unknown for {count} system of the route: zKillboard did not answer. | Gate camps are unknown for {count} system of the route: zKillboard did not answer. | Gate camps are unknown for {count} systems of the route: zKillboard did not answer.",
+      "campsUnchecked": "{count} more system of the route is not checked for gate camps. | {count} more system of the route is not checked for gate camps. | {count} more systems of the route are not checked for gate camps.",
+      "campHint": {
+        "interdictor": "interdictor",
+        "smartbomb": "smartbomb",
+        "gate_kill": "kill at a gate"
+      },
       "avoids": "avoids {systems}",
       "post": "Set the route in game",
       "reverse": "Reverse",
@@ -8320,6 +8360,29 @@
       "ago": "{age} ago",
       "unnamedNote": "{count} unnamed pilots in the reports: counted on the map, absent from this list. | {count} unnamed pilot in the reports: counted on the map, absent from this list. | {count} unnamed pilots in the reports: counted on the map, absent from this list.",
       "resolveFailed": "Pilot names could not be resolved: {cause}",
+      "local": {
+        "title": "Local scan",
+        "label": "Member list of the Local channel",
+        "placeholder": "One pilot name per line",
+        "hint": "Copy the member list of the Local window and paste it here. The list is not stored.",
+        "rate": "Rate the list",
+        "clear": "Clear",
+        "resolving": "Recognising the pilots...",
+        "resolveFailed": "The pasted list could not be resolved: {cause}",
+        "ignored": "{count} names beyond the first {limit} were left out. | {count} name beyond the first {limit} was left out. | {count} names beyond the first {limit} were left out.",
+        "summary": "{count} pilots pasted · unknown: {unknown} | {count} pilot pasted · unknown: {unknown} | {count} pilots pasted · unknown: {unknown}",
+        "progress": "{rated} of {total} pilots rated",
+        "unknownNote": "Unknown: name not recognised by the EVE API, or no readable zKillboard record.",
+        "noRecord": "Nobody recognised in this list.",
+        "unresolvedTitle": "Not recognised",
+        "columns": {
+          "group": "Alliance / corporation",
+          "standing": "Standing",
+          "pilots": "Pilots",
+          "unknown": "Unknown",
+          "danger": "Highest danger"
+        }
+      },
       "card": {
         "title": "Pilot",
         "pick": "Pick a pilot in the list.",
@@ -8335,6 +8398,32 @@
           "interdictor": "Interdictor",
           "gate_camp": "Gate camp"
         },
+        "profile": {
+          "title": "Public profile",
+          "age": "Character age",
+          "ageDays": "{count} days | {count} day | {count} days",
+          "securityStatus": "Security status",
+          "corporations": "Corporations, last 90 days",
+          "note": "Public ESI facts, cached for 24 h, not part of the danger score."
+        },
+        "hotdropLabel": "Hotdrop hints",
+        "hotdropHints": {
+          "cyno": "Cyno",
+          "covert_cyno": "Covert cyno",
+          "black_ops": "Black Ops",
+          "capital": "Capital"
+        },
+        "hotdropUnknown": "Not enough data to tell: {hints}",
+        "combatTitle": "Combat profile",
+        "combatSolo": "Solo share",
+        "combatGang": "Average gang",
+        "combatKills": "Kills read",
+        "combatHours": "Activity hours (UTC)",
+        "combatHourKills": "{hour}:00 UTC: {count} kills | {hour}:00 UTC: {count} kill | {hour}:00 UTC: {count} kills",
+        "combatSystems": "Recent systems",
+        "combatShips": "Recent ships",
+        "combatUnknown": "Combat profile unknown: at least {count} kills must be read.",
+        "combatNote": "Computed by evetools from the pilot's latest zKillboard kills (200 at most), cached for 1 h. A pilot who does not kill has no hours.",
         "zkillboard": "zKillboard ↗",
         "sourceNote": "zKillboard statistics, cached for 1 h. Danger score computed by evetools."
       }

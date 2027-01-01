@@ -35,7 +35,7 @@ function stockpileStatusWith(assetsReadState: AssetsReadState): StockpileStatus 
           stockValue: 40,
           deficit: 0,
           deficitCost: 0,
-          sourceProductTypeId: null,
+          sourceProductTypeId: null, inProduction: 0, onSale: 0,
           locations: [],
           suggestedProjectRuns: null,
           stage: 'raw_material',
@@ -58,6 +58,7 @@ function stockpileStatusWith(assetsReadState: AssetsReadState): StockpileStatus 
     importsWithoutPlan: [],
     failedProducts: [],
     missingPriceTypeIds: [],
+    incomingSources: { runningJobs: false, sellOrders: false, charactersToReconnect: [], jobsWithUnknownOutput: 0 },
     assetsReadState,
     assetsStaleAfterHours: STALE_AFTER_HOURS,
   }
