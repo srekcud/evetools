@@ -201,7 +201,7 @@ final class HotdropHintsTest extends TestCase
 
     private function kill(?int $shipTypeId, int $attackers = 1, int $ageDays = 1): PilotKillmail
     {
-        return new PilotKillmail(self::NOW - $ageDays * self::DAY_SECONDS, $attackers, $shipTypeId, []);
+        return new PilotKillmail(self::NOW - $ageDays * self::DAY_SECONDS, $attackers, $shipTypeId, [], false, 30_000_001);
     }
 
     /**
@@ -209,6 +209,6 @@ final class HotdropHintsTest extends TestCase
      */
     private function loss(array $highSlotTypeIds, int $shipTypeId = self::CRUISER_TYPE_ID, int $attackers = 1): PilotKillmail
     {
-        return new PilotKillmail(self::NOW - self::DAY_SECONDS, $attackers, $shipTypeId, $highSlotTypeIds);
+        return new PilotKillmail(self::NOW - self::DAY_SECONDS, $attackers, $shipTypeId, $highSlotTypeIds, false, 30_000_001);
     }
 }

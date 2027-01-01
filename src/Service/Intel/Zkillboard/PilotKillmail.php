@@ -14,6 +14,8 @@ final readonly class PilotKillmail
         public int $attackerCount,
         public ?int $shipTypeId,
         public array $highSlotTypeIds,
+        public bool $solo,
+        public int $solarSystemId,
     ) {
     }
 }
