@@ -9,12 +9,14 @@ use App\Entity\User;
 use App\Repository\CachedAssetRepository;
 use App\Repository\IndustryStockpileImportRepository;
 use App\Repository\IndustryStockpileTargetRepository;
+use App\Service\Industry\Stock\IncomingStock;
 use App\Service\Industry\StockpileService;
 use App\Service\JitaMarketService;
 use App\Tests\Unit\Service\Industry\Double\SellQuoteCallbacks;
 use App\Tests\Unit\Support\StubsPersonalStockReader;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(StockpileService::class)]
@@ -171,6 +173,62 @@ final class StockpileStatusDeficitTest extends TestCase
 
         self::assertSame([self::ORE => 0], self::deficitByTypeIdInStages($status));
         self::assertSame([], $status['shoppingList']);
+    }
+
+    #[Group('issue-2216')]
+    public function testTheOutputOfRunningJobsAndTheOpenSellOrdersCountTowardsTheTargetWhenBothSourcesAreOn(): void
+    {
+        $this->addManualTarget(self::ORE, self::MANUAL_ORE_TARGET, 'raw_material');
+        $this->stockByTypeId = [self::ORE => 4];
+
+        $status = $this->service->getStockpileStatus($this->pilot, $this->incoming([self::ORE => 3], [self::ORE => 2]));
+
+        self::assertSame([self::ORE => 1], self::deficitByTypeIdInStages($status));
+        self::assertSame(
+            ['stock' => 9, 'inProduction' => 3, 'onSale' => 2, 'deficit' => 1, 'deficitCost' => 2.0, 'status' => 'partial'],
+            $this->fieldsOf($status, self::ORE, ['stock', 'inProduction', 'onSale', 'deficit', 'deficitCost', 'status']),
+        );
+    }
+
+    #[Group('issue-2216')]
+    public function testWithBothSourcesOffOnlyTheHangarCounts(): void
+    {
+        $this->addManualTarget(self::ORE, self::MANUAL_ORE_TARGET, 'raw_material');
+        $this->stockByTypeId = [self::ORE => 4];
+
+        $status = $this->service->getStockpileStatus($this->pilot, IncomingStock::none());
+
+        self::assertSame([self::ORE => 6], self::deficitByTypeIdInStages($status));
+        self::assertSame(
+            ['stock' => 4, 'inProduction' => 0, 'onSale' => 0],
+            $this->fieldsOf($status, self::ORE, ['stock', 'inProduction', 'onSale']),
+        );
+    }
+
+    #[Group('issue-2216')]
+    public function testEnoughUnitsInProductionAndOnSaleMeetTheTargetAndLeaveTheShoppingList(): void
+    {
+        $this->addManualTarget(self::ORE, self::MANUAL_ORE_TARGET, 'raw_material');
+
+        $status = $this->service->getStockpileStatus($this->pilot, $this->incoming([self::ORE => 6], [self::ORE => 4]));
+
+        self::assertSame(['deficit' => 0, 'status' => 'met'], $this->fieldsOf($status, self::ORE, ['deficit', 'status']));
+        self::assertSame([], $status['shoppingList']);
+    }
+
+    #[Group('issue-2216')]
+    public function testUnitsOfATypeWithoutTargetAreIgnored(): void
+    {
+        $this->addManualTarget(self::ORE, self::MANUAL_ORE_TARGET, 'raw_material');
+
+        $status = $this->service->getStockpileStatus($this->pilot, $this->incoming([self::FRAME => 50], [self::FRAME => 50]));
+
+        self::assertSame([self::ORE => 10], self::deficitByTypeIdInStages($status));
+    }
+
+    private function incoming(array $runningJobUnits, array $sellOrderUnits): IncomingStock
+    {
+        return new IncomingStock(true, true, $runningJobUnits, $sellOrderUnits, [], 0);
     }
 
     private function addManualTarget(int $typeId, int $targetQuantity, string $stage): void
