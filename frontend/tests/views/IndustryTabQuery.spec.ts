@@ -94,10 +94,10 @@ describe('Industry pages and their sub-tabs', () => {
     expect(wrapper.findComponent(ProfitMarginTab).exists()).toBe(true)
   })
 
-  it('lists the three production sub-tabs and opens the slots one by default', async () => {
+  it('lists the four production sub-tabs and opens the slots one by default', async () => {
     const wrapper = await mountPage('production', {})
 
-    expect(subTabLabels(wrapper)).toEqual(['Slots', 'Stockpile', 'Blueprints'])
+    expect(subTabLabels(wrapper)).toEqual(['Slots', 'Stockpile', 'Blueprints', 'Doctrines'])
     expect(selectedSubTabLabels(wrapper)).toEqual(['Slots'])
     expect(wrapper.findComponent(IndustrySlotsSection).exists()).toBe(true)
   })

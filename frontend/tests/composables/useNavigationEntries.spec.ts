@@ -122,7 +122,7 @@ describe('useNavigationEntries', () => {
     const moduleRoutes = allNavEntries.map(module => module.route)
 
     expect(entries.filter(entry => moduleRoutes.includes(entry.route) && !entry.label.includes(' › ')).map(entry => [entry.route, entry.isTab])).toEqual(moduleRoutes.map(route => [route, false]))
-    expect(entries.filter(entry => entry.route.includes('?tab=')).map(entry => entry.isTab)).toEqual(Array(13).fill(true))
+    expect(entries.filter(entry => entry.route.includes('?tab=')).map(entry => entry.isTab)).toEqual(Array(14).fill(true))
   })
 
   it('offers no entry on the former tabs of the industry screen, the former group industry path nor the balance tabs', () => {
@@ -379,7 +379,7 @@ describe('useNavigationEntries', () => {
 
     expect(routes.filter(route => route.startsWith('/mining/'))).toEqual([])
     expect(routes).toContain('/planetary')
-    expect(routes).toHaveLength(42)
+    expect(routes).toHaveLength(43)
     expect(localStorage.getItem(HIDDEN_MODULES_STORAGE_KEY)).toBe('["mining-operations"]')
   })
 
