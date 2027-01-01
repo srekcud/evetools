@@ -19,6 +19,22 @@ use PHPUnit\Framework\TestCase;
 #[Group('issue-2219')]
 final class EftReaderTest extends TestCase
 {
+    public function testALineOfMoreThanTwoHundredAndFiftyFiveCharactersIsRefused(): void
+    {
+        $this->expectException(InvalidEft::class);
+
+        EftReader::read("[Rifter, Fit A]\n".str_repeat('Damage Control II ', 20));
+    }
+
+    public function testALineOfTwoHundredAndFiftyFiveCharactersIsRead(): void
+    {
+        $name = str_repeat('a', 255);
+
+        $fits = EftReader::read("[Rifter, Fit A]\n".$name);
+
+        self::assertSame($name, $fits[0]->lines[0]->name);
+    }
+
     public function testFitReadsTheHullTheNameTheModulesTheLoadedChargeAndTheDroneButKeepsTheCargoLineAsAQuantity(): void
     {
         $eft = "[Rifter, Fit A]\n200mm AutoCannon I, EMP S\nWarrior I x5\nNanite Repair Paste x100";

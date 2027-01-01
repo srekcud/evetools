@@ -6,6 +6,7 @@ namespace App\Industry\Domain\FleetDoctrine;
 
 final class EftReader
 {
+    private const int MAXIMUM_LINE_LENGTH = 255;
     private const string HEADER_PATTERN = '/^\[([^,\]]+),(.+)\]$/';
     private const string EMPTY_SLOT_PATTERN = '/^\[Empty .+ slot\]$/i';
     private const string OFFLINE_SUFFIX_PATTERN = '/\s*\/OFFLINE$/i';
@@ -34,6 +35,9 @@ final class EftReader
         $blocks = [];
         foreach (preg_split('/\R/', $eft) ?: [] as $rawLine) {
             $line = trim($rawLine);
+            if (\strlen($line) > self::MAXIMUM_LINE_LENGTH) {
+                throw new InvalidEft(\sprintf('A line of the text is longer than %d characters.', self::MAXIMUM_LINE_LENGTH));
+            }
             if (1 === preg_match(self::HEADER_PATTERN, $line)) {
                 $blocks[] = [$line];
                 continue;
