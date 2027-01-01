@@ -10326,6 +10326,7 @@ export type components = {
         IndustryOpportunities: {
             capitalCap: number | null;
             capitalStructureName: string | null;
+            charactersToReconnect: string[];
             freeSlots: {
                 manufacturing: number;
                 reaction: number;
@@ -10345,6 +10346,8 @@ export type components = {
                     name: string | null;
                     skillId: number;
                 }[];
+                ownOnSale: number;
+                ownPlannedUnsold: number;
                 profitPerUnit: number;
                 sellPrice: number;
                 typeId: number;
@@ -10364,6 +10367,7 @@ export type components = {
         "IndustryOpportunities.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
             capitalCap: number | null;
             capitalStructureName: string | null;
+            charactersToReconnect: string[];
             freeSlots: {
                 manufacturing: number;
                 reaction: number;
@@ -10383,6 +10387,8 @@ export type components = {
                     name: string | null;
                     skillId: number;
                 }[];
+                ownOnSale: number;
+                ownPlannedUnsold: number;
                 profitPerUnit: number;
                 sellPrice: number;
                 typeId: number;
