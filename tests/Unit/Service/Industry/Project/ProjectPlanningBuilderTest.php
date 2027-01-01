@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service\Industry\Project;
 
+use App\Industry\Domain\ActivityKind;
+use App\Industry\Domain\HeldSlot;
 use App\Industry\Domain\Multiplier;
 use App\Industry\Domain\Schedule;
 use App\Service\Industry\Project\PlanningCharacter;
@@ -395,6 +397,35 @@ final class ProjectPlanningBuilderTest extends TestCase
         );
     }
 
+    #[Group('issue-2213')]
+    public function testSlotHeldByARunningJobPushesThePlannedAndExpectedEndsToItsEnd(): void
+    {
+        $planning = $this->build(
+            [$this->line('l-new', 3090, 'Damage Control II', baseTimeSeconds: 7200)],
+            [$this->character('Main', [], 1, 0, 0, [new HeldSlot(ActivityKind::Manufacturing, $this->at('00:00:00'), $this->at('10:00:00'))])],
+        );
+
+        self::assertEquals(
+            ['plannedEnd' => $this->at('12:00:00'), 'expectedEnd' => $this->at('12:00:00'), 'delaySeconds' => 0],
+            ['plannedEnd' => $planning->plannedEnd, 'expectedEnd' => $planning->expectedEnd, 'delaySeconds' => $planning->delaySeconds],
+        );
+    }
+
+    #[Group('issue-2213')]
+    public function testSlotHeldByAJobStartedAfterTheAnchorDelaysTheReplanWithoutDelayingThePlan(): void
+    {
+        $planning = $this->build(
+            [$this->line('l-new', 3091, 'Damage Control II', baseTimeSeconds: 7200)],
+            [$this->character('Main', [], 1, 0, 0, [new HeldSlot(ActivityKind::Manufacturing, $this->at('02:00:00'), $this->at('10:00:00'))])],
+            $this->at('03:00:00'),
+        );
+
+        self::assertEquals(
+            ['plannedEnd' => $this->at('02:00:00'), 'expectedEnd' => $this->at('12:00:00'), 'delaySeconds' => 36000],
+            ['plannedEnd' => $planning->plannedEnd, 'expectedEnd' => $planning->expectedEnd, 'delaySeconds' => $planning->delaySeconds],
+        );
+    }
+
     /**
      * @param list<PlanningLine>      $lines
      * @param list<PlanningCharacter> $characters
@@ -444,10 +475,11 @@ final class ProjectPlanningBuilderTest extends TestCase
 
     /**
      * @param array<int, int>|null $skillLevels
+     * @param list<HeldSlot>       $heldSlots
      */
-    private function character(string $name, ?array $skillLevels, ?int $manufacturingSlots = 1, ?int $reactionSlots = 1, ?int $scienceSlots = 1): PlanningCharacter
+    private function character(string $name, ?array $skillLevels, ?int $manufacturingSlots = 1, ?int $reactionSlots = 1, ?int $scienceSlots = 1, array $heldSlots = []): PlanningCharacter
     {
-        return new PlanningCharacter($name, $skillLevels, $manufacturingSlots, $reactionSlots, $scienceSlots);
+        return new PlanningCharacter($name, $skillLevels, $manufacturingSlots, $reactionSlots, $scienceSlots, $heldSlots);
     }
 
     private function linked(string $status, int $runs, string $start, string $end, string $characterName): PlanningLinkedJob
