@@ -41,8 +41,7 @@ final class SourcingValuation
         private readonly ?int $marketSolarSystemId,
         private readonly array $buys,
         private readonly array $markets,
-        private readonly ?SlotHourPricing $slotHourPricing = null,
-        private readonly ?BuildSlotHours $buildSlotHours = null,
+        private readonly ?SlotHourMeasure $slotHours = null,
     ) {
     }
 
@@ -182,9 +181,6 @@ final class SourcingValuation
         $builder = $this->universe->builderByProduct[$typeId] ?? null;
         $inputs = Cost::known(new Isk(0.0));
         $installation = Cost::known(new Isk(0.0));
-        $pricing = $this->slotHourPricing;
-        $durations = $this->buildSlotHours;
-        $slotHours = null === $pricing || null === $durations ? null : 0.0;
         foreach ($this->universe->jobsByProduct[$typeId] as $job) {
             foreach ($job->materials as $materialTypeId => $quantity) {
                 $inputs = $inputs->plus($this->unitCostAt($materialTypeId, $builder)->times($quantity->value));
@@ -192,13 +188,10 @@ final class SourcingValuation
             $recipe = $this->blueprints->recipeFor($job->productTypeId)
                 ?? throw new \LogicException(\sprintf('Job of product %d has no recipe.', $job->productTypeId));
             $installation = $installation->plus($this->installationCosts->installationOf($recipe, $job->runs, $builder));
-            if (null !== $slotHours && null !== $pricing && null !== $durations) {
-                $jobHours = $durations->of($job, $recipe, $builder, $pricing->skills);
-                $slotHours = null === $jobHours ? null : $slotHours + $jobHours;
-            }
         }
         $transport = $this->transportOver($typeId, fn (int $quantity, ?ProductionStructure $station): Cost => $this->moveCostOf($typeId, $quantity, $builder, $station));
         $total = $inputs->plus($installation)->plus($transport);
+        $slotFigure = $this->slotHours?->figureOf($this->universe->jobsByProduct[$typeId], $builder);
 
         return new DeliveredSourcingOption(
             SourcingChoice::Build,
@@ -209,8 +202,8 @@ final class SourcingValuation
             $total->isKnown(),
             null,
             $builder?->id,
-            $slotHours,
-            null === $slotHours || null === $pricing ? null : new Isk($slotHours * $pricing->valuePerHour->amount),
+            $slotFigure?->hours,
+            $slotFigure?->cost,
         );
     }
 

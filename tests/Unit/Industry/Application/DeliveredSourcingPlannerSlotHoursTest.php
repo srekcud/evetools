@@ -12,6 +12,8 @@ use App\Industry\Application\DeliveredSourcingOption;
 use App\Industry\Application\DeliveredSourcingPlanner;
 use App\Industry\Application\FavoriteSystems;
 use App\Industry\Application\PlannedProduction;
+use App\Industry\Application\SlotHourFigure;
+use App\Industry\Application\SlotHourMeasure;
 use App\Industry\Application\SlotHourPricing;
 use App\Industry\Application\SlotHourSkills;
 use App\Industry\Application\SourcingChoice;
@@ -50,6 +52,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SourcingValuation::class)]
 #[CoversClass(SlotHourPricing::class)]
 #[CoversClass(SlotHourSkills::class)]
+#[CoversClass(SlotHourMeasure::class)]
+#[CoversClass(SlotHourFigure::class)]
 final class DeliveredSourcingPlannerSlotHoursTest extends TestCase
 {
     private const int TARGET_PRODUCT = 12005;
@@ -152,6 +156,17 @@ final class DeliveredSourcingPlannerSlotHoursTest extends TestCase
         $build = $this->componentLineOf($result)->option(SourcingChoice::Build);
         self::assertSame(10.0, $build?->slotHours);
         self::assertSame(500_000.0, $build->slotCost?->amount);
+    }
+
+    public function testAJobWithoutRecipeGivesUnknownHoursNeverZero(): void
+    {
+        $measure = new SlotHourMeasure(
+            new SlotHourPricing(new Isk(50_000.0), new SlotHourSkills(0, 0, null)),
+            new BuildSlotHours(new InMemoryRigCategories()),
+            new InMemoryBlueprintCatalog(),
+        );
+
+        self::assertNull($measure->figureOf([$this->job(self::COMPONENT, 10, [])], null));
     }
 
     /**
