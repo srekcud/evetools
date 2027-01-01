@@ -660,6 +660,16 @@ final class DemoSeedCommandTest extends IntegrationTestCase
         }
     }
 
+    #[Group('issue-2219')]
+    public function testEveryOwnerCharacterCarriesTheAllSkillsSynchronisationMarker(): void
+    {
+        $this->seed();
+
+        foreach ($this->demoOwner()->getCharacters() as $character) {
+            self::assertNotNull($character->getAllSkillsSyncedAt(), sprintf('%s has no all skills synchronisation marker', $character->getName()));
+        }
+    }
+
     #[Group('issue-2124')]
     public function testTheInventionSkillsOfTheActiveT2ProductAreKnownForTheMainCharacter(): void
     {

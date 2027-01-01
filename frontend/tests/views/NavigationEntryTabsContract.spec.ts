@@ -112,6 +112,7 @@ describe('navigation entry tabs contract', () => {
       '/industry/production?tab=slots',
       '/industry/production?tab=stockpile',
       '/industry/production?tab=blueprints',
+      '/industry/production?tab=doctrines',
       '/mining/operations?tab=available',
       '/mining/operations?tab=archive',
       '/mining/moons?tab=tax',

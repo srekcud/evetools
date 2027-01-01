@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Unit\Industry\Domain\FleetDoctrine;
+
+use App\Industry\Domain\FleetDoctrine\EftFit;
+use App\Industry\Domain\FleetDoctrine\EftLine;
+use App\Industry\Domain\FleetDoctrine\EftLineKind;
+use App\Industry\Domain\FleetDoctrine\EftReader;
+use App\Industry\Domain\FleetDoctrine\InvalidEft;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(EftReader::class)]
+#[CoversClass(EftFit::class)]
+#[CoversClass(EftLine::class)]
+#[Group('issue-2219')]
+final class EftReaderTest extends TestCase
+{
+    public function testFitReadsTheHullTheNameTheModulesTheLoadedChargeAndTheDroneButKeepsTheCargoLineAsAQuantity(): void
+    {
+        $eft = "[Rifter, Fit A]\n200mm AutoCannon I, EMP S\nWarrior I x5\nNanite Repair Paste x100";
+
+        $fits = EftReader::read($eft);
+
+        self::assertCount(1, $fits);
+        self::assertSame(['Rifter', 'Fit A', $eft], [$fits[0]->hullName, $fits[0]->name, $fits[0]->text]);
+        self::assertEquals(
+            [
+                new EftLine('200mm AutoCannon I', EftLineKind::Module),
+                new EftLine('EMP S', EftLineKind::Charge),
+                new EftLine('Warrior I', EftLineKind::Quantity),
+                new EftLine('Nanite Repair Paste', EftLineKind::Quantity),
+            ],
+            $fits[0]->lines,
+        );
+    }
+
+    public function testFitNameWithCommasIsCutAtTheFirstComma(): void
+    {
+        $fits = EftReader::read("[Rifter, Fit A, v2]\nDamage Control II");
+
+        self::assertSame(['Rifter', 'Fit A, v2'], [$fits[0]->hullName, $fits[0]->name]);
+    }
+
+    public function testPasteWithTwoHeadersGivesTwoFitsEachWithItsOwnTextAndLines(): void
+    {
+        $first = "[Rifter, Fit A]\n200mm AutoCannon I, EMP S";
+        $second = "[Merlin, Fit B]\nSmall Shield Extender II\nHobgoblin I x2";
+
+        $fits = EftReader::read($first."\n\n".$second);
+
+        self::assertCount(2, $fits);
+        self::assertSame([$first, $second], [$fits[0]->text, $fits[1]->text]);
+        self::assertSame(['Merlin', 'Fit B'], [$fits[1]->hullName, $fits[1]->name]);
+        self::assertEquals(
+            [new EftLine('Small Shield Extender II', EftLineKind::Module), new EftLine('Hobgoblin I', EftLineKind::Quantity)],
+            $fits[1]->lines,
+        );
+    }
+
+    public function testOfflineSuffixIsRemovedBeforeTheChargeIsSplitOff(): void
+    {
+        $fits = EftReader::read("[Rifter, Fit A]\nDamage Control II /OFFLINE\n200mm AutoCannon I, EMP S /OFFLINE");
+
+        self::assertEquals(
+            [
+                new EftLine('Damage Control II', EftLineKind::Module),
+                new EftLine('200mm AutoCannon I', EftLineKind::Module),
+                new EftLine('EMP S', EftLineKind::Charge),
+            ],
+            $fits[0]->lines,
+        );
+    }
+
+    public function testBlankLinesAndEmptySlotMarkersAreIgnoredAndTheSpacesOfANameAreNormalised(): void
+    {
+        $fits = EftReader::read("[Rifter, Fit A]\n\n[Empty High slot]\n  200mm   AutoCannon I ,  EMP   S \n[Empty Low slot]\n\nWarrior   I   x5\n");
+
+        self::assertEquals(
+            [
+                new EftLine('200mm AutoCannon I', EftLineKind::Module),
+                new EftLine('EMP S', EftLineKind::Charge),
+                new EftLine('Warrior I', EftLineKind::Quantity),
+            ],
+            $fits[0]->lines,
+        );
+    }
+
+    public function testEmptySlotMarkerIsNotAFitHeader(): void
+    {
+        $fits = EftReader::read("[Rifter, Fit A]\n[Empty High slot]\nDamage Control II");
+
+        self::assertCount(1, $fits);
+    }
+
+    public function testTextWithoutAHeaderIsRefused(): void
+    {
+        $this->expectException(InvalidEft::class);
+
+        EftReader::read("200mm AutoCannon I, EMP S\nWarrior I x5");
+    }
+
+    public function testEmptyTextIsRefused(): void
+    {
+        $this->expectException(InvalidEft::class);
+
+        EftReader::read('');
+    }
+
+    public function testTextBeforeTheFirstHeaderIsRefused(): void
+    {
+        $this->expectException(InvalidEft::class);
+
+        EftReader::read("Warrior I x5\n[Rifter, Fit A]\nDamage Control II");
+    }
+}
