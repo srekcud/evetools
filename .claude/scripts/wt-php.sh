@@ -75,6 +75,8 @@ run_args=(
   -e MESSENGER_TRANSPORT_DSN=in-memory://
   -e LOCK_DSN=flock
   -v "$worktree":/app -v "$vendor_dir":/app/vendor:ro -w /app
+  -v "$main_repo/.git":"$main_repo/.git":ro
+  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*'
   --entrypoint php
 )
 
