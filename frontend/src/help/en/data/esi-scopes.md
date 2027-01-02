@@ -37,3 +37,4 @@ This table is generated from the code by `app:help:generate-tables`: do not edit
 | `esi-characters.read_standings.v1` | Character standings, for sales tax and brokerage fees. |
 | `esi-corporations.read_contacts.v1` | Corporation contacts, to show the standing of a pilot (red, neutral or blue) in Intel. |
 | `esi-alliances.read_contacts.v1` | Alliance contacts, to show the standing of a pilot (red, neutral or blue) in Intel. |
+| `esi-fittings.read_fittings.v1` | Saved fits of your characters, to import them into a fleet doctrine (Doctrines tab), read on demand. |

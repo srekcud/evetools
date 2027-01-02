@@ -118,6 +118,16 @@ final class HelpDescriptionsTest extends TestCase
         self::assertMatchesRegularExpression('/advance|avance/', $description);
     }
 
+    #[Group('issue-2219')]
+    #[DataProvider('languages')]
+    public function testTheFittingsScopeIsDescribedAsTheImportOfSavedFitsIntoADoctrine(string $language): void
+    {
+        $usage = (new HelpDescriptions())->scopeUsage('esi-fittings.read_fittings.v1', $language);
+
+        self::assertStringContainsStringIgnoringCase('fit', $usage);
+        self::assertStringContainsStringIgnoringCase('doctrine', $usage);
+    }
+
     public function testNoDescriptionIsLeftForAScopeThatIsNoLongerRequired(): void
     {
         $required = AuthenticationService::getRequiredScopes();

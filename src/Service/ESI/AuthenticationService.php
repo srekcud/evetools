@@ -80,6 +80,8 @@ class AuthenticationService
 
         'esi-corporations.read_contacts.v1',
         'esi-alliances.read_contacts.v1',
+
+        EveConstants::CHARACTER_FITTINGS_SCOPE,
     ];
 
     /**
