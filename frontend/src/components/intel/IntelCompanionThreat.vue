@@ -2,9 +2,11 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IntelCompanionCleared from '@/components/intel/IntelCompanionCleared.vue'
+import IntelDangerScore from '@/components/intel/IntelDangerScore.vue'
 import { BUTTON_ACCENT_CLASS, BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS } from '@/components/intel/intelStyles'
 import { useThreatBlindMessage } from '@/composables/useThreatBlindMessage'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
+import type { PilotSummary } from '@/intel/pilotDanger'
 import { formatReportAge, reportAgeSeconds } from '@/intel/reportAge'
 import type { ThreatBlindReason } from '@/intel/threatBlind'
 import type { NearestThreat } from '@/intel/threats'
@@ -12,11 +14,12 @@ import type { NearestThreat } from '@/intel/threats'
 const props = withDefaults(defineProps<{
   threat: NearestThreat | null
   clearedThreat?: ChannelReport | null
+  topDanger?: PilotSummary | null
   nowMs: number
   feedback: string | null
   blindReason?: ThreatBlindReason | null
   errorCause?: string | null
-}>(), { clearedThreat: null, blindReason: null, errorCause: null })
+}>(), { clearedThreat: null, topDanger: null, blindReason: null, errorCause: null })
 
 const emit = defineEmits<{ route: [solarSystemId: number, solarSystemName: string]; 'open-sources': [] }>()
 
@@ -60,13 +63,16 @@ const details = computed(() => {
         <span class="block truncate text-xs text-red-300" :title="details">{{ details }}</span>
         <IntelCompanionCleared v-if="clearedThreat !== null" :report="clearedThreat" :now-ms="nowMs" class="block text-xs text-emerald-300" />
       </div>
-      <button
-        type="button"
-        :class="[BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS]"
-        :title="t('intelCompanion.threat.routeTitle', { system: threat.report.system.name })"
-        data-testid="intel-companion-route"
-        @click="emit('route', threat.report.system.id, threat.report.system.name)"
-      >{{ t('intelCompanion.threat.route') }}</button>
+      <div class="flex flex-col items-end gap-1.5">
+        <IntelDangerScore v-if="topDanger !== null" :danger="topDanger" level :title="t('intelCompanion.bar.dangerTitle')" />
+        <button
+          type="button"
+          :class="[BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS]"
+          :title="t('intelCompanion.threat.routeTitle', { system: threat.report.system.name })"
+          data-testid="intel-companion-route"
+          @click="emit('route', threat.report.system.id, threat.report.system.name)"
+        >{{ t('intelCompanion.threat.route') }}</button>
+      </div>
     </div>
     <div
       v-else-if="blindMessage !== null"
