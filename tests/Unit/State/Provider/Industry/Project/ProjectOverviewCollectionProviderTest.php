@@ -55,6 +55,7 @@ final class ProjectOverviewCollectionProviderTest extends TestCase
     private array $quantitiesReadFor = [];
     private ?array $quantities = null;
     private array $actionCounts = [];
+    private array $actionCollectionLoads = [];
 
     protected function setUp(): void
     {
@@ -78,6 +79,18 @@ final class ProjectOverviewCollectionProviderTest extends TestCase
     public function testPilotWithoutProjectGetsAnEmptyOverview(): void
     {
         self::assertSame([], $this->provider($this->viewer, [])->provide(new GetCollection(uriTemplate: self::URI)));
+    }
+
+    #[Group('issue-1983')]
+    public function testActionCollectionsOfEveryProjectAreLoadedTogetherBeforeTheFirstCount(): void
+    {
+        $hecateBatch = $this->workshopProject('Hecate batch', ProjectStatus::InProgress, $this->viewer);
+        $this->membershipOf($this->ishtarBatch, $this->viewer, ParticipantRole::Owner, ParticipantStatus::Accepted);
+        $this->membershipOf($hecateBatch, $this->viewer, ParticipantRole::Owner, ParticipantStatus::Accepted);
+
+        $this->provider($this->viewer, [$this->ishtarBatch, $hecateBatch])->provide(new GetCollection(uriTemplate: self::URI));
+
+        self::assertSame(['Ishtar batch', 'Hecate batch'], $this->actionCollectionLoads[0]);
     }
 
     public function testRoleOwnerAndTeamOfAProjectOwnedByAnotherPilot(): void
@@ -260,6 +273,11 @@ final class ProjectOverviewCollectionProviderTest extends TestCase
                 }
 
                 return $memberships;
+            },
+        );
+        $memberRepository->method('loadActionCollections')->willReturnCallback(
+            function (array $requested): void {
+                $this->actionCollectionLoads[] = array_map(static fn (IndustryProject $project): ?string => $project->getName(), $requested);
             },
         );
         $memberRepository->method('findAcceptedGroupedByProject')->willReturnCallback(
