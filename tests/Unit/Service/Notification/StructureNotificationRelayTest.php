@@ -48,6 +48,7 @@ final class StructureNotificationRelayTest extends TestCase
 {
     private const int CORPORATION_ID = 98_211_001;
     private const int OTHER_CORPORATION_ID = 98_211_002;
+    private const int NPC_CORPORATION_ID = 1_000_035;
     private const int DODIXIE_ID = 30_002_659;
     private const string DODIXIE_NAME = 'Dodixie';
     private const int ASTRAHUS_TYPE_ID = 35_832;
@@ -609,6 +610,44 @@ final class StructureNotificationRelayTest extends TestCase
         $this->relay->relayUser($user);
 
         self::assertCount(1, $this->timers());
+    }
+
+    public function testReinforcementReadByACharacterOfAnNpcCorporationIsAlertedButCreatesNoTimer(): void
+    {
+        $user = $this->user();
+        $character = $this->characterOf($user, self::NPC_CORPORATION_ID);
+        $this->esiByEveCharacterId[$character->getEveCharacterId()] = [
+            $this->notification(1_729_212_011, 'StructureLostShields', $this->reinforcementText(self::TWO_DAYS_TIME_LEFT), self::RECENT),
+        ];
+
+        $report = $this->relay->relayUser($user);
+
+        self::assertSame([1, 0], [$report->relayed, $report->timers]);
+        self::assertSame([], $this->timers());
+    }
+
+    public static function outOfRangeColumnValues(): iterable
+    {
+        yield 'solar system beyond int4' => ["solarsystemID: 2147483648\nstructureTypeID: 35832\nstructureID: 1035000000101\n", null, 35_832];
+        yield 'structure type beyond int4' => ["solarsystemID: 30002659\nstructureTypeID: 2147483648\nstructureID: 1035000000101\n", 30_002_659, null];
+        yield 'structure type zero' => ["solarsystemID: 30002659\nstructureTypeID: 0\nstructureID: 1035000000101\n", 30_002_659, null];
+        yield 'largest int4 solar system' => ["solarsystemID: 2147483647\nstructureTypeID: 35832\nstructureID: 1035000000101\n", 2_147_483_647, 35_832];
+    }
+
+    #[DataProvider('outOfRangeColumnValues')]
+    public function testSolarSystemOrTypeOutsideTheIntegerColumnRangeIsReadAsMissingInTheTimer(string $text, ?int $expectedSolarSystemId, ?int $expectedStructureTypeId): void
+    {
+        $user = $this->user();
+        $character = $this->characterOf($user, self::CORPORATION_ID);
+        $this->esiByEveCharacterId[$character->getEveCharacterId()] = [
+            $this->notification(1_729_212_012, 'StructureLostShields', $text . "timeLeft: 1728000000000\n", self::RECENT),
+        ];
+
+        $this->relay->relayUser($user);
+
+        $timers = $this->timers();
+        self::assertCount(1, $timers);
+        self::assertSame([$expectedSolarSystemId, $expectedStructureTypeId], [$timers[0]->getSolarSystemId(), $timers[0]->getStructureTypeId()]);
     }
 
     private function reinforcementText(int $timeLeft): string

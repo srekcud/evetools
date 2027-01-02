@@ -31,6 +31,7 @@ class StructureNotificationRelay
     private const int SHOW_INFO_STRUCTURE_ID_INDEX = 2;
     private const int TIME_LEFT_UNITS_PER_SECOND = 10_000_000;
     private const int MAX_TIMER_SECONDS = 2_592_000;
+    private const int MAX_INTEGER_COLUMN_VALUE = 2_147_483_647;
 
     public function __construct(
         private readonly CharacterNotificationsService $notificationsService,
@@ -141,7 +142,7 @@ class StructureNotificationRelay
     private function recordTimer(StructureNotificationType $type, Character $character, CharacterNotification $notification, \DateTimeImmutable $notifiedAt, array $details): bool
     {
         $kind = StructureTimerKind::fromNotificationType($type);
-        if ($kind === null) {
+        if ($kind === null || !$character->isInPlayerCorporation()) {
             return false;
         }
 
@@ -192,8 +193,8 @@ class StructureNotificationRelay
             return null;
         }
 
-        $solarSystemId = $this->integerOrNull($payload['solarsystemID'] ?? null);
-        $structureTypeId = $this->integerOrNull($payload['structureTypeID'] ?? null);
+        $solarSystemId = $this->columnIntegerOrNull($payload['solarsystemID'] ?? null);
+        $structureTypeId = $this->columnIntegerOrNull($payload['structureTypeID'] ?? null);
         if ($solarSystemId === null && $structureTypeId === null) {
             return null;
         }
@@ -211,6 +212,13 @@ class StructureNotificationRelay
     private function integerOrNull(mixed $value): ?int
     {
         return \is_int($value) ? $value : null;
+    }
+
+    private function columnIntegerOrNull(mixed $value): ?int
+    {
+        $integer = $this->integerOrNull($value);
+
+        return $integer !== null && $integer >= 1 && $integer <= self::MAX_INTEGER_COLUMN_VALUE ? $integer : null;
     }
 
     private function describe(?int $structureTypeId, ?int $solarSystemId): string
