@@ -73,9 +73,21 @@ final class RelayedIntelReportInputPilotShipsTest extends TestCase
 
     public function testTheBoundsOfThePairingAreAccepted(): void
     {
-        $pairing = array_fill(0, 20, ['pilot' => str_repeat('p', 100), 'ships' => array_fill(0, 20, str_repeat('s', 100))]);
+        $pairing = array_fill(0, 20, ['pilot' => str_repeat('p', 100), 'ships' => [str_repeat('s', 100)]]);
+        $twentyShipsOfOnePilot = [['pilot' => 'Dras Okoye', 'ships' => array_fill(0, 20, str_repeat('s', 100))]];
 
         self::assertCount(0, $this->validator->validate(RelayedIntelReportInput::fromArray($this->report(['pilotShips' => $pairing]))));
+        self::assertCount(0, $this->validator->validate(RelayedIntelReportInput::fromArray($this->report(['pilotShips' => $twentyShipsOfOnePilot]))));
+    }
+
+    public function testMoreThanTwentyPairedShipsInAReportAreRejectedOnThePilotShipsPath(): void
+    {
+        $pairing = [['pilot' => 'Dras Okoye', 'ships' => array_fill(0, 11, 'Loki')], ['pilot' => 'Ilsa Verhoeven', 'ships' => array_fill(0, 10, 'Sabre')]];
+
+        $violations = $this->validator->validate(RelayedIntelReportInput::fromArray($this->report(['pilotShips' => $pairing])));
+
+        self::assertCount(1, $violations);
+        self::assertSame('pilotShips', $violations[0]->getPropertyPath());
     }
 
     /**

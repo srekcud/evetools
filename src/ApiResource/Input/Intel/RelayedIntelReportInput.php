@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ApiResource\Input\Intel;
 
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 class RelayedIntelReportInput
 {
@@ -104,6 +105,28 @@ class RelayedIntelReportInput
         new Assert\Type('int'),
     ])]
     public mixed $at = null;
+
+    #[Assert\Callback]
+    public function validatePairedShipCount(ExecutionContextInterface $context): void
+    {
+        if (!\is_array($this->pilotShips)) {
+            return;
+        }
+
+        $pairedShipCount = 0;
+        foreach ($this->pilotShips as $pair) {
+            if (\is_array($pair) && \is_array($pair['ships'] ?? null)) {
+                $pairedShipCount += \count($pair['ships']);
+            }
+        }
+
+        if ($pairedShipCount > self::MAXIMUM_NAMES) {
+            $context->buildViolation('A report pairs at most {{ limit }} ships with its pilots.')
+                ->setParameter('{{ limit }}', (string) self::MAXIMUM_NAMES)
+                ->atPath('pilotShips')
+                ->addViolation();
+        }
+    }
 
     /** @param array<array-key, mixed> $values */
     public static function fromArray(array $values): self
