@@ -4604,6 +4604,76 @@
                 }
             }
         },
+        "/api/industry/character-fittings": {
+            "get": {
+                "operationId": "api_industrycharacter-fittings_get",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "CharacterFittings resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CharacterFittings.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CharacterFittings"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Read the fittings saved in game by my characters",
+                "description": "Reads the saved fittings of each character of the user that granted the fittings scope and gives each of them as an EFT text. A character that could not be read says why instead of listing no fitting",
+                "parameters": []
+            }
+        },
         "/api/industry/doctrine-losses": {
             "get": {
                 "operationId": "api_industrydoctrine-losses_get",
@@ -47375,6 +47445,175 @@
                     }
                 ],
                 "description": "Character assets inventory"
+            },
+            "CharacterFittings": {
+                "type": "object",
+                "description": "The fittings saved in game by each character of the user, as EFT texts ready to be pasted into a fleet doctrine",
+                "required": [
+                    "id",
+                    "characters"
+                ],
+                "properties": {
+                    "id": {
+                        "default": "me",
+                        "type": "string"
+                    },
+                    "characters": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "characterId",
+                                "characterName",
+                                "status",
+                                "fittings"
+                            ],
+                            "properties": {
+                                "characterId": {
+                                    "type": "integer"
+                                },
+                                "characterName": {
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "read",
+                                        "missing_token",
+                                        "authentication_required",
+                                        "missing_scope",
+                                        "esi_rate_limited",
+                                        "esi_unavailable",
+                                        "esi_error",
+                                        "sync_failed"
+                                    ]
+                                },
+                                "fittings": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "fittingId",
+                                            "name",
+                                            "hullTypeId",
+                                            "hullName",
+                                            "itemCount",
+                                            "eft"
+                                        ],
+                                        "properties": {
+                                            "fittingId": {
+                                                "type": "integer"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "hullTypeId": {
+                                                "type": "integer"
+                                            },
+                                            "hullName": {
+                                                "type": "string"
+                                            },
+                                            "itemCount": {
+                                                "type": "integer"
+                                            },
+                                            "eft": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "CharacterFittings.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "id",
+                            "characters"
+                        ],
+                        "properties": {
+                            "id": {
+                                "default": "me",
+                                "type": "string"
+                            },
+                            "characters": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "characterId",
+                                        "characterName",
+                                        "status",
+                                        "fittings"
+                                    ],
+                                    "properties": {
+                                        "characterId": {
+                                            "type": "integer"
+                                        },
+                                        "characterName": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "read",
+                                                "missing_token",
+                                                "authentication_required",
+                                                "missing_scope",
+                                                "esi_rate_limited",
+                                                "esi_unavailable",
+                                                "esi_error",
+                                                "sync_failed"
+                                            ]
+                                        },
+                                        "fittings": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "fittingId",
+                                                    "name",
+                                                    "hullTypeId",
+                                                    "hullName",
+                                                    "itemCount",
+                                                    "eft"
+                                                ],
+                                                "properties": {
+                                                    "fittingId": {
+                                                        "type": "integer"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "hullTypeId": {
+                                                        "type": "integer"
+                                                    },
+                                                    "hullName": {
+                                                        "type": "string"
+                                                    },
+                                                    "itemCount": {
+                                                        "type": "integer"
+                                                    },
+                                                    "eft": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "description": "The fittings saved in game by each character of the user, as EFT texts ready to be pasted into a fleet doctrine"
             },
             "CharacterLocation": {
                 "type": "object",

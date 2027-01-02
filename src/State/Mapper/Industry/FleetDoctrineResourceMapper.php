@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\State\Mapper\Industry;
 
+use App\ApiResource\Industry\Doctrine\CharacterFittingsResource;
 use App\ApiResource\Industry\Doctrine\FleetDoctrineCorporationResource;
 use App\ApiResource\Industry\Doctrine\FleetDoctrineFitResource;
 use App\ApiResource\Industry\Doctrine\FleetDoctrineResource;
 use App\ApiResource\Industry\Doctrine\FleetDoctrineSummaryResource;
 use App\Entity\FleetDoctrine;
 use App\Entity\FleetDoctrineFit;
+use App\Service\Industry\Doctrine\CharacterFittingsReport;
 use App\Service\Industry\Doctrine\CorporationBoard;
 use App\Service\Industry\Doctrine\FitReport;
 
@@ -102,6 +104,25 @@ final readonly class FleetDoctrineResourceMapper
                 ),
             ],
             $boards,
+        );
+
+        return $resource;
+    }
+
+    /**
+     * @param list<CharacterFittingsReport> $reports
+     */
+    public function characterFittingsOf(array $reports): CharacterFittingsResource
+    {
+        $resource = new CharacterFittingsResource();
+        $resource->characters = array_map(
+            static fn (CharacterFittingsReport $report): array => [
+                'characterId' => $report->characterId,
+                'characterName' => $report->characterName,
+                'status' => $report->status,
+                'fittings' => $report->fittings,
+            ],
+            $reports,
         );
 
         return $resource;

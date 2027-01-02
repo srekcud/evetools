@@ -52,7 +52,7 @@ Un joueur vérifie à la main quels personnages peuvent voler les fits d'une doc
 
 - Routes sous `/api/industry/doctrines`, `security: is_granted('ROLE_USER')`. Chaque lecture et écriture filtre sur `owner = utilisateur courant` : la doctrine d'un autre, ou inconnue, rend 404 (pas 403, pas de fuite d'existence).
 - Les pilotes sont lus par `User::getCharacters()` du propriétaire ; les compétences viennent du cache (`cachedAt` non exposé dans ce lot), rien n'appelle l'ESI.
-- Aucune donnée d'un autre utilisateur ni de la corporation n'est exposée. Pas de nouveau scope ESI.
+- Aucune donnée d'un autre utilisateur ni de la corporation n'est exposée. Les fits lus en jeu (lot B) demandent un nouveau scope.
 
 ## Périmètre
 
@@ -66,7 +66,7 @@ Front : onglet « Doctrines » de `Industry.vue` (`DoctrinesTab.vue`, store `sto
 
 ## Hors périmètre
 
-- Doctrine partagée à la corporation et pilotes des autres utilisateurs (consentement à trancher, voir Décisions) ; fits sauvegardés en jeu (`esi-fittings.read_fittings.v1`, nouveau scope) ; simulateur de fit ; implants ; cible de Stockpile et coût de fabrication du stock de doctrine ; édition du nom ou du texte d'un fit (on supprime et on recolle) ; plan de compétences vers une cible.
+- Doctrine partagée à la corporation et pilotes des autres utilisateurs (consentement à trancher, voir Décisions) ; simulateur de fit ; implants ; cible de Stockpile et coût de fabrication du stock de doctrine ; édition du nom ou du texte d'un fit (on supprime et on recolle) ; plan de compétences vers une cible.
 
 ## Glossaire ajouté
 
@@ -79,3 +79,26 @@ Front : onglet « Doctrines » de `Industry.vue` (`DoctrinesTab.vue`, store `sto
 3. Les lignes `xN` de soute ne sont pas des exigences (munitions, paste) ; seules les charges chargées dans un module, les drones et les chasseurs comptent.
 4. Limites fixées en constantes : 50 doctrines, 30 fits, 20 000 caractères, nom de 80 caractères.
 5. Issue traitée en partie : pas de `Closes`, commentaire sur l'issue (doctrine corporation, Stockpile).
+
+## Lot B — fits sauvegardés lus en jeu (décision de Sylvain du 2027-01-01)
+
+Importer dans une doctrine les fits sauvegardés d'un personnage, par la même chaîne que les fits collés.
+
+11. **Scope** : `esi-fittings.read_fittings.v1` (`GET /characters/{character_id}/fittings`, spécification OpenAPI de l'ESI), constante `EveConstants::CHARACTER_FITTINGS_SCOPE`, ajoutée à `AuthenticationService::REQUIRED_SCOPES` (34 scopes), à la table d'aide (`HelpDescriptions`, FR et EN), au compte de `CLAUDE.md` et des pages d'aide. Les personnages déjà connectés n'ont pas le scope : ils le reçoivent à leur prochaine autorisation.
+12. **Lecture à la demande, sans stockage ni migration** : `GET /industry/character-fittings` lit, pour chaque personnage de l'utilisateur, ses fits sauvegardés. Rien n'est écrit ; le cache est celui de l'ESI.
+13. **État par personnage, jamais une liste vide pour un échec** : `status` reprend `CharacterSyncFailureReason` : `read`, `missing_token` (aucun jeton), `authentication_required` (autorisation invalide), `missing_scope` (jeton sans le scope), `esi_rate_limited`, `esi_unavailable`, `esi_error`. Hors `read`, `fittings` est vide et le front dit pourquoi (reconnexion du personnage pour `missing_scope` et `authentication_required`). Un personnage `read` sans fit sauvegardé a une liste vide : c'est un vrai « aucun fit ». Un échec ESI d'un personnage n'empêche pas la lecture des autres.
+14. **Même chaîne que l'EFT collé** : chaque fit lu porte `eft`, le texte EFT que `CharacterFittingEft` construit depuis les objets du fit. Le front colle les `eft` choisis dans `POST /industry/doctrines` ou `POST /industry/doctrines/{id}/fits` : résolution des types (`FleetDoctrineFits`), exigences, verdicts, limites (30 fits, 20 000 caractères) et 422 sont ceux du collage. Aucune écriture nouvelle.
+15. **Construction du texte EFT** : en-tête `[Coque, Nom]` ; blocs séparés par une ligne vide, dans l'ordre `LoSlot`, `MedSlot`, `HiSlot`, `RigSlot`, `SubSystemSlot`, `ServiceSlot` (index croissant), puis `DroneBay` et `FighterBay` (`Nom xN`), puis `Cargo` (`Nom xN`, non exigence pour un non-drone, règle 3). Un objet de catégorie charge (8) dans un emplacement se joint au module du même emplacement (`Module, Charge`) ; sans module au même emplacement il est écarté (pas une exigence de pilotage). Un objet de drapeau `Invalid` compte comme module (exigence conservée). Un type absent du SDE s'écrit `Type #<id>` : il sort en `unresolvedNames` (verdict `unknown`), une coque absente donne le 422 de la règle 4.
+16. **Forme de `GET /industry/character-fittings`** : `{id: "me", characters: [{characterId, characterName, status, fittings: [{fittingId, name, hullTypeId, hullName, itemCount, eft}]}]}` ; personnages triés par nom, fits par nom ; `hullName` de repli `Type #<id>`.
+17. **Accès** : `ROLE_USER`, les personnages de l'utilisateur courant seulement. Une ligne ESI incomplète (champ absent ou mal typé, flag hors énumération) lève une `EsiApiException` 502 comme `CharacterOrdersService` : ce personnage sort en `esi_unavailable`, jamais avec un fit inventé.
+
+| Cas | Sortie |
+|---|---|
+| Jeton sans `esi-fittings.read_fittings.v1` | `status: missing_scope`, `fittings: []`, aucun appel ESI |
+| Autorisation invalide | `authentication_required`, aucun appel ESI |
+| ESI répond 503 pour A, 200 pour B | A `esi_unavailable`, B `read` avec ses fits |
+| Fit : Rifter, `LoSlot0` Damage Control II, `HiSlot0` 200mm AutoCannon I + EMP S, `DroneBay` Warrior I x5, `Cargo` Nanite Repair Paste x100 | texte EFT lisible par `EftReader` : la pâte ignorée, EMP S chargée dans le canon |
+| Type 999999 absent du SDE dans un emplacement | ligne `Type #999999`, `unresolvedNames` non vide après collage |
+
+Décisions du lot B (sur la recommandation) : (a) texte EFT généré plutôt qu'écriture directe des entrées, pour que stock à produire, pertes et verdicts restent lus depuis `eft` ; (b) pas de synchronisation planifiée ni de table : un fit de jeu change souvent et l'import est un geste ponctuel ; (c) pas de lien entre une doctrine et le fit de jeu d'origine : réimporter crée un nouveau fit ; (d) l'ESI ne donne pas la charge chargée de façon documentée : la règle de l'emplacement de la règle 15 est une hypothèse de lecture, testée sur des fits réels au premier usage (action de Sylvain au journal).
+
