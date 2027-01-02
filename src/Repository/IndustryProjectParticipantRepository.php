@@ -306,13 +306,25 @@ class IndustryProjectParticipantRepository extends ServiceEntityRepository
      */
     private function loadProjectCollection(array $projects, string $collection): void
     {
+        $unread = array_values(array_filter($projects, fn (IndustryProject $project): bool => !$this->isProjectCollectionInitialized($project, $collection)));
+        if ([] === $unread) {
+            return;
+        }
+
         $this->getEntityManager()->createQueryBuilder()
             ->select('p', 'c')
             ->from(IndustryProject::class, 'p')
             ->leftJoin('p.'.$collection, 'c')
             ->andWhere('p IN (:projects)')
-            ->setParameter('projects', $projects)
+            ->setParameter('projects', $unread)
             ->getQuery()
             ->getResult();
+    }
+
+    private function isProjectCollectionInitialized(IndustryProject $project, string $collection): bool
+    {
+        $value = $this->getEntityManager()->getClassMetadata(IndustryProject::class)->getFieldValue($project, $collection);
+
+        return !$value instanceof PersistentCollection || $value->isInitialized();
     }
 }
