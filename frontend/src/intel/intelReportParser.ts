@@ -2,7 +2,7 @@ export type SolarSystemRef = { id: number; name: string }
 
 export type SystemLookup = { find: (token: string) => SolarSystemRef | null }
 
-export type ShipLookup = { isShip: (word: string) => boolean }
+export type ShipLookup = { isShip: (phrase: string) => boolean; maxWords: number }
 
 export type IntelReportStatus = 'hostile' | 'clear'
 
@@ -77,6 +77,18 @@ function distinctShips(ships: string[]): string[] {
   })
 }
 
+function shipWordCountAt(words: Word[], start: number, systemIndex: number, ships: ShipLookup): number {
+  const longestPossible = Math.min(ships.maxWords, words.length - start)
+  for (let wordCount = longestPossible; wordCount >= 1; wordCount--) {
+    const span = words.slice(start, start + wordCount)
+    const crossesSystem = systemIndex >= start && systemIndex < start + wordCount
+    const crossesSegment = span.slice(0, -1).some(word => word.endsSegment)
+    if (crossesSystem || crossesSegment) continue
+    if (ships.isShip(span.map(word => word.value).join(' '))) return wordCount
+  }
+  return 0
+}
+
 function findSystemWord(words: Word[], systems: SystemLookup): { index: number; system: SolarSystemRef } | null {
   for (let index = 0; index < words.length; index++) {
     const system = systems.find(words[index].value.replace(SURROUNDING_PUNCTUATION_PATTERN, ''))
@@ -106,6 +118,7 @@ export function parseIntelText(text: string, systems: SystemLookup, ships?: Ship
     const word = words[index]
     const lowerCased = word.value.toLowerCase()
     const extra = EXTRA_COUNT_PATTERN.exec(word.value)
+    const shipWordCount = ships === undefined ? 0 : shipWordCountAt(words, index, systemWord.index, ships)
     if (index === systemWord.index) {
       closeRun()
     } else if (CLEAR_KEYWORDS.has(lowerCased)) {
@@ -117,8 +130,9 @@ export function parseIntelText(text: string, systems: SystemLookup, ships?: Ship
     } else if (ISOLATED_COUNT_PATTERN.test(word.value) && Number(word.value) >= MIN_ISOLATED_COUNT) {
       isolatedCount = Number(word.value)
       closeRun()
-    } else if (ships !== undefined && ships.isShip(word.value)) {
-      foundShips.push(word.value)
+    } else if (shipWordCount > 0) {
+      foundShips.push(words.slice(index, index + shipWordCount).map(shipWord => shipWord.value).join(' '))
+      index += shipWordCount - 1
       closeRun()
     } else if (
       NOISE_WORDS.has(lowerCased) ||
