@@ -21,6 +21,10 @@ final class ProjectOverviewQueryCountApiTest extends WebTestCase
     private const string OVERVIEW_URI = '/api/industry/projects/overview';
     private const string JOB_MATCHES_TABLE_PATTERN = '/industry_project_job_matches/';
     private const string BOM_LINE_MARKS_TABLE_PATTERN = '/industry_project_bom_line_marks/';
+    private const string OWNER_STRUCTURE_CONFIGURATIONS_PATTERN = '/FROM industry_structure_configs \\w+ WHERE .* ORDER BY \\w+\\.is_default DESC/';
+    private const string SALES_TABLE_PATTERN = '/FROM industry_projects \\w+ LEFT JOIN industry_project_sales /';
+    private const string CONTRIBUTIONS_TABLE_PATTERN = '/FROM industry_projects \\w+ LEFT JOIN industry_project_contributions /';
+    private const string PURCHASES_TABLE_PATTERN = '/LEFT JOIN industry_project_purchases /';
     private const int EXTRA_PROJECTS = 3;
     private const int EXTRA_JOB_LINES_PER_PROJECT = 40;
     private const int FIRST_EXTRA_JOB_TYPE_ID = 60_000;
@@ -53,6 +57,24 @@ final class ProjectOverviewQueryCountApiTest extends WebTestCase
 
         self::assertCount(1, $this->queriesMatching($queries, self::JOB_MATCHES_TABLE_PATTERN));
         self::assertCount(1, $this->queriesMatching($queries, self::BOM_LINE_MARKS_TABLE_PATTERN));
+    }
+
+    #[Group('issue-1983')]
+    public function testOverviewReadsTheStructureConfigurationsOfTheOwnerOnceWhateverItsProjectCount(): void
+    {
+        $queries = $this->overviewQueries();
+
+        self::assertCount(1, $this->queriesMatching($queries, self::OWNER_STRUCTURE_CONFIGURATIONS_PATTERN));
+    }
+
+    #[Group('issue-1983')]
+    public function testOverviewLoadsTheSalesContributionsAndPurchasesOncePerCollectionWhateverTheProjectCount(): void
+    {
+        $queries = $this->overviewQueries();
+
+        self::assertCount(1, $this->queriesMatching($queries, self::SALES_TABLE_PATTERN));
+        self::assertCount(1, $this->queriesMatching($queries, self::CONTRIBUTIONS_TABLE_PATTERN));
+        self::assertCount(1, $this->queriesMatching($queries, self::PURCHASES_TABLE_PATTERN));
     }
 
     private function addExtraProjectsOwnedWithAcceptedMember(): void

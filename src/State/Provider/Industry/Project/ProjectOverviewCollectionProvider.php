@@ -57,6 +57,10 @@ final readonly class ProjectOverviewCollectionProvider implements ProviderInterf
             $memberships,
         ));
         $this->memberRepository->loadBomLineCollections($projects);
+        $this->memberRepository->loadActionCollections(array_values(array_filter(
+            $projects,
+            static fn (IndustryProject $project): bool => ProjectStatus::Completed !== $project->getStatus(),
+        )));
         $participantsByProject = $this->memberRepository->findAcceptedGroupedByProject($projects);
 
         $overviews = [];
