@@ -101,7 +101,7 @@ describe('intel companion footer notice', () => {
     expect(notice.text()).toBe(text)
     expect(notice.attributes('title')).toBe(text)
     expect(notice.attributes('role')).toBe('status')
-    expect(notice.get('.truncate').exists()).toBe(true)
+    expect(notice.find('.truncate').exists()).toBe(true)
   })
 
   it('shows no notice line without a window notice', () => {
