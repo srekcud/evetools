@@ -7896,7 +7896,8 @@
       "routeTitle": "Set the route to {system} in game",
       "unknown": "Unknown threat",
       "sources": "Sources",
-      "sourcesTitle": "Open Intel > Sources in the main window"
+      "sourcesTitle": "Open Intel > Sources in the main window",
+      "fromCharacter": "from {name}"
     },
     "bar": {
       "headlineTitle": "Jumps · system · hostiles · age",

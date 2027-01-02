@@ -1,10 +1,12 @@
 import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
+import { useIntelAlertSettings } from '@/composables/useIntelAlertSettings'
 import { useNow } from '@/composables/useNow'
+import { distancesFromOrigin } from '@/intel/jumpDistances'
 import { latestReportBySystem } from '@/intel/latestReports'
-import { latestClearedThreat, nearestThreat } from '@/intel/threats'
+import { latestClearedThreat, nearestThreatFromCharacters, type CharacterThreatOrigin } from '@/intel/threats'
 import { useIntelCompanionStore } from '@/stores/intelCompanion'
-import { useIntelMapStore } from '@/stores/intelMap'
+import { MAX_RANGE, useIntelMapStore } from '@/stores/intelMap'
 import { useIntelReportsStore } from '@/stores/intelReports'
 import type { OwnCharacter } from '@/types/intel'
 
@@ -20,6 +22,7 @@ export function useIntelCompanionView() {
   const intelStore = useIntelMapStore()
   const { ownCharacters, errors, loading } = storeToRefs(intelStore)
   const { reports } = storeToRefs(useIntelReportsStore())
+  const { alertSettings } = useIntelAlertSettings()
   const now = useNow()
   const focusedSolarSystemId = ref<number | null>(null)
 
@@ -39,7 +42,19 @@ export function useIntelCompanionView() {
 
   const jumpsBySolarSystemId = computed(() => new Map((characterMap.value === null ? [] : characterMap.value.systems).map(system => [system.solarSystemId, system.jumps])))
   const latestBySystem = computed(() => latestReportBySystem(reports.value))
-  const threat = computed(() => nearestThreat(reports.value, jumpsBySolarSystemId.value, now.value))
+  const locatedCharacterSystemIds = computed(() => [...new Set(ownCharacters.value.flatMap(character => (character.solarSystemId === null ? [] : [character.solarSystemId])))])
+  const threatOrigins = computed<CharacterThreatOrigin[]>(() => {
+    const origins: CharacterThreatOrigin[] = []
+    const ordered = activeCharacter.value === null ? ownCharacters.value : [activeCharacter.value, ...ownCharacters.value.filter(character => character !== activeCharacter.value)]
+    for (const character of ordered) {
+      if (character.solarSystemId === null) continue
+      const map = intelStore.mapOf(character.solarSystemId, MAX_RANGE)
+      if (map === null) continue
+      origins.push({ name: character.name, jumpsBySolarSystemId: distancesFromOrigin(map, character.solarSystemId, alertSettings.value.countBridges) })
+    }
+    return origins
+  })
+  const threat = computed(() => nearestThreatFromCharacters(reports.value, threatOrigins.value, now.value))
   const clearedThreat = computed(() => latestClearedThreat(reports.value, now.value))
   const recentReports = computed(() => reports.value.slice(0, RECENT_REPORT_COUNT))
 
@@ -56,6 +71,14 @@ export function useIntelCompanionView() {
     ([characterId, displayedId, range]) => {
       if (characterId !== null) void intelStore.loadMap(characterId, range)
       if (displayedId !== null) void intelStore.loadMap(displayedId, range)
+    },
+    { immediate: true },
+  )
+
+  watch(
+    locatedCharacterSystemIds,
+    systemIds => {
+      for (const solarSystemId of systemIds) void intelStore.loadMap(solarSystemId, MAX_RANGE)
     },
     { immediate: true },
   )
