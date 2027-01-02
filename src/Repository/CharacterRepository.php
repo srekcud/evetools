@@ -75,6 +75,28 @@ class CharacterRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param list<int> $corporationIds
+     *
+     * @return list<Character>
+     */
+    public function findSharingSkillsInCorporations(array $corporationIds): array
+    {
+        if ([] === $corporationIds) {
+            return [];
+        }
+
+        return $this->createQueryBuilder('c')
+            ->innerJoin('c.user', 'u')
+            ->where('u.shareSkillsWithCorporation = true')
+            ->andWhere('c.corporationId IN (:corporationIds)')
+            ->setParameter('corporationIds', $corporationIds)
+            ->orderBy('c.name', 'ASC')
+            ->addOrderBy('c.eveCharacterId', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * @return Character[]
      */
     public function findWithValidTokens(): array

@@ -48,6 +48,7 @@ class UpdateUserSettingsProcessor implements ProcessorInterface
         $user->setPreferredMarketStructureName($data->preferredMarketStructureName);
         $user->setMarketStructures($data->marketStructures);
         $user->setStartupRefreshPolicy($startupRefreshPolicy);
+        $user->setShareSkillsWithCorporation($data->shareSkillsWithCorporation ?? $user->sharesSkillsWithCorporation());
 
         // If ID is cleared, also clear the name
         if ($data->preferredMarketStructureId === null) {
@@ -67,6 +68,7 @@ class UpdateUserSettingsProcessor implements ProcessorInterface
         $resource->marketStructures = $user->getMarketStructures();
         $resource->startupRefreshPolicy = $user->getStartupRefreshPolicy()->value;
         $resource->startupRefreshLastRunAt = $user->getStartupRefreshLastRunAt();
+        $resource->shareSkillsWithCorporation = $user->sharesSkillsWithCorporation();
 
         return $resource;
     }

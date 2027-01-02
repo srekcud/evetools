@@ -91,6 +91,9 @@ class User implements UserInterface
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $planetarySupplyOptimized = false;
 
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    private bool $shareSkillsWithCorporation = false;
+
     #[ORM\Column(type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
 
@@ -471,6 +474,18 @@ class User implements UserInterface
     public function setStartupRefreshLastRunAt(?\DateTimeImmutable $startupRefreshLastRunAt): static
     {
         $this->startupRefreshLastRunAt = $startupRefreshLastRunAt;
+
+        return $this;
+    }
+
+    public function sharesSkillsWithCorporation(): bool
+    {
+        return $this->shareSkillsWithCorporation;
+    }
+
+    public function setShareSkillsWithCorporation(bool $shareSkillsWithCorporation): static
+    {
+        $this->shareSkillsWithCorporation = $shareSkillsWithCorporation;
 
         return $this;
     }

@@ -30,13 +30,23 @@ final readonly class FleetDoctrinePilots
      */
     public function reportsOf(FleetDoctrine $doctrine): array
     {
+        return $this->reportsForCharacters($doctrine, $doctrine->getOwner()->getCharacters()->getValues());
+    }
+
+    /**
+     * @param list<Character> $characters
+     *
+     * @return list<FitReport>
+     */
+    public function reportsForCharacters(FleetDoctrine $doctrine, array $characters): array
+    {
         $requirementsByFit = [];
         foreach ($doctrine->getFits() as $fit) {
             $requirementsByFit[] = $this->requirementsOf($fit);
         }
 
         $skillNames = $this->skillNamesOf($requirementsByFit);
-        $skillsByCharacter = $this->skillsOfCharacters($doctrine);
+        $skillsByCharacter = $this->skillsOfCharacters($characters);
 
         $reports = [];
         foreach ($doctrine->getFits()->getValues() as $index => $fit) {
@@ -80,12 +90,14 @@ final readonly class FleetDoctrinePilots
     }
 
     /**
+     * @param list<Character> $characters
+     *
      * @return array<int, array{character: Character, skills: CharacterSkills}>
      */
-    private function skillsOfCharacters(FleetDoctrine $doctrine): array
+    private function skillsOfCharacters(array $characters): array
     {
         $skillsByCharacter = [];
-        foreach ($doctrine->getOwner()->getCharacters() as $character) {
+        foreach ($characters as $character) {
             $skillsByCharacter[$character->getEveCharacterId()] = [
                 'character' => $character,
                 'skills' => null === $character->getAllSkillsSyncedAt()
