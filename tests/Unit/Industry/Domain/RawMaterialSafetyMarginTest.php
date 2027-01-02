@@ -33,6 +33,7 @@ final class RawMaterialSafetyMarginTest extends TestCase
         yield 'maximum margin' => [50, 27, 14];
         yield 'no margin' => [0, 27, 0];
         yield 'nothing required' => [10, 0, 0];
+        yield 'negative requirement' => [10, -1_000, 0];
     }
 
     public function testNoMarginAddsNothing(): void
