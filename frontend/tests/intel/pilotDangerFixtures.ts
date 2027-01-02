@@ -36,6 +36,7 @@ export function rowOf(name: string, characterId: number, overrides: Partial<Pilo
     lastSeenAgeSeconds: 600,
     jumps: 7,
     ships: ['Loki'],
+    unassignedShips: [],
     history: [],
     ...overrides,
   }

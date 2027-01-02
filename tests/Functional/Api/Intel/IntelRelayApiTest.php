@@ -90,6 +90,7 @@ final class IntelRelayApiTest extends WebTestCase
             'hostileCount' => 2,
             'pilots' => ['Dras Okoye', 'Ilsa Verhoeven'],
             'ships' => ['Loki'],
+            'pilotShips' => [],
             'channel' => 'aldarin.intel',
             'at' => $report['at'],
         ];
@@ -101,6 +102,23 @@ final class IntelRelayApiTest extends WebTestCase
         $payload = json_decode($update->getData(), true, flags: JSON_THROW_ON_ERROR);
         self::assertTrue($payload['intelRelay']);
         self::assertSame([$expected], $payload['reports']);
+    }
+
+    public function testThePairingOfShipsWithPilotsIsRelayedAndAReportWithoutItIsRelayedWithAnEmptyPairing(): void
+    {
+        $this->loginAs($this->persistPilotInCorporation($this->corporationId));
+        $pairing = [['pilot' => 'Dras Okoye', 'ships' => ['Loki']], ['pilot' => 'Ilsa Verhoeven', 'ships' => ['Sabre', 'Rifter']]];
+        $paired = $this->hostileReport(['ships' => ['Loki', 'Sabre', 'Rifter'], 'pilotShips' => $pairing]);
+        $withoutPairing = $this->hostileReport();
+
+        $this->request('POST', ['reports' => [$paired, $withoutPairing]]);
+
+        self::assertResponseStatusCodeSame(200);
+        $relayed = $this->responseJson()['reports'];
+        self::assertSame($pairing, $relayed[0]['pilotShips']);
+        self::assertSame([], $relayed[1]['pilotShips']);
+        $this->request('GET');
+        self::assertSame($pairing, $this->responseJson()['reports'][0]['pilotShips']);
     }
 
     public function testARejectedBatchAnswers422PublishesNothingAndLeavesTheBufferEmpty(): void
@@ -127,6 +145,14 @@ final class IntelRelayApiTest extends WebTestCase
             'pilot name of 101 characters' => ['reports' => [$this->hostileReport(['pilots' => [str_repeat('p', 101)]])]],
             'empty ship name' => ['reports' => [$this->hostileReport(['ships' => ['']])]],
             'ship name of 101 characters' => ['reports' => [$this->hostileReport(['ships' => [str_repeat('s', 101)]])]],
+            'pilot ships that is not a list' => ['reports' => [$this->hostileReport(['pilotShips' => 'Loki'])]],
+            'twenty-one pilot ships' => ['reports' => [$this->hostileReport(['pilotShips' => array_map(static fn (string $name): array => ['pilot' => $name, 'ships' => ['Loki']], $this->names(21))])]],
+            'pilot ships without pilot' => ['reports' => [$this->hostileReport(['pilotShips' => [['ships' => ['Loki']]]])]],
+            'pilot ships with a blank pilot' => ['reports' => [$this->hostileReport(['pilotShips' => [['pilot' => ' ', 'ships' => ['Loki']]]])]],
+            'pilot ships without ships' => ['reports' => [$this->hostileReport(['pilotShips' => [['pilot' => 'Dras Okoye']]])]],
+            'pilot ships with an empty ship list' => ['reports' => [$this->hostileReport(['pilotShips' => [['pilot' => 'Dras Okoye', 'ships' => []]]])]],
+            'pilot ships with a ship name of 101 characters' => ['reports' => [$this->hostileReport(['pilotShips' => [['pilot' => 'Dras Okoye', 'ships' => [str_repeat('s', 101)]]]])]],
+            'pilot ships with an unknown key' => ['reports' => [$this->hostileReport(['pilotShips' => [['pilot' => 'Dras Okoye', 'ships' => ['Loki'], 'extra' => 1]]])]],
             'empty channel' => ['reports' => [$this->hostileReport(['channel' => ''])]],
             'channel of 101 characters' => ['reports' => [$this->hostileReport(['channel' => str_repeat('c', 101)])]],
             'body without reports' => [],
