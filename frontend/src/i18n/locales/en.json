@@ -7865,6 +7865,8 @@
   },
   "intelCompanion": {
     "windowTitle": "EVE Tools · Intel companion",
+    "windowTitleAlert": "⚠ {count} jumps | ⚠ {count} jump | ⚠ {count} jumps",
+    "windowTitleHostiles": "{count} hostile | {count} hostiles",
     "openTitle": "Open the Intel companion in a detached window (key D)",
     "detach": "Detach",
     "sizeGroup": "Window size",
@@ -7900,7 +7902,8 @@
       "fromCharacter": "from {name}"
     },
     "bar": {
-      "headlineTitle": "Jumps · system · hostiles · age",
+      "via": "via {system}",
+      "lastReport": "last report: {system} {status}, {ago}",
       "dangerTitle": "Highest danger score among the named pilots"
     },
     "pilots": {
@@ -7919,7 +7922,9 @@
       "recenter": "My system"
     },
     "reports": {
-      "focus": "Center the map on {system}"
+      "focus": "Center the map on {system}",
+      "openPilot": "Open the card of the most dangerous pilot reported in {system}",
+      "bridges": "{count} bridge | {count} bridges"
     },
     "bridges": {
       "title": "Bridges within {count} jumps",
@@ -7939,6 +7944,22 @@
       "muteTitle": "Mute the alert sound until this session ends",
       "test": "Test",
       "testTitle": "Play the alert sound at the chosen volume"
+    },
+    "sources": {
+      "channels": "{count} channel | {count} channels",
+      "noChannel": "no channel chosen",
+      "unsupported": "Chatlogs cannot be read here",
+      "none": "no Chatlogs folder",
+      "permission": "folder access to grant",
+      "error": "Chatlogs read error",
+      "stopped": "reading stopped",
+      "relayBoth": "relay received and shared",
+      "relayReceive": "relay received",
+      "relayShare": "relay shared",
+      "relayOff": "relay off",
+      "relayLoad": "relay unreachable",
+      "relaySend": "relay sending failed",
+      "title": "Sources of the intel: {state}"
     }
   },
   "piCompanion": {

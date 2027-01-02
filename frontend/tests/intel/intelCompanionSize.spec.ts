@@ -15,9 +15,9 @@ afterEach(() => {
 })
 
 describe('intel companion window sizes', () => {
-  it('sizes the bar at 1240 by 72, the compact window at 360 by 640 and the detail window at 520 by 760', () => {
+  it('sizes the bar at 340 by 100, the compact window at 360 by 640 and the detail window at 520 by 760', () => {
     expect(INTEL_COMPANION_WINDOW_SIZES).toEqual({
-      bar: { width: 1240, height: 72 },
+      bar: { width: 340, height: 100 },
       compact: { width: 360, height: 640 },
       detail: { width: 520, height: 760 },
     })

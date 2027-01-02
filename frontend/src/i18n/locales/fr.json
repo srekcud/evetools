@@ -7865,6 +7865,8 @@
   },
   "intelCompanion": {
     "windowTitle": "EVE Tools · compagnon Intel",
+    "windowTitleAlert": "⚠ {count} sauts | ⚠ {count} saut | ⚠ {count} sauts",
+    "windowTitleHostiles": "{count} hostile | {count} hostiles",
     "openTitle": "Ouvrir le compagnon Intel dans une fenêtre détachée (touche D)",
     "detach": "Détacher",
     "sizeGroup": "Taille de la fenêtre",
@@ -7900,7 +7902,8 @@
       "fromCharacter": "de {name}"
     },
     "bar": {
-      "headlineTitle": "Sauts · système · hostiles · âge",
+      "via": "via {system}",
+      "lastReport": "dernier rapport : {system} {status}, {ago}",
       "dangerTitle": "Note de danger la plus haute des pilotes nommés"
     },
     "pilots": {
@@ -7919,7 +7922,9 @@
       "recenter": "Mon système"
     },
     "reports": {
-      "focus": "Centrer la carte sur {system}"
+      "focus": "Centrer la carte sur {system}",
+      "openPilot": "Ouvrir la fiche du pilote le plus dangereux signalé à {system}",
+      "bridges": "{count} pont | {count} ponts"
     },
     "bridges": {
       "title": "Ponts à moins de {count} sauts",
@@ -7939,6 +7944,22 @@
       "muteTitle": "Couper le son des alertes jusqu'à la fin de cette session",
       "test": "Test",
       "testTitle": "Jouer le son d'alerte au volume choisi"
+    },
+    "sources": {
+      "channels": "{count} canal | {count} canaux",
+      "noChannel": "aucun canal choisi",
+      "unsupported": "Chatlogs illisibles ici",
+      "none": "aucun dossier Chatlogs",
+      "permission": "accès au dossier à accorder",
+      "error": "erreur de lecture des Chatlogs",
+      "stopped": "lecture arrêtée",
+      "relayBoth": "relais reçu et partagé",
+      "relayReceive": "relais reçu",
+      "relayShare": "relais partagé",
+      "relayOff": "relais coupé",
+      "relayLoad": "relais injoignable",
+      "relaySend": "envoi au relais en échec",
+      "title": "Sources de l'intel : {state}"
     }
   },
   "piCompanion": {
