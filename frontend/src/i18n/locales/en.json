@@ -2442,6 +2442,15 @@
         "deleteTitle": "Delete this fit?",
         "deleteMessage": "The fit {name} will be removed from the doctrine."
       },
+      "corporation": {
+        "title": "Corporation board",
+        "subtitle": "Which pilots of your corporation can fly this doctrine. Only members who chose to share appear, with their verdict and the skills they lack.",
+        "share": "Share my characters' skills with my corporation",
+        "shareHint": "Off by default. Corporation members see only whether each of your characters can fly a doctrine and the skills it lacks, never your skill sheet.",
+        "noCorporation": "The corporation board needs a character in a player corporation.",
+        "nobodyShares": "No member of this corporation shares their skills yet.",
+        "unknownHint": "The skills of this character are not known yet: it has not synchronised all its skills."
+      },
       "losses": {
         "title": "Losses to restock",
         "subtitle": "Reads the recent killmails of your characters and turns the lost doctrine hulls into stockpile targets.",
