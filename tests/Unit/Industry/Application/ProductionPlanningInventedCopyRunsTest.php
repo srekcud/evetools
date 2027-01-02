@@ -60,13 +60,14 @@ final class ProductionPlanningInventedCopyRunsTest extends TestCase
         self::assertSame([1, 1, 1], self::jobRunsOf($plan, self::PLAIN_HULL));
     }
 
-    public function testOwnedOriginalIsStillUncappedWhateverTheInventedCopyRuns(): void
+    #[Group('issue-2262')]
+    public function testOwnedOriginalKeepsTheSdeLimitWhateverTheInventedCopyRuns(): void
     {
         $original = new OwnedBlueprintUse(new BlueprintEfficiency(new MaterialEfficiency(10), new TimeEfficiency(20)), true);
 
         $plan = $this->planOf([self::target(self::INVENTED_HULL, 10)], [self::INVENTED_HULL => new Runs(4)], [self::INVENTED_HULL => $original]);
 
-        self::assertSame([10], self::jobRunsOf($plan, self::INVENTED_HULL));
+        self::assertSame(array_fill(0, 10, 1), self::jobRunsOf($plan, self::INVENTED_HULL));
     }
 
     public function testOwnedCopyKeepsTheSdeLimitWhateverTheInventedCopyRuns(): void
