@@ -4604,6 +4604,184 @@
                 }
             }
         },
+        "/api/industry/doctrine-losses": {
+            "get": {
+                "operationId": "api_industrydoctrine-losses_get",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FleetDoctrineLosses resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrineLosses.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrineLosses"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Read my recent ship losses against my fleet doctrines",
+                "description": "Reads the recent killmails of each character of the user that granted the killmails scope and counts their lost hulls; a hull that belongs to a doctrine is a restock need, any other hull is only listed. A character that could not be read says why instead of counting zero losses",
+                "parameters": []
+            }
+        },
+        "/api/industry/doctrine-losses/restock": {
+            "post": {
+                "operationId": "api_industrydoctrine-lossesrestock_post",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "FleetDoctrineRestock resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrineRestock.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrineRestock"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Raise stockpile targets by my doctrine hull losses",
+                "description": "Reads the losses of the period again and adds, to the stockpile target of each lost doctrine hull, the number of times it was lost; a hull outside every doctrine is never added",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new FleetDoctrineRestock resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FleetDoctrineRestock.RestockFleetDoctrineLossesInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FleetDoctrineRestock.RestockFleetDoctrineLossesInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/industry/doctrines": {
             "get": {
                 "operationId": "api_industrydoctrines_get_collection",
@@ -51231,6 +51409,284 @@
                     }
                 ],
                 "description": "An EFT fit of a fleet doctrine"
+            },
+            "FleetDoctrineLosses": {
+                "type": "object",
+                "description": "The ships the characters of the user lost in a period, counted against the hulls of the fleet doctrines of the user",
+                "required": [
+                    "days",
+                    "hulls",
+                    "characters"
+                ],
+                "properties": {
+                    "days": {
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "hulls": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "hullTypeId",
+                                "hullName",
+                                "losses",
+                                "doctrineNames",
+                                "inDoctrine"
+                            ],
+                            "properties": {
+                                "hullTypeId": {
+                                    "type": "integer"
+                                },
+                                "hullName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "losses": {
+                                    "type": "integer"
+                                },
+                                "doctrineNames": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "inDoctrine": {
+                                    "type": "boolean"
+                                }
+                            }
+                        }
+                    },
+                    "characters": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "characterId",
+                                "characterName",
+                                "status",
+                                "lossCount"
+                            ],
+                            "properties": {
+                                "characterId": {
+                                    "type": "integer"
+                                },
+                                "characterName": {
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "read",
+                                        "partial",
+                                        "missing_scope",
+                                        "unavailable"
+                                    ]
+                                },
+                                "lossCount": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "FleetDoctrineLosses.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "days",
+                            "hulls",
+                            "characters"
+                        ],
+                        "properties": {
+                            "days": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "hulls": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "hullTypeId",
+                                        "hullName",
+                                        "losses",
+                                        "doctrineNames",
+                                        "inDoctrine"
+                                    ],
+                                    "properties": {
+                                        "hullTypeId": {
+                                            "type": "integer"
+                                        },
+                                        "hullName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "losses": {
+                                            "type": "integer"
+                                        },
+                                        "doctrineNames": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "inDoctrine": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            },
+                            "characters": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "characterId",
+                                        "characterName",
+                                        "status",
+                                        "lossCount"
+                                    ],
+                                    "properties": {
+                                        "characterId": {
+                                            "type": "integer"
+                                        },
+                                        "characterName": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "read",
+                                                "partial",
+                                                "missing_scope",
+                                                "unavailable"
+                                            ]
+                                        },
+                                        "lossCount": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "description": "The ships the characters of the user lost in a period, counted against the hulls of the fleet doctrines of the user"
+            },
+            "FleetDoctrineRestock": {
+                "type": "object",
+                "description": "The stockpile targets raised by the doctrine hull losses of a period",
+                "required": [
+                    "days",
+                    "targets"
+                ],
+                "properties": {
+                    "days": {
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "targets": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "typeId",
+                                "typeName",
+                                "addedQuantity",
+                                "targetQuantity"
+                            ],
+                            "properties": {
+                                "typeId": {
+                                    "type": "integer"
+                                },
+                                "typeName": {
+                                    "type": "string"
+                                },
+                                "addedQuantity": {
+                                    "type": "integer"
+                                },
+                                "targetQuantity": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "FleetDoctrineRestock.RestockFleetDoctrineLossesInput": {
+                "type": "object",
+                "description": "The stockpile targets raised by the doctrine hull losses of a period",
+                "properties": {
+                    "days": {
+                        "minimum": 1,
+                        "maximum": 30,
+                        "default": 7,
+                        "type": "integer"
+                    }
+                }
+            },
+            "FleetDoctrineRestock.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "days",
+                            "targets"
+                        ],
+                        "properties": {
+                            "days": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "targets": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "typeId",
+                                        "typeName",
+                                        "addedQuantity",
+                                        "targetQuantity"
+                                    ],
+                                    "properties": {
+                                        "typeId": {
+                                            "type": "integer"
+                                        },
+                                        "typeName": {
+                                            "type": "string"
+                                        },
+                                        "addedQuantity": {
+                                            "type": "integer"
+                                        },
+                                        "targetQuantity": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "description": "The stockpile targets raised by the doctrine hull losses of a period"
             },
             "FleetDoctrineSummary": {
                 "type": "object",

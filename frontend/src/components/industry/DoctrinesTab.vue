@@ -6,6 +6,7 @@ import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import CharacterSyncFailuresAlert from '@/components/industry/CharacterSyncFailuresAlert.vue'
+import DoctrineLossesPanel from '@/components/industry/DoctrineLossesPanel.vue'
 import {
   useDoctrinesStore,
   type FleetDoctrineFit,
@@ -331,6 +332,8 @@ onMounted(() => {
         </ul>
       </li>
     </ul>
+
+    <DoctrineLossesPanel v-if="store.doctrines.length > 0" />
 
     <div v-if="store.detailLoading && store.selected === null" class="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
       <SkeletonRows :count="3" :columns="3" :label="t('common.actions.loading')" />
