@@ -35,17 +35,40 @@ final class FleetDoctrineCorporationMapperTest extends TestCase
 
         $resource = (new FleetDoctrineResourceMapper())->corporationResourceOf($doctrine, true, [new CorporationBoard(98_000_001, 'Corp', [$report])]);
 
+        self::assertSame($doctrine->getId()->toRfc4122(), $resource->id);
         self::assertTrue($resource->sharingEnabled);
         self::assertSame(
-            [
-                ['skillId' => 3300, 'skillName' => 'Gunnery', 'requiredLevel' => 3],
-                ['skillId' => 3303, 'skillName' => 'Small Projectile Turret', 'requiredLevel' => 1],
-            ],
-            $resource->corporations[0]['fits'][0]['pilots'][0]['missingSkills'],
+            [[
+                'corporationId' => 98_000_001,
+                'corporationName' => 'Corp',
+                'fits' => [[
+                    'id' => $fit->getId()->toRfc4122(),
+                    'name' => 'Fit A',
+                    'hullTypeId' => 587,
+                    'hullName' => 'Rifter',
+                    'pilots' => [[
+                        'characterId' => 42,
+                        'characterName' => 'Mixed Pilot',
+                        'verdict' => 'cannot_fly',
+                        'missingSkills' => [
+                            ['skillId' => 3300, 'skillName' => 'Gunnery', 'requiredLevel' => 3],
+                            ['skillId' => 3303, 'skillName' => 'Small Projectile Turret', 'requiredLevel' => 1],
+                        ],
+                    ]],
+                    'countByVerdict' => ['can_fly' => 0, 'unknown' => 0, 'cannot_fly' => 1],
+                ]],
+            ]],
+            $resource->corporations,
         );
-        self::assertSame(['corporationId' => 98_000_001, 'corporationName' => 'Corp'], [
-            'corporationId' => $resource->corporations[0]['corporationId'],
-            'corporationName' => $resource->corporations[0]['corporationName'],
-        ]);
+    }
+
+    public function testTheSharingFlagIsReportedAsGivenAndNoBoardGivesNoCorporation(): void
+    {
+        $doctrine = (new FleetDoctrine())->setOwner(new User())->setName('Wing');
+
+        $resource = (new FleetDoctrineResourceMapper())->corporationResourceOf($doctrine, false, []);
+
+        self::assertFalse($resource->sharingEnabled);
+        self::assertSame([], $resource->corporations);
     }
 }
