@@ -184,6 +184,29 @@ final class FleetDoctrinePilotsTest extends TestCase
         self::assertSame(['cannot_fly', 'cannot_fly'], array_map(static fn ($report): string => $report->pilots[0]['verdict'], $reports));
     }
 
+    #[Group('issue-2249')]
+    public function testReportsForCharactersJudgeTheGivenCharactersAndNotTheOnesOfTheDoctrineOwner(): void
+    {
+        $doctrine = $this->doctrineOf([$this->fit('Fit A', self::RIFTER, [self::AUTOCANNON])], [$this->pilot('Zed', self::ZED, true)]);
+
+        $reports = $this->pilotsReader()->reportsForCharacters($doctrine, [$this->pilot('Cal', self::CAL, true), $this->pilot('Adam', self::ADAM, false)]);
+
+        self::assertSame(['Cal', 'Adam'], array_column($reports[0]->pilots, 'characterName'));
+        self::assertSame(['can_fly', 'unknown'], array_column($reports[0]->pilots, 'verdict'));
+        self::assertSame(['can_fly' => 1, 'unknown' => 1, 'cannot_fly' => 0], $reports[0]->countByVerdict);
+    }
+
+    #[Group('issue-2249')]
+    public function testReportsForNoCharacterGiveEachFitZeroCounts(): void
+    {
+        $doctrine = $this->doctrineOf([$this->fit('Fit A', self::RIFTER, [self::AUTOCANNON]), $this->fit('Fit B', self::MERLIN, [])], [$this->pilot('Zed', self::ZED, true)]);
+
+        $reports = $this->pilotsReader()->reportsForCharacters($doctrine, []);
+
+        self::assertSame([[], []], array_map(static fn ($report): array => $report->pilots, $reports));
+        self::assertSame(['can_fly' => 0, 'unknown' => 0, 'cannot_fly' => 0], $reports[1]->countByVerdict);
+    }
+
     public function testUnreadableRequirementsOfATypeRaiseInsteadOfInventingAVerdict(): void
     {
         $reader = new FleetDoctrinePilots(

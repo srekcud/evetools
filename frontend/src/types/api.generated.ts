@@ -1111,6 +1111,26 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/industry/doctrines/{id}/corporation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the corporation board of a fleet doctrine
+         * @description For each player corporation of the user, gives each fit of the doctrine with the characters of the users of that corporation who opted in to share their skills: the flying verdict and the skills they lack, never their skill sheet. A character whose skills were never synchronised is unknown, not unable to fly
+         */
+        get: operations["api_industrydoctrines_idcorporation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/industry/doctrines/{id}/fits": {
         parameters: {
             query?: never;
@@ -10049,6 +10069,70 @@ export type components = {
             id: string;
             /** @default  */
             name: string;
+        };
+        /** @description The flying verdicts, against a fleet doctrine of the user, of the characters of the corporation members who chose to share their skills */
+        FleetDoctrineCorporation: {
+            corporations: {
+                corporationId: number;
+                corporationName: string;
+                fits: {
+                    countByVerdict: {
+                        can_fly: number;
+                        cannot_fly: number;
+                        unknown: number;
+                    };
+                    hullName: string;
+                    hullTypeId: number;
+                    id: string;
+                    name: string;
+                    pilots: {
+                        characterId: number;
+                        characterName: string;
+                        missingSkills: {
+                            requiredLevel: number;
+                            skillId: number;
+                            skillName: string | null;
+                        }[];
+                        /** @enum {string} */
+                        verdict: "can_fly" | "unknown" | "cannot_fly";
+                    }[];
+                }[];
+            }[];
+            id: string;
+            /** @default false */
+            sharingEnabled: boolean;
+        };
+        /** @description The flying verdicts, against a fleet doctrine of the user, of the characters of the corporation members who chose to share their skills */
+        "FleetDoctrineCorporation.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            corporations: {
+                corporationId: number;
+                corporationName: string;
+                fits: {
+                    countByVerdict: {
+                        can_fly: number;
+                        cannot_fly: number;
+                        unknown: number;
+                    };
+                    hullName: string;
+                    hullTypeId: number;
+                    id: string;
+                    name: string;
+                    pilots: {
+                        characterId: number;
+                        characterName: string;
+                        missingSkills: {
+                            requiredLevel: number;
+                            skillId: number;
+                            skillName: string | null;
+                        }[];
+                        /** @enum {string} */
+                        verdict: "can_fly" | "unknown" | "cannot_fly";
+                    }[];
+                }[];
+            }[];
+            id: string;
+            /** @default false */
+            sharingEnabled: boolean;
         };
         /** @description An EFT fit of a fleet doctrine */
         FleetDoctrineFit: {
@@ -23379,6 +23463,7 @@ export type components = {
             }[];
             preferredMarketStructureId?: number | null;
             preferredMarketStructureName?: string | null;
+            shareSkillsWithCorporation?: boolean | null;
             /** Format: date-time */
             readonly startupRefreshLastRunAt?: string | null;
             startupRefreshPolicy?: string | null;
@@ -23397,6 +23482,7 @@ export type components = {
             }[];
             preferredMarketStructureId?: number | null;
             preferredMarketStructureName?: string | null;
+            shareSkillsWithCorporation?: boolean | null;
             /** Format: date-time */
             readonly startupRefreshLastRunAt?: string | null;
             startupRefreshPolicy?: string | null;
@@ -26654,6 +26740,52 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    api_industrydoctrines_idcorporation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description FleetDoctrineCorporation identifier */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FleetDoctrineCorporation resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDoctrineCorporation"];
+                    "application/ld+json": components["schemas"]["FleetDoctrineCorporation.jsonld"];
+                };
             };
             /** @description Forbidden */
             403: {
@@ -39168,6 +39300,8 @@ export interface operations {
                     preferredMarketStructureId?: number | null;
                     /** @description Preferred structure name (for display) */
                     preferredMarketStructureName?: string | null;
+                    /** @description Whether the characters of the user appear, with their flying verdicts and missing skills only, on the corporation doctrine board. Off by default, left unchanged when absent */
+                    shareSkillsWithCorporation?: boolean;
                     /**
                      * @description When the app refreshes the data of the user at opening: never, once a day (UTC) or at every opening. Left unchanged when absent
                      * @enum {string}

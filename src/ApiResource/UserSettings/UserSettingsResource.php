@@ -49,6 +49,10 @@ use App\State\Provider\UserSettings\UserSettingsProvider;
                                         'enum' => ['never', 'daily', 'always'],
                                         'description' => 'When the app refreshes the data of the user at opening: never, once a day (UTC) or at every opening. Left unchanged when absent',
                                     ],
+                                    'shareSkillsWithCorporation' => [
+                                        'type' => 'boolean',
+                                        'description' => 'Whether the characters of the user appear, with their flying verdicts and missing skills only, on the corporation doctrine board. Off by default, left unchanged when absent',
+                                    ],
                                     'marketStructures' => [
                                         'type' => 'array',
                                         'description' => 'List of favorite market structures',
@@ -100,4 +104,7 @@ class UserSettingsResource
 
     #[ApiProperty(writable: false)]
     public ?\DateTimeImmutable $startupRefreshLastRunAt = null;
+
+    /** Whether the characters of the user appear on the corporation doctrine board (flying verdicts and missing skills only); absent in a PATCH leaves it unchanged. */
+    public ?bool $shareSkillsWithCorporation = null;
 }

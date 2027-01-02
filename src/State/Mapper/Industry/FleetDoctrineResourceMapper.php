@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\State\Mapper\Industry;
 
+use App\ApiResource\Industry\Doctrine\FleetDoctrineCorporationResource;
 use App\ApiResource\Industry\Doctrine\FleetDoctrineFitResource;
 use App\ApiResource\Industry\Doctrine\FleetDoctrineResource;
 use App\ApiResource\Industry\Doctrine\FleetDoctrineSummaryResource;
 use App\Entity\FleetDoctrine;
 use App\Entity\FleetDoctrineFit;
+use App\Service\Industry\Doctrine\CorporationBoard;
 use App\Service\Industry\Doctrine\FitReport;
 
 final readonly class FleetDoctrineResourceMapper
@@ -55,6 +57,51 @@ final readonly class FleetDoctrineResourceMapper
                 'countByVerdict' => $report->countByVerdict,
             ],
             $reports,
+        );
+
+        return $resource;
+    }
+
+    /**
+     * @param list<CorporationBoard> $boards
+     */
+    public function corporationResourceOf(FleetDoctrine $doctrine, bool $sharingEnabled, array $boards): FleetDoctrineCorporationResource
+    {
+        $resource = new FleetDoctrineCorporationResource();
+        $resource->id = $doctrine->getId()->toRfc4122();
+        $resource->sharingEnabled = $sharingEnabled;
+        $resource->corporations = array_map(
+            static fn (CorporationBoard $board): array => [
+                'corporationId' => $board->corporationId,
+                'corporationName' => $board->corporationName,
+                'fits' => array_map(
+                    static fn (FitReport $report): array => [
+                        'id' => $report->fit->getId()->toRfc4122(),
+                        'name' => $report->fit->getName(),
+                        'hullTypeId' => $report->fit->getHullTypeId(),
+                        'hullName' => $report->fit->getHullName(),
+                        'pilots' => array_map(
+                            static fn (array $pilot): array => [
+                                'characterId' => $pilot['characterId'],
+                                'characterName' => $pilot['characterName'],
+                                'verdict' => $pilot['verdict'],
+                                'missingSkills' => array_map(
+                                    static fn (array $gap): array => [
+                                        'skillId' => $gap['skillId'],
+                                        'skillName' => $gap['skillName'],
+                                        'requiredLevel' => $gap['requiredLevel'],
+                                    ],
+                                    array_values(array_filter($pilot['gaps'], static fn (array $gap): bool => null !== $gap['heldLevel'])),
+                                ),
+                            ],
+                            $report->pilots,
+                        ),
+                        'countByVerdict' => $report->countByVerdict,
+                    ],
+                    $board->reports,
+                ),
+            ],
+            $boards,
         );
 
         return $resource;

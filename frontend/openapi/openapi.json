@@ -5195,6 +5195,89 @@
                 ]
             }
         },
+        "/api/industry/doctrines/{id}/corporation": {
+            "get": {
+                "operationId": "api_industrydoctrines_idcorporation_get",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FleetDoctrineCorporation resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrineCorporation.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrineCorporation"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Read the corporation board of a fleet doctrine",
+                "description": "For each player corporation of the user, gives each fit of the doctrine with the characters of the users of that corporation who opted in to share their skills: the flying verdict and the skills they lack, never their skill sheet. A character whose skills were never synchronised is unknown, not unable to fly",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FleetDoctrineCorporation identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
         "/api/industry/doctrines/{id}/fits": {
             "post": {
                 "operationId": "api_industrydoctrines_idfits_post",
@@ -43212,6 +43295,10 @@
                                         ],
                                         "description": "When the app refreshes the data of the user at opening: never, once a day (UTC) or at every opening. Left unchanged when absent"
                                     },
+                                    "shareSkillsWithCorporation": {
+                                        "type": "boolean",
+                                        "description": "Whether the characters of the user appear, with their flying verdicts and missing skills only, on the corporation doctrine board. Off by default, left unchanged when absent"
+                                    },
                                     "marketStructures": {
                                         "type": "array",
                                         "description": "List of favorite market structures",
@@ -51368,6 +51455,287 @@
                     }
                 ],
                 "description": "A fleet doctrine of the user: EFT fits with their skill requirements and the flying verdict of each character of the user"
+            },
+            "FleetDoctrineCorporation": {
+                "type": "object",
+                "description": "The flying verdicts, against a fleet doctrine of the user, of the characters of the corporation members who chose to share their skills",
+                "required": [
+                    "id",
+                    "sharingEnabled",
+                    "corporations"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "sharingEnabled": {
+                        "default": false,
+                        "type": "boolean"
+                    },
+                    "corporations": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "corporationId",
+                                "corporationName",
+                                "fits"
+                            ],
+                            "properties": {
+                                "corporationId": {
+                                    "type": "integer"
+                                },
+                                "corporationName": {
+                                    "type": "string"
+                                },
+                                "fits": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "id",
+                                            "name",
+                                            "hullTypeId",
+                                            "hullName",
+                                            "pilots",
+                                            "countByVerdict"
+                                        ],
+                                        "properties": {
+                                            "id": {
+                                                "type": "string"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "hullTypeId": {
+                                                "type": "integer"
+                                            },
+                                            "hullName": {
+                                                "type": "string"
+                                            },
+                                            "pilots": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "characterId",
+                                                        "characterName",
+                                                        "verdict",
+                                                        "missingSkills"
+                                                    ],
+                                                    "properties": {
+                                                        "characterId": {
+                                                            "type": "integer"
+                                                        },
+                                                        "characterName": {
+                                                            "type": "string"
+                                                        },
+                                                        "verdict": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "can_fly",
+                                                                "unknown",
+                                                                "cannot_fly"
+                                                            ]
+                                                        },
+                                                        "missingSkills": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "required": [
+                                                                    "skillId",
+                                                                    "skillName",
+                                                                    "requiredLevel"
+                                                                ],
+                                                                "properties": {
+                                                                    "skillId": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "skillName": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "requiredLevel": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "countByVerdict": {
+                                                "type": "object",
+                                                "required": [
+                                                    "can_fly",
+                                                    "unknown",
+                                                    "cannot_fly"
+                                                ],
+                                                "properties": {
+                                                    "can_fly": {
+                                                        "type": "integer"
+                                                    },
+                                                    "unknown": {
+                                                        "type": "integer"
+                                                    },
+                                                    "cannot_fly": {
+                                                        "type": "integer"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "FleetDoctrineCorporation.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "id",
+                            "sharingEnabled",
+                            "corporations"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "sharingEnabled": {
+                                "default": false,
+                                "type": "boolean"
+                            },
+                            "corporations": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "corporationId",
+                                        "corporationName",
+                                        "fits"
+                                    ],
+                                    "properties": {
+                                        "corporationId": {
+                                            "type": "integer"
+                                        },
+                                        "corporationName": {
+                                            "type": "string"
+                                        },
+                                        "fits": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "hullTypeId",
+                                                    "hullName",
+                                                    "pilots",
+                                                    "countByVerdict"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "hullTypeId": {
+                                                        "type": "integer"
+                                                    },
+                                                    "hullName": {
+                                                        "type": "string"
+                                                    },
+                                                    "pilots": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "characterId",
+                                                                "characterName",
+                                                                "verdict",
+                                                                "missingSkills"
+                                                            ],
+                                                            "properties": {
+                                                                "characterId": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "characterName": {
+                                                                    "type": "string"
+                                                                },
+                                                                "verdict": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "can_fly",
+                                                                        "unknown",
+                                                                        "cannot_fly"
+                                                                    ]
+                                                                },
+                                                                "missingSkills": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "object",
+                                                                        "required": [
+                                                                            "skillId",
+                                                                            "skillName",
+                                                                            "requiredLevel"
+                                                                        ],
+                                                                        "properties": {
+                                                                            "skillId": {
+                                                                                "type": "integer"
+                                                                            },
+                                                                            "skillName": {
+                                                                                "type": [
+                                                                                    "string",
+                                                                                    "null"
+                                                                                ]
+                                                                            },
+                                                                            "requiredLevel": {
+                                                                                "type": "integer"
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "countByVerdict": {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "can_fly",
+                                                            "unknown",
+                                                            "cannot_fly"
+                                                        ],
+                                                        "properties": {
+                                                            "can_fly": {
+                                                                "type": "integer"
+                                                            },
+                                                            "unknown": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cannot_fly": {
+                                                                "type": "integer"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "description": "The flying verdicts, against a fleet doctrine of the user, of the characters of the corporation members who chose to share their skills"
             },
             "FleetDoctrineFit": {
                 "type": "object",
@@ -109654,6 +110022,12 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "shareSkillsWithCorporation": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -109725,6 +110099,12 @@
                                     "null"
                                 ],
                                 "format": "date-time"
+                            },
+                            "shareSkillsWithCorporation": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
                             }
                         }
                     }
