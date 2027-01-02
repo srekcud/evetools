@@ -24,7 +24,7 @@ final class ProjectReadSerializationTest extends KernelTestCase
 
     private const array PLACED_ACTION_FIELDS = [
         'id', 'projectId', 'projectName', 'code', 'bomLineId', 'typeId', 'typeName', 'quantity', 'activityType',
-        'place', 'here', 'access', 'reservedByOthers', 'jobs',
+        'place', 'here', 'access', 'reservedByOthers', 'jobs', 'splitOverhead',
     ];
 
     private SerializerInterface $serializer;

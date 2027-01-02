@@ -15745,6 +15745,16 @@ export type components = {
                 characterName: string | null;
                 quantity: number;
             }[];
+            splitOverhead: {
+                bomJobCount: number;
+                jobCount: number;
+                materials: {
+                    bomQuantity: number;
+                    extraQuantity: number;
+                    typeId: number;
+                    typeName: string | null;
+                }[];
+            } | null;
             typeId: number | null;
             typeName: string | null;
         };
@@ -15781,6 +15791,16 @@ export type components = {
                 characterName: string | null;
                 quantity: number;
             }[];
+            splitOverhead: {
+                bomJobCount: number;
+                jobCount: number;
+                materials: {
+                    bomQuantity: number;
+                    extraQuantity: number;
+                    typeId: number;
+                    typeName: string | null;
+                }[];
+            } | null;
             typeId: number | null;
             typeName: string | null;
         };

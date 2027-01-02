@@ -79,6 +79,7 @@ final class ProjectReadNormalizerTest extends TestCase
                 'access' => null,
                 'reservedByOthers' => [],
                 'jobs' => [['characterName' => null, 'runs' => 4, 'count' => 2]],
+                'splitOverhead' => null,
             ],
             $this->normalizer->normalize($action, 'json'),
         );

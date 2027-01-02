@@ -164,6 +164,28 @@ final class ProjectOperationSchema
         ],
     ];
 
+    public const array PLACED_ACTION_SPLIT_OVERHEAD = [
+        'type' => ['object', 'null'],
+        'required' => ['jobCount', 'bomJobCount', 'materials'],
+        'properties' => [
+            'jobCount' => ['type' => 'integer'],
+            'bomJobCount' => ['type' => 'integer'],
+            'materials' => [
+                'type' => 'array',
+                'items' => [
+                    'type' => 'object',
+                    'required' => ['typeId', 'typeName', 'extraQuantity', 'bomQuantity'],
+                    'properties' => [
+                        'typeId' => ['type' => 'integer'],
+                        'typeName' => ['type' => ['string', 'null']],
+                        'extraQuantity' => ['type' => 'integer'],
+                        'bomQuantity' => ['type' => 'integer'],
+                    ],
+                ],
+            ],
+        ],
+    ];
+
     public const array STOCK_BY_STATION = [
         'type' => 'array',
         'items' => [

@@ -24,6 +24,7 @@ final readonly class LaunchJobActions implements ProjectActionSource
         private ProjectContainerFulfillment $containerFulfillment,
         private LaunchJobSplitter $splitter,
         private ProjectChainLoader $chainLoader,
+        private LaunchSplitOverheads $splitOverheads,
     ) {
     }
 
@@ -66,6 +67,7 @@ final readonly class LaunchJobActions implements ProjectActionSource
         $actions = [];
         foreach ($candidates as $candidate) {
             $line = $candidate['line'];
+            $jobs = $jobsByLineId[$line->getId()->toRfc4122()] ?? [];
             $actions[] = new PlacedAction(
                 $project->getId()->toRfc4122(),
                 $project->getDisplayName(),
@@ -77,8 +79,9 @@ final readonly class LaunchJobActions implements ProjectActionSource
                 $candidate['place'],
                 $candidate['access'],
                 $candidate['heldByOthers'],
-                $jobsByLineId[$line->getId()->toRfc4122()] ?? [],
+                $jobs,
                 $line->getActivityType(),
+                null === $candidate['remainingRuns'] ? null : $this->splitOverheads->of($project, $line, $candidate['remainingRuns'], $jobs),
             );
         }
 

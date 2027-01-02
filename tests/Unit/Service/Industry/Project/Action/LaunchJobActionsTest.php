@@ -40,10 +40,17 @@ use App\Enum\StructureAccessSource;
 use App\Enum\StructureAccessStatus;
 use App\Repository\IndustryProjectLineReservationRepository;
 use App\Repository\Sde\IndustryBlueprintRepository;
+use App\Repository\Sde\InvTypeRepository;
+use App\Industry\Domain\OutputPerRun;
+use App\Industry\Domain\Recipe;
+use App\Industry\Domain\RecipeMaterial;
+use App\Tests\Unit\Industry\Domain\Double\InMemoryBlueprintCatalog;
 use App\Service\Industry\Project\Action\ActionPlace;
 use App\Service\Industry\Project\Action\FreeJobSlots;
 use App\Service\Industry\Project\Action\LaunchJobActions;
 use App\Service\Industry\Project\Action\LaunchJobSplitter;
+use App\Service\Industry\Project\Action\LaunchSplitOverhead;
+use App\Service\Industry\Project\Action\LaunchSplitOverheads;
 use App\Service\Industry\Project\Action\NoFreeJobSlots;
 use App\Service\Industry\Project\Action\PlacedAction;
 use App\Service\Industry\Project\Action\PlacedActionCode;
@@ -81,8 +88,8 @@ final class LaunchJobActionsTest extends TestCase
     private const int COMPONENT_TYPE_ID = 11_540;
     private const int RAM_TYPE_ID = 11_478;
     private const int ISHTAR_TYPE_ID = 12_005;
-    private const int DRAKE_TYPE_ID = 24_698;
     private const int TRITANIUM_TYPE_ID = 34;
+    private const int DRAKE_TYPE_ID = 24_698;
     private const int CRYSTALLITE_ALLOY_TYPE_ID = 16_670;
     private const int SYLRAMIC_FIBERS_TYPE_ID = 16_678;
     private const int TITANIUM_CARBIDE_TYPE_ID = 16_671;
@@ -189,6 +196,40 @@ final class LaunchJobActionsTest extends TestCase
             ],
             $actions[0]->jobs,
         );
+    }
+
+    #[Group('issue-2214')]
+    public function testSplitOverFreeSlotsAnnouncesTheMaterialsThatTheMeRoundingPerJobAddsToTheBom(): void
+    {
+        $owner = $this->pilot();
+        $owner->method('getId')->willReturn(Uuid::v4());
+        $project = $this->workshopProject('Ships', ProjectStatus::InProgress, $owner);
+        $this->jobOf($project, self::ISHTAR_TYPE_ID, 'Ishtar', 'final', 10, 10, 0)->setActivityType('manufacturing')->setMeLevel(10);
+        $catalog = $this->blueprintsWithMaxRuns([self::ISHTAR_TYPE_ID => 20]);
+        $types = $this->createStub(InvTypeRepository::class);
+        $types->method('findNamesByTypeIds')->willReturn([self::TRITANIUM_TYPE_ID => 'Tritanium']);
+        $recipes = new InMemoryBlueprintCatalog(new Recipe(self::ISHTAR_TYPE_ID, ActivityKind::Manufacturing, new OutputPerRun(1), [new RecipeMaterial(self::TRITANIUM_TYPE_ID, new Quantity(3))], new Runs(20), 3_600));
+        $overheads = new LaunchSplitOverheads($recipes, $this->launchedJobNeeds($recipes), $types);
+
+        $actions = $this->launchJobActions($owner, [], null, null, $catalog, new InMemoryFreeJobSlots(['Alpha' => 10]), $overheads)->actionsOf($project, $owner);
+
+        self::assertEquals(
+            new LaunchSplitOverhead(10, 1, [['typeId' => self::TRITANIUM_TYPE_ID, 'typeName' => 'Tritanium', 'extraQuantity' => 3, 'bomQuantity' => 27]]),
+            $actions[0]->splitOverhead,
+        );
+    }
+
+    #[Group('issue-2214')]
+    public function testLaunchInOneJobAnnouncesNoOverhead(): void
+    {
+        $owner = $this->pilot();
+        $project = $this->workshopProject('Ships', ProjectStatus::InProgress, $owner);
+        $this->jobOf($project, self::ISHTAR_TYPE_ID, 'Ishtar', 'final', 10, 10, 0)->setActivityType('manufacturing')->setMeLevel(10);
+        $catalog = $this->blueprintsWithMaxRuns([self::ISHTAR_TYPE_ID => 20]);
+
+        $actions = $this->launchJobActions($owner, [], null, null, $catalog)->actionsOf($project, $owner);
+
+        self::assertNull($actions[0]->splitOverhead);
     }
 
     #[Group('issue-1737')]
@@ -824,7 +865,7 @@ final class LaunchJobActionsTest extends TestCase
                     $line->getTypeId(),
                     'reaction' === $line->getActivityType() ? ActivityKind::Reaction : ActivityKind::Manufacturing,
                     new Runs($line->getRuns()),
-                    new MaterialEfficiency(0),
+                    new MaterialEfficiency($line->getMeLevel() ?? 0),
                     new TimeEfficiency(0),
                     array_map(static fn (int $quantity): Quantity => new Quantity($quantity), $this->materialNeedsByTypeId[$line->getTypeId()] ?? []),
                 );
@@ -862,7 +903,7 @@ final class LaunchJobActionsTest extends TestCase
         );
     }
 
-    private function launchJobActions(User $owner, array $ownerConfigs, ?MemberStructureAccess $memberAccess = null, ?ProjectContainerFulfillment $containerFulfillment = null, ?IndustryBlueprintRepository $blueprints = null, ?FreeJobSlots $freeSlots = null): LaunchJobActions
+    private function launchJobActions(User $owner, array $ownerConfigs, ?MemberStructureAccess $memberAccess = null, ?ProjectContainerFulfillment $containerFulfillment = null, ?IndustryBlueprintRepository $blueprints = null, ?FreeJobSlots $freeSlots = null, ?LaunchSplitOverheads $splitOverheads = null): LaunchJobActions
     {
         $containerFulfillment ??= $this->containerFulfillmentOf(new ProjectContainerStock(ProjectContainerService::REASON_NO_CONTAINER_NAME), StockNettedLines::none());
 
@@ -873,6 +914,7 @@ final class LaunchJobActionsTest extends TestCase
             $containerFulfillment,
             new LaunchJobSplitter($blueprints ?? $this->blueprintsWithMaxRuns([]), $freeSlots ?? new NoFreeJobSlots()),
             $this->chainLoaderOver($containerFulfillment),
+            $splitOverheads ?? new LaunchSplitOverheads(new InMemoryBlueprintCatalog(), $this->launchedJobNeeds(), $this->createStub(InvTypeRepository::class)),
         );
     }
 
