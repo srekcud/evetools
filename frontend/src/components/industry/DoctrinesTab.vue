@@ -6,7 +6,9 @@ import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import CharacterSyncFailuresAlert from '@/components/industry/CharacterSyncFailuresAlert.vue'
+import DoctrineCorporationPanel from '@/components/industry/DoctrineCorporationPanel.vue'
 import DoctrineLossesPanel from '@/components/industry/DoctrineLossesPanel.vue'
+import { VERDICT_BADGE_CLASSES, VERDICT_COUNT_CLASSES, VERDICTS } from '@/components/industry/doctrineVerdictClasses'
 import {
   useDoctrinesStore,
   type FleetDoctrineFit,
@@ -35,17 +37,6 @@ interface MatrixRow {
 
 const MAXIMUM_NAME_LENGTH = 80
 const MAXIMUM_EFT_LENGTH = 20_000
-const VERDICTS: FlyingVerdict[] = ['can_fly', 'unknown', 'cannot_fly']
-const VERDICT_BADGE_CLASSES: Record<FlyingVerdict, string> = {
-  can_fly: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
-  unknown: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
-  cannot_fly: 'bg-red-500/10 text-red-400 border-red-500/30',
-}
-const VERDICT_COUNT_CLASSES: Record<FlyingVerdict, string> = {
-  can_fly: 'text-emerald-400',
-  unknown: 'text-amber-300',
-  cannot_fly: 'text-red-400',
-}
 
 const { t } = useI18n()
 const store = useDoctrinesStore()
@@ -459,6 +450,8 @@ onMounted(() => {
           <p v-else-if="openedDetail.pilot.verdict === 'can_fly'" class="text-sm text-emerald-400">{{ t('industry.doctrines.gaps.none') }}</p>
           <p v-else class="text-sm text-amber-300">{{ t('industry.doctrines.gaps.unresolvedOnly') }}</p>
         </div>
+
+        <DoctrineCorporationPanel :doctrine-id="store.selected.id" :fit-ids="fits.map(fit => fit.id)" />
 
         <div class="space-y-3">
           <h4 class="text-xs font-semibold uppercase tracking-wider text-cyan-400">{{ t('industry.doctrines.fits.title') }}</h4>
