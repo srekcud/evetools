@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IntelCompanionBar from '@/components/intel/IntelCompanionBar.vue'
 import IntelCompanionBridges from '@/components/intel/IntelCompanionBridges.vue'
@@ -19,6 +19,7 @@ import { useIntelCompanionDetail } from '@/composables/useIntelCompanionDetail'
 import { useIntelCompanionPilots } from '@/composables/useIntelCompanionPilots'
 import { useIntelCompanionView } from '@/composables/useIntelCompanionView'
 import { useIntelReader } from '@/composables/useIntelReader'
+import { useIntelThreatAlert } from '@/composables/useIntelThreatAlert'
 import { useOpenWindow } from '@/composables/useOpenWindow'
 import { useRestoredScroll } from '@/composables/useRestoredScroll'
 import type { IntelCompanionSizeKey } from '@/intel/intelCompanionSize'
@@ -39,9 +40,27 @@ const { alertSettings } = useIntelAlertSettings()
 const { openWaypoint } = useOpenWindow()
 
 const scrollRegion = ref<HTMLElement | null>(null)
+const rootElement = ref<HTMLElement | null>(null)
 const routeFeedback = ref<string | null>(null)
 const noStats = new Map<number, IntelSystemStat>()
 const noAvoided: number[] = []
+
+const threatAlert = useIntelThreatAlert(view.threat, computed(() => alertSettings.value.soundThresholdJumps))
+
+const windowTitle = computed(() => {
+  const current = view.threat.value
+  if (!threatAlert.active.value || current === null || current.jumps === null) return t('intelCompanion.windowTitle')
+  const parts = [
+    t('intelCompanion.windowTitleAlert', current.jumps),
+    current.report.system.name,
+  ]
+  if (current.report.hostileCount !== null) parts.push(t('intelCompanion.windowTitleHostiles', current.report.hostileCount))
+  return parts.join(' · ')
+})
+
+watch([windowTitle, rootElement], ([title, element]) => {
+  if (element !== null) element.ownerDocument.title = title
+})
 
 const isBar = computed(() => props.size === 'bar')
 const isDetail = computed(() => props.size === 'detail')
@@ -77,6 +96,7 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
 
 <template>
   <div
+    ref="rootElement"
     data-testid="intel-companion"
     class="flex h-full w-full overflow-hidden border border-cyan-500/30 bg-slate-950 text-slate-200"
     :class="isBar ? 'items-center' : 'flex-col'"
@@ -95,6 +115,8 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
       :sound-threshold-jumps="alertSettings.soundThresholdJumps"
       :blind-reason="blindReason"
       :error-cause="errorCause"
+      :alert-active="threatAlert.active.value"
+      :pulsing="threatAlert.pulsing.value"
       @set-size="emit('set-size', $event)"
       @route="routeTo"
       @open-sources="emit('open-sources')"
@@ -119,6 +141,8 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
         :feedback="routeFeedback"
         :blind-reason="blindReason"
         :error-cause="errorCause"
+        :alert-active="threatAlert.active.value"
+        :pulsing="threatAlert.pulsing.value"
         @route="routeTo"
         @open-sources="emit('open-sources')"
       />

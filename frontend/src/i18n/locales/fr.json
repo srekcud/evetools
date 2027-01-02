@@ -7865,6 +7865,8 @@
   },
   "intelCompanion": {
     "windowTitle": "EVE Tools · compagnon Intel",
+    "windowTitleAlert": "⚠ {count} sauts | ⚠ {count} saut | ⚠ {count} sauts",
+    "windowTitleHostiles": "{count} hostile | {count} hostiles",
     "openTitle": "Ouvrir le compagnon Intel dans une fenêtre détachée (touche D)",
     "detach": "Détacher",
     "sizeGroup": "Taille de la fenêtre",
