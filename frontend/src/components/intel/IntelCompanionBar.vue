@@ -6,7 +6,7 @@ import IntelDangerScore from '@/components/intel/IntelDangerScore.vue'
 import IntelCompanionSecurity from '@/components/intel/IntelCompanionSecurity.vue'
 import IntelCompanionSizes from '@/components/intel/IntelCompanionSizes.vue'
 import type { IntelCompanionReaderStatus } from '@/components/intel/IntelCompanionHeader.vue'
-import { BUTTON_ACCENT_CLASS, BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS, threatToneClass } from '@/components/intel/intelStyles'
+import { BUTTON_ACCENT_CLASS, BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS, THREAT_ALERT_FRAME_CLASS, THREAT_ALERT_PULSE_CLASS, threatToneClass } from '@/components/intel/intelStyles'
 import { useThreatBlindMessage } from '@/composables/useThreatBlindMessage'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import type { IntelCompanionSizeKey } from '@/intel/intelCompanionSize'
@@ -28,7 +28,9 @@ const props = withDefaults(defineProps<{
   soundThresholdJumps: number
   blindReason?: ThreatBlindReason | null
   errorCause?: string | null
-}>(), { topDanger: null, lastReport: null, clearedThreat: null, blindReason: null, errorCause: null })
+  alertActive?: boolean
+  pulsing?: boolean
+}>(), { topDanger: null, lastReport: null, clearedThreat: null, blindReason: null, errorCause: null, alertActive: false, pulsing: false })
 
 const emit = defineEmits<{ 'set-size': [size: IntelCompanionSizeKey]; route: [solarSystemId: number, solarSystemName: string]; 'open-sources': [] }>()
 
@@ -65,7 +67,12 @@ const lastReportText = computed(() => {
 </script>
 
 <template>
-  <div class="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3" data-testid="intel-companion-bar">
+  <div
+    class="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3"
+    :class="[alertActive && THREAT_ALERT_FRAME_CLASS, alertActive && pulsing && THREAT_ALERT_PULSE_CLASS]"
+    :data-threat-alert="alertActive"
+    data-testid="intel-companion-bar"
+  >
     <div class="flex min-w-0 items-center gap-2" data-testid="intel-companion-bar-system">
       <div class="flex min-w-0 flex-1 items-baseline gap-1.5">
         <h2 class="truncate text-sm font-bold text-slate-100" :title="systemName ?? undefined">{{ systemName === null ? t('intelCompanion.header.positionUnknown') : systemName }}</h2>

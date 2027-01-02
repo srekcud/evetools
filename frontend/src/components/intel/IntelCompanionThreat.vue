@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IntelCompanionCleared from '@/components/intel/IntelCompanionCleared.vue'
 import IntelDangerScore from '@/components/intel/IntelDangerScore.vue'
-import { BUTTON_ACCENT_CLASS, BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS, threatToneClass } from '@/components/intel/intelStyles'
+import { BUTTON_ACCENT_CLASS, BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS, THREAT_ALERT_FRAME_CLASS, THREAT_ALERT_PULSE_CLASS, threatToneClass } from '@/components/intel/intelStyles'
 import { useThreatBlindMessage } from '@/composables/useThreatBlindMessage'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import type { PilotSummary } from '@/intel/pilotDanger'
@@ -19,7 +19,9 @@ const props = withDefaults(defineProps<{
   feedback: string | null
   blindReason?: ThreatBlindReason | null
   errorCause?: string | null
-}>(), { clearedThreat: null, topDanger: null, blindReason: null, errorCause: null })
+  alertActive?: boolean
+  pulsing?: boolean
+}>(), { clearedThreat: null, topDanger: null, blindReason: null, errorCause: null, alertActive: false, pulsing: false })
 
 const emit = defineEmits<{ route: [solarSystemId: number, solarSystemName: string]; 'open-sources': [] }>()
 
@@ -53,7 +55,8 @@ const details = computed(() => {
       v-if="threat !== null"
       role="status"
       class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 border-l-2 bg-gradient-to-r px-2 py-1.5"
-      :class="tone?.banner"
+      :class="[tone?.banner, alertActive && THREAT_ALERT_FRAME_CLASS, alertActive && pulsing && THREAT_ALERT_PULSE_CLASS]"
+      :data-threat-alert="alertActive"
       data-testid="intel-companion-threat"
     >
       <div class="min-w-8 text-center font-mono text-2xl leading-none" :class="tone?.figure" data-testid="intel-companion-threat-jumps">

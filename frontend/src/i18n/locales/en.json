@@ -7865,6 +7865,8 @@
   },
   "intelCompanion": {
     "windowTitle": "EVE Tools · Intel companion",
+    "windowTitleAlert": "⚠ {count} jumps | ⚠ {count} jump | ⚠ {count} jumps",
+    "windowTitleHostiles": "{count} hostile | {count} hostiles",
     "openTitle": "Open the Intel companion in a detached window (key D)",
     "detach": "Detach",
     "sizeGroup": "Window size",
