@@ -7907,7 +7907,11 @@
       "title": "Reported hostiles",
       "select": "Show the card of {name}",
       "killsAndLosses": "{destroyed} destroyed · {lost} lost",
-      "closeCard": "Close the card"
+      "closeCard": "Close the card",
+      "panelLabel": "Card of {name}",
+      "backToReports": "Reports",
+      "position": "pilot {index} / {total}",
+      "next": "Next pilot"
     },
     "map": {
       "hidden": "Map hidden: the position of the character is unknown.",
