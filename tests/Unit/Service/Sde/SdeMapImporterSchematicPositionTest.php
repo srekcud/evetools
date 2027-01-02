@@ -58,6 +58,16 @@ final class SdeMapImporterSchematicPositionTest extends TestCase
         self::assertSame(4.5, $inserted[0]['y2d']);
     }
 
+    public function testTheAxisKeysWinOverTheListIndexesWhenTheSdeGivesBoth(): void
+    {
+        $inserted = [];
+
+        $this->importSystem($this->system(['position2D' => ['x' => 1.5, 'y' => 2.5, '0' => 9.5, '1' => 8.5]]), $inserted);
+
+        self::assertSame(1.5, $inserted[0]['x2d']);
+        self::assertSame(2.5, $inserted[0]['y2d']);
+    }
+
     public function testASystemWithoutSchematicPositionKeepsBothAxesNullAndItsRealPosition(): void
     {
         $inserted = [];
