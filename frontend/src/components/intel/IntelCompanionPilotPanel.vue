@@ -23,12 +23,18 @@ const { t } = useI18n()
 const backButton = ref<HTMLButtonElement | null>(null)
 let opener: HTMLElement | null = null
 
+function closeOnEscape(event: KeyboardEvent): void {
+  if (event.key === 'Escape') emit('close')
+}
+
 onMounted(() => {
   opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
   backButton.value?.focus()
+  document.addEventListener('keydown', closeOnEscape)
 })
 
 onBeforeUnmount(() => {
+  document.removeEventListener('keydown', closeOnEscape)
   const returnTo = opener
   void nextTick(() => {
     if (returnTo !== null && returnTo.isConnected) returnTo.focus()
@@ -38,11 +44,9 @@ onBeforeUnmount(() => {
 
 <template>
   <section
-    tabindex="-1"
-    class="mt-2 border-y border-cyan-400/30 bg-slate-950/95 focus:outline-none"
+    class="mt-2 border-y border-cyan-400/30 bg-slate-950/95"
     :aria-label="t('intelCompanion.pilots.panelLabel', { name: row.name })"
     data-testid="intel-companion-pilot-panel"
-    @keydown.esc.stop="emit('close')"
   >
     <header class="flex items-center gap-2 border-b border-slate-800 px-3 py-2">
       <button ref="backButton" type="button" class="font-display text-xs font-bold uppercase tracking-[0.08em] text-cyan-400 hover:text-cyan-300" data-testid="intel-companion-pilot-back" @click="emit('close')">← {{ t('intelCompanion.pilots.backToReports') }}</button>

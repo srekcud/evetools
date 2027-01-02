@@ -45,11 +45,21 @@ describe('intel companion pilot panel', () => {
     const wrapper = mountPanel()
 
     await wrapper.get('[data-testid="intel-companion-pilot-back"]').trigger('click')
-    await wrapper.get('section').trigger('keydown', { key: 'Escape' })
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await wrapper.get('[data-testid="intel-companion-pilot-next"]').trigger('click')
 
     expect(wrapper.emitted('close')).toHaveLength(2)
     expect(wrapper.emitted('next')).toHaveLength(1)
+  })
+
+  it('stops listening to Escape once the panel is gone', () => {
+    const wrapper = mountPanel()
+    const emitted = wrapper.emitted()
+    wrapper.unmount()
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+
+    expect(emitted.close).toBeUndefined()
   })
 
   it('offers no next pilot when there is only one', () => {
