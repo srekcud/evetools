@@ -48,9 +48,9 @@ function sightingsOf(report: ChannelReport): Sighting[] {
   for (const ship of report.ships) {
     const key = shipKey(ship)
     if (sightings.has(key)) continue
-    const pilots = report.pilotShips
-      .map(pair => pair.pilot)
-      .filter(pilot => ownShipsIn(report, pilot).some(owned => shipKey(owned) === key))
+    const pilots = [...new Set(report.pilotShips.map(pair => pair.pilot))].filter(pilot =>
+      ownShipsIn(report, pilot).some(owned => shipKey(owned) === key),
+    )
     sightings.set(key, { ship, key, count: Math.max(pilots.length, MINIMUM_SHIP_COUNT), pilots })
   }
   return [...sightings.values()]

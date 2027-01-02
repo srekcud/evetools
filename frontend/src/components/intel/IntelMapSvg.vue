@@ -125,7 +125,9 @@ function bridgePath(from: { svgX: number; svgY: number }, to: { svgX: number; sv
 }
 
 function nodeLabel(system: IntelMapSystem): string {
-  return t('intel.map.systemAria', { name: system.solarSystemName, jumps: system.jumps }, system.jumps)
+  const base = t('intel.map.systemAria', { name: system.solarSystemName, jumps: system.jumps }, system.jumps)
+  const fleet = fleetLabelOf(system.solarSystemId)
+  return fleet === null ? base : `${base} · ${fleet}`
 }
 </script>
 
@@ -194,7 +196,7 @@ function nodeLabel(system: IntelMapSystem): string {
             {{ fleetLabelOf(system.solarSystemId) }}
           </text>
         </g>
-        <g v-if="trail.length > 0" pointer-events="none">
+        <g v-if="trail.length > 0" pointer-events="none" aria-hidden="true">
           <line
             v-for="segment in trailLines"
             :key="segment.key"

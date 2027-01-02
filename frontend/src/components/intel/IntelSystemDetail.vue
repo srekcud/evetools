@@ -56,7 +56,8 @@ function fleetAgeOf(presence: ShipPresence): string {
       <p class="font-display text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">{{ t('intel.ships.fleet') }}</p>
       <ul class="mt-1 space-y-0.5">
         <li v-for="presence in fleet" :key="presence.ship" class="flex items-baseline gap-2 text-slate-300">
-          <span class="w-5 shrink-0 text-right font-mono text-slate-400">{{ presence.count }}</span>
+          <span class="w-5 shrink-0 text-right font-mono text-slate-400" aria-hidden="true">{{ presence.count }}</span>
+          <span class="sr-only">{{ t('intel.ships.count', { count: presence.count }, presence.count) }}</span>
           <span class="min-w-0 flex-1 truncate">{{ presence.ship }}</span>
           <span class="font-mono text-xs text-slate-400">{{ fleetAgeOf(presence) }}</span>
         </li>

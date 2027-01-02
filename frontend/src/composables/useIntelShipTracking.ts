@@ -1,4 +1,4 @@
-import { computed, ref, type Ref } from 'vue'
+import { computed, ref, watch, type Ref } from 'vue'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import { shipKey, shipTrail, systemFleet, trackedShips, type ShipPresence } from '@/intel/shipSightings'
 import { activeHostiles } from '@/intel/threats'
@@ -21,6 +21,10 @@ export function useIntelShipTracking(reports: Readonly<Ref<ChannelReport[]>>, no
   const selectedShip = computed(() => {
     const key = selectedShipKey.value
     return key === null ? null : (tracked.value.find(entry => shipKey(entry.ship) === key) ?? null)
+  })
+
+  watch(selectedShip, ship => {
+    if (ship === null) selectedShipKey.value = null
   })
 
   const trail = computed(() => (selectedShip.value === null ? [] : shipTrail(selectedShip.value)))

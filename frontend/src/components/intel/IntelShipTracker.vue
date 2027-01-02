@@ -47,6 +47,8 @@ function gapLabel(gapSeconds: number): string {
           type="button"
           :data-testid="`intel-ship-row-${shipKey(entry.ship)}`"
           :aria-pressed="isSelected(entry)"
+          :aria-expanded="isSelected(entry)"
+          :aria-controls="`intel-ship-legs-${shipKey(entry.ship)}`"
           class="grid w-full grid-cols-[1fr_auto] items-center gap-2 border-l-[3px] px-3 py-1.5 text-left hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400"
           :class="[bandClassOf(entry), isSelected(entry) ? 'bg-white/[0.06]' : '']"
           @click="toggle(entry)"
@@ -61,14 +63,14 @@ function gapLabel(gapSeconds: number): string {
           </span>
           <span class="font-mono text-[12.5px]">{{ ageLabel(entry.lastAt) }}</span>
         </button>
-        <ol v-if="isSelected(entry)" class="bg-slate-950/60 px-3 py-1.5 pl-6" :aria-label="t('intel.ships.legsLabel', { ship: entry.ship })" data-testid="intel-ship-legs">
-          <li v-for="(leg, index) in entry.legs" :key="`${leg.system.id}-${leg.firstAt}`" :data-testid="`intel-ship-leg-${index + 1}`" class="py-0.5 text-[12.5px] text-slate-300">
+        <ol v-if="isSelected(entry)" :id="`intel-ship-legs-${shipKey(entry.ship)}`" class="bg-slate-950/60 px-3 py-1.5 pl-6" :aria-label="t('intel.ships.legsLabel', { ship: entry.ship })" data-testid="intel-ship-legs">
+          <li v-for="(leg, index) in entry.legs" :key="`${index}-${leg.system.id}-${leg.firstAt}`" :data-testid="`intel-ship-leg-${index + 1}`" class="py-0.5 text-[12.5px] text-slate-300">
             <p v-if="index > 0 && leg.gapSeconds !== null" class="pl-7 font-mono text-xs text-slate-400">{{ gapLabel(leg.gapSeconds) }}</p>
             <div class="grid grid-cols-[18px_1fr_auto] items-baseline gap-2">
-              <span class="grid h-4 w-4 place-items-center rounded-full bg-amber-400 font-mono text-[11px] font-bold text-slate-950">{{ index + 1 }}</span>
+              <span class="grid h-4 w-4 place-items-center rounded-full bg-amber-400 font-mono text-xs font-bold text-slate-950">{{ index + 1 }}</span>
               <span class="min-w-0 truncate">
                 {{ leg.system.name }}
-                <span v-if="leg.pilots.length > 0" class="text-slate-400">{{ leg.pilots.join(', ') }}</span>
+                <span v-if="leg.pilots.length > 0" class="text-slate-400" :title="leg.pilots.join(', ')">{{ leg.pilots.join(', ') }}</span>
               </span>
               <span class="font-mono text-xs text-slate-400">{{ t('intel.ships.ago', { age: ageLabel(leg.lastAt) }) }}</span>
             </div>
