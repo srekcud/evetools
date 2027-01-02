@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { createI18n } from 'vue-i18n'
 import IntelCompanion from '@/components/intel/IntelCompanion.vue'
 import IntelCompanionBar from '@/components/intel/IntelCompanionBar.vue'
+import IntelCompanionFooter from '@/components/intel/IntelCompanionFooter.vue'
 import IntelCompanionHeader from '@/components/intel/IntelCompanionHeader.vue'
 import IntelCompanionPilots from '@/components/intel/IntelCompanionPilots.vue'
 import IntelCompanionReports from '@/components/intel/IntelCompanionReports.vue'
@@ -78,7 +79,7 @@ vi.mock('@/composables/useIntelCompanionDetail', () => ({
 }))
 
 vi.mock('@/composables/useIntelReader', () => ({
-  useIntelReader: () => ({ state: ref('reading'), errorCause: ref(null) }),
+  useIntelReader: () => ({ state: ref('reading'), errorCause: ref(null), chosenChannels: ref(['aldarin.intel']) }),
 }))
 
 vi.mock('@/composables/useIntelAlertSettings', () => ({
@@ -138,15 +139,19 @@ describe('intel companion pinned threat', () => {
     expect(header.nextElementSibling).toBe(banner)
   })
 
-  it('keeps the window notice and the character error below the threat banner', () => {
-    charactersErrorRef.value = 'boom'
+  it('hands the window notice to the footer instead of the scrolling region', () => {
     const wrapper = companion('compact', 'Window notice')
+
+    expect(wrapper.findComponent(IntelCompanionFooter).props('notice')).toBe('Window notice')
+    expect(wrapper.findAll('p[role="status"]').filter(node => node.text() === 'Window notice')).toHaveLength(0)
+  })
+
+  it('keeps the character error below the threat banner', () => {
+    charactersErrorRef.value = 'boom'
+    const wrapper = companion('compact')
     const banner = wrapper.findComponent(IntelCompanionThreat).element
-    const notice = wrapper.findAll('p[role="status"]').filter(node => node.text() === 'Window notice')
     const characterError = wrapper.get('p[role="alert"]')
 
-    expect(notice).toHaveLength(1)
-    expect(banner.compareDocumentPosition(notice[0].element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(banner.compareDocumentPosition(characterError.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 

@@ -7942,6 +7942,22 @@
       "muteTitle": "Mute the alert sound until this session ends",
       "test": "Test",
       "testTitle": "Play the alert sound at the chosen volume"
+    },
+    "sources": {
+      "channels": "{count} channel | {count} channels",
+      "noChannel": "no channel chosen",
+      "unsupported": "Chatlogs cannot be read here",
+      "none": "no Chatlogs folder",
+      "permission": "folder access to grant",
+      "error": "Chatlogs read error",
+      "stopped": "reading stopped",
+      "relayBoth": "relay received and shared",
+      "relayReceive": "relay received",
+      "relayShare": "relay shared",
+      "relayOff": "relay off",
+      "relayLoad": "relay unreachable",
+      "relaySend": "relay sending failed",
+      "title": "Sources of the intel: {state}"
     }
   },
   "piCompanion": {
