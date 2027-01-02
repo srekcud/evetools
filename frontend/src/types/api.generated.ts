@@ -12611,6 +12611,8 @@ export type components = {
                 solarSystemId: number;
                 solarSystemName: string;
                 x: number | null;
+                x2d: number | null;
+                y2d: number | null;
                 z: number | null;
             }[];
         };
@@ -12630,6 +12632,8 @@ export type components = {
                 solarSystemId: number;
                 solarSystemName: string;
                 x: number | null;
+                x2d: number | null;
+                y2d: number | null;
                 z: number | null;
             }[];
         };

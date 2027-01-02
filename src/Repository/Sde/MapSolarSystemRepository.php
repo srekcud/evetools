@@ -68,7 +68,7 @@ class MapSolarSystemRepository extends ServiceEntityRepository
     /**
      * @param array<int> $solarSystemIds
      *
-     * @return array<int, array{solarSystemId: int, solarSystemName: string, security: float, regionId: int, regionName: string, x: float|null, z: float|null}> keyed by solar system id
+     * @return array<int, array{solarSystemId: int, solarSystemName: string, security: float, regionId: int, regionName: string, x: float|null, z: float|null, x2d: float|null, y2d: float|null}> keyed by solar system id
      */
     public function findWithRegionBySolarSystemIds(array $solarSystemIds): array
     {
@@ -77,7 +77,7 @@ class MapSolarSystemRepository extends ServiceEntityRepository
         }
 
         $rows = $this->getEntityManager()->createQueryBuilder()
-            ->select('s.solarSystemId', 's.solarSystemName', 's.security', 's.regionId', 'r.regionName', 's.x', 's.z')
+            ->select('s.solarSystemId', 's.solarSystemName', 's.security', 's.regionId', 'r.regionName', 's.x', 's.z', 's.x2d', 's.y2d')
             ->from(MapSolarSystem::class, 's')
             ->innerJoin(MapRegion::class, 'r', 'WITH', 'r.regionId = s.regionId')
             ->where('s.solarSystemId IN (:solarSystemIds)')

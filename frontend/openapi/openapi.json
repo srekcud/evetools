@@ -63039,6 +63039,8 @@
                                 "regionName",
                                 "x",
                                 "z",
+                                "x2d",
+                                "y2d",
                                 "jumps"
                             ],
                             "properties": {
@@ -63064,6 +63066,18 @@
                                     ]
                                 },
                                 "z": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "x2d": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "y2d": {
                                     "type": [
                                         "number",
                                         "null"
@@ -63127,6 +63141,8 @@
                                         "regionName",
                                         "x",
                                         "z",
+                                        "x2d",
+                                        "y2d",
                                         "jumps"
                                     ],
                                     "properties": {
@@ -63152,6 +63168,18 @@
                                             ]
                                         },
                                         "z": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "x2d": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "y2d": {
                                             "type": [
                                                 "number",
                                                 "null"

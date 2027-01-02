@@ -40,6 +40,12 @@ class MapSolarSystem
     private ?float $z = null;
 
     #[ORM\Column(type: 'float', nullable: true)]
+    private ?float $x2d = null;
+
+    #[ORM\Column(type: 'float', nullable: true)]
+    private ?float $y2d = null;
+
+    #[ORM\Column(type: 'float', nullable: true)]
     private ?float $xMin = null;
 
     #[ORM\Column(type: 'float', nullable: true)]
@@ -176,6 +182,28 @@ class MapSolarSystem
     public function setZ(?float $z): static
     {
         $this->z = $z;
+        return $this;
+    }
+
+    public function getX2d(): ?float
+    {
+        return $this->x2d;
+    }
+
+    public function setX2d(?float $x2d): static
+    {
+        $this->x2d = $x2d;
+        return $this;
+    }
+
+    public function getY2d(): ?float
+    {
+        return $this->y2d;
+    }
+
+    public function setY2d(?float $y2d): static
+    {
+        $this->y2d = $y2d;
         return $this;
     }
 

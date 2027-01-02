@@ -171,6 +171,7 @@ class SdeMapImporter
             $x = $position['x'] ?? ($position[0] ?? null);
             $y = $position['y'] ?? ($position[1] ?? null);
             $z = $position['z'] ?? ($position[2] ?? null);
+            $flatPosition = $system['position2D'] ?? [];
 
             $batch[] = [
                 'solar_system_id' => (int) $solarSystemId,
@@ -180,6 +181,8 @@ class SdeMapImporter
                 'x' => $x,
                 'y' => $y,
                 'z' => $z,
+                'x2d' => $flatPosition['x'] ?? ($flatPosition[0] ?? null),
+                'y2d' => $flatPosition['y'] ?? ($flatPosition[1] ?? null),
                 'x_min' => null,
                 'x_max' => null,
                 'y_min' => null,
