@@ -1,19 +1,25 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS } from '@/components/intel/intelStyles'
+import { BUTTON_ACCENT_CLASS, BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS } from '@/components/intel/intelStyles'
+import { useThreatBlindMessage } from '@/composables/useThreatBlindMessage'
 import { formatReportAge, reportAgeSeconds } from '@/intel/reportAge'
+import type { ThreatBlindReason } from '@/intel/threatBlind'
 import type { NearestThreat } from '@/intel/threats'
 
 const props = defineProps<{
   threat: NearestThreat | null
   nowMs: number
   feedback: string | null
+  blindReason: ThreatBlindReason | null
+  errorCause: string | null
 }>()
 
-const emit = defineEmits<{ route: [solarSystemId: number, solarSystemName: string] }>()
+const emit = defineEmits<{ route: [solarSystemId: number, solarSystemName: string]; 'open-sources': [] }>()
 
 const { t } = useI18n()
+
+const blindMessage = useThreatBlindMessage(() => props.blindReason, () => props.errorCause)
 
 const headline = computed(() => {
   if (props.threat === null) return ''
@@ -56,6 +62,25 @@ const details = computed(() => {
         data-testid="intel-companion-route"
         @click="emit('route', threat.report.system.id, threat.report.system.name)"
       >{{ t('intelCompanion.threat.route') }}</button>
+    </div>
+    <div
+      v-else-if="blindMessage !== null"
+      role="status"
+      class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 border-l-2 border-amber-400 bg-amber-400/5 px-2 py-1.5"
+      data-testid="intel-companion-unknown-threat"
+    >
+      <span class="min-w-8 text-center font-mono text-2xl leading-none text-amber-400" aria-hidden="true">?</span>
+      <div class="min-w-0">
+        <p class="truncate text-[13px] font-bold text-amber-200">{{ t('intelCompanion.threat.unknown') }}</p>
+        <span class="block truncate text-xs text-slate-400" :title="blindMessage">{{ blindMessage }}</span>
+      </div>
+      <button
+        type="button"
+        :class="[BUTTON_ACCENT_CLASS, BUTTON_SMALL_CLASS]"
+        :title="t('intelCompanion.threat.sourcesTitle')"
+        data-testid="intel-companion-open-sources"
+        @click="emit('open-sources')"
+      >{{ t('intelCompanion.threat.sources') }}</button>
     </div>
     <p v-else role="status" class="border-l-2 border-emerald-400 bg-emerald-400/5 px-2 py-1.5 text-[13px] text-emerald-300" data-testid="intel-companion-no-threat">{{ t('intelCompanion.threat.none') }}</p>
     <p v-if="feedback !== null" role="status" class="mt-1 text-xs text-slate-400" data-testid="intel-companion-feedback">{{ feedback }}</p>

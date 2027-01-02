@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IntelCompanionBar from '@/components/intel/IntelCompanionBar.vue'
 import IntelCompanionBridges from '@/components/intel/IntelCompanionBridges.vue'
 import IntelCompanionCharacters from '@/components/intel/IntelCompanionCharacters.vue'
-import IntelCompanionFolderPanel, { type IntelCompanionFolderReason } from '@/components/intel/IntelCompanionFolderPanel.vue'
 import IntelCompanionFooter from '@/components/intel/IntelCompanionFooter.vue'
 import IntelCompanionHeader, { type IntelCompanionReaderStatus } from '@/components/intel/IntelCompanionHeader.vue'
 import IntelCompanionPilots from '@/components/intel/IntelCompanionPilots.vue'
@@ -21,7 +21,9 @@ import { useIntelCompanionView } from '@/composables/useIntelCompanionView'
 import { useIntelReader } from '@/composables/useIntelReader'
 import { useOpenWindow } from '@/composables/useOpenWindow'
 import type { IntelCompanionSizeKey } from '@/intel/intelCompanionSize'
+import { threatBlindReason } from '@/intel/threatBlind'
 import { useIntelCompanionStore } from '@/stores/intelCompanion'
+import { useIntelReportsStore } from '@/stores/intelReports'
 import type { IntelSystemStat } from '@/types/intel'
 
 const props = withDefaults(defineProps<{ size: IntelCompanionSizeKey; notice?: string | null }>(), { notice: null })
@@ -30,7 +32,8 @@ const emit = defineEmits<{ 'set-size': [size: IntelCompanionSizeKey]; 'open-sour
 const { t } = useI18n()
 const companion = useIntelCompanionStore()
 const view = useIntelCompanionView()
-const { supported, state, errorCause } = useIntelReader()
+const { state, errorCause } = useIntelReader()
+const { reports } = storeToRefs(useIntelReportsStore())
 const { alertSettings } = useIntelAlertSettings()
 const { openWaypoint } = useOpenWindow()
 
@@ -54,12 +57,7 @@ const readerStatus = computed<IntelCompanionReaderStatus>(() => {
   return state.value === 'needs-permission' ? 'permission' : 'stopped'
 })
 
-const folderReason = computed<IntelCompanionFolderReason | null>(() => {
-  if (!supported) return 'unsupported'
-  if (state.value === 'idle') return 'none'
-  if (state.value === 'needs-permission') return 'permission'
-  return state.value === 'error' ? 'error' : null
-})
+const blindReason = computed(() => threatBlindReason(state.value, reports.value, view.now.value))
 
 const systemName = computed(() => (view.activeCharacter.value === null ? null : view.activeCharacter.value.solarSystemName))
 const security = computed(() => (view.characterSystem.value === null ? null : view.characterSystem.value.security))
@@ -88,8 +86,11 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
       :now-ms="view.now.value"
       :reader-status="readerStatus"
       :sound-threshold-jumps="alertSettings.soundThresholdJumps"
+      :blind-reason="blindReason"
+      :error-cause="errorCause"
       @set-size="emit('set-size', $event)"
       @route="routeTo"
+      @open-sources="emit('open-sources')"
     />
     <template v-else>
       <IntelCompanionHeader
@@ -105,10 +106,17 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
       />
       <div class="min-h-0 flex-1 overflow-y-auto pb-2 [scrollbar-color:#273445_transparent] [scrollbar-width:thin]">
         <p v-if="notice !== null" class="mx-3 mt-2 border-l-2 border-slate-700 bg-white/[0.03] px-2 py-1.5 text-xs italic text-slate-400" role="status">{{ notice }}</p>
-        <IntelCompanionFolderPanel v-if="folderReason !== null" :reason="folderReason" :cause="errorCause" @open-sources="emit('open-sources')" />
         <p v-if="view.charactersError.value !== null" role="alert" class="mx-3 mt-2 border-l-2 border-red-500 bg-red-500/10 px-2 py-1.5 text-xs text-red-300">{{ t('intel.map.charactersFailed', { cause: view.charactersError.value }) }}</p>
         <p v-else-if="showsNoCharacter" class="mx-3 mt-2 text-xs text-slate-400" role="status" data-testid="intel-companion-no-character">{{ t('intelCompanion.header.noCharacter') }}</p>
-        <IntelCompanionThreat :threat="view.threat.value" :now-ms="view.now.value" :feedback="routeFeedback" @route="routeTo" />
+        <IntelCompanionThreat
+          :threat="view.threat.value"
+          :now-ms="view.now.value"
+          :feedback="routeFeedback"
+          :blind-reason="blindReason"
+          :error-cause="errorCause"
+          @route="routeTo"
+          @open-sources="emit('open-sources')"
+        />
 
         <div class="mx-3 mt-2" data-testid="intel-companion-map">
           <p v-if="view.characterSolarSystemId.value === null" class="border border-slate-800 px-3 py-4 text-center text-xs text-slate-400" role="status">{{ t('intelCompanion.map.hidden') }}</p>

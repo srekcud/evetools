@@ -7892,7 +7892,10 @@
     "threat": {
       "none": "Aucune menace signalée",
       "route": "Route",
-      "routeTitle": "Poser l'itinéraire vers {system} en jeu"
+      "routeTitle": "Poser l'itinéraire vers {system} en jeu",
+      "unknown": "Menace inconnue",
+      "sources": "Sources",
+      "sourcesTitle": "Ouvrir Intel > Sources dans la fenêtre principale"
     },
     "bar": {
       "headlineTitle": "Sauts · système · hostiles · âge",
@@ -7921,9 +7924,7 @@
       "routeFailed": "La distance à la menace n'a pas pu être calculée : {cause}"
     },
     "folder": {
-      "none": "Aucun dossier Chatlogs choisi.",
-      "mainWindow": "Le dossier se choisit depuis la fenêtre principale, dans Intel > Sources.",
-      "choose": "Ouvrir Intel > Sources"
+      "none": "Aucun dossier Chatlogs choisi."
     },
     "alerts": {
       "soundOff": "alertes sonores désactivées",
