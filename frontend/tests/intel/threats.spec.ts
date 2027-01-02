@@ -122,6 +122,15 @@ describe('nearest threat from the own characters', () => {
     expect(nearestThreatFromCharacters([hostileK7], [first], NOW_MS)).toEqual({ report: hostileK7, jumps: 2, characterName: null })
   })
 
+  it('carries the approach system of the origin that reaches the threat, and none when that origin does not know it', () => {
+    const near = { name: 'Kael Morrow', jumpsBySolarSystemId: new Map([[30001, 2]]), approachNamesBySolarSystemId: new Map([[30001, '4M-HGL']]) }
+    const far = { name: 'Kael Morrow II', jumpsBySolarSystemId: new Map([[30001, 6]]), approachNamesBySolarSystemId: new Map([[30001, 'AM-4GT']]) }
+    const withoutApproach = { name: 'Kael Morrow III', jumpsBySolarSystemId: new Map([[30001, 1]]), approachNamesBySolarSystemId: new Map<number, string>() }
+
+    expect(nearestThreatFromCharacters([hostileK7], [far, near], NOW_MS)).toEqual({ report: hostileK7, jumps: 2, characterName: 'Kael Morrow', viaSystemName: '4M-HGL' })
+    expect(nearestThreatFromCharacters([hostileK7], [near, withoutApproach], NOW_MS)?.viaSystemName).toBeUndefined()
+  })
+
   it('ignores a character that does not reach the threat and reports unknown jumps without a name when none does', () => {
     const blind = { name: 'Kael Morrow', jumpsBySolarSystemId: new Map<number, number>() }
     const sighted = { name: 'Kael Morrow II', jumpsBySolarSystemId: new Map([[30001, 5]]) }

@@ -2,9 +2,9 @@ import type { ChannelReport } from '@/intel/chatLogWatcher'
 
 export const THREAT_MAX_AGE_MS = 15 * 60 * 1000
 
-export type NearestThreat = { report: ChannelReport; jumps: number | null; characterName?: string | null }
+export type NearestThreat = { report: ChannelReport; jumps: number | null; characterName?: string | null; viaSystemName?: string }
 
-export type CharacterThreatOrigin = { name: string; jumpsBySolarSystemId: ReadonlyMap<number, number> }
+export type CharacterThreatOrigin = { name: string; jumpsBySolarSystemId: ReadonlyMap<number, number>; approachNamesBySolarSystemId?: ReadonlyMap<number, string> }
 
 export function isFreshHostile(report: ChannelReport, nowMs: number): boolean {
   return report.status === 'hostile' && nowMs - report.at < THREAT_MAX_AGE_MS
@@ -70,7 +70,7 @@ export function nearestThreatFromCharacters(
   for (const origin of origins) {
     const threat = nearestThreat(reports, origin.jumpsBySolarSystemId, nowMs)
     if (threat !== null && threat.jumps !== null && (nearest === null || threat.jumps < nearest.jumps)) {
-      nearest = { report: threat.report, jumps: threat.jumps, characterName: origins.length > 1 ? origin.name : null }
+      nearest = { report: threat.report, jumps: threat.jumps, characterName: origins.length > 1 ? origin.name : null, viaSystemName: origin.approachNamesBySolarSystemId?.get(threat.report.system.id) }
     }
   }
   if (nearest !== null) return nearest

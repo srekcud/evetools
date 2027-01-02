@@ -88,6 +88,7 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
       :threat="view.threat.value"
       :cleared-threat="view.clearedThreat.value"
       :top-danger="pilots.topDanger.value"
+      :last-report="view.recentReports.value[0] ?? null"
       :now-ms="view.now.value"
       :reader-status="readerStatus"
       :sound-threshold-jumps="alertSettings.soundThresholdJumps"

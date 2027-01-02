@@ -1,7 +1,7 @@
 export type IntelCompanionSizeKey = 'bar' | 'compact' | 'detail'
 
 export const INTEL_COMPANION_WINDOW_SIZES: Record<IntelCompanionSizeKey, { width: number; height: number }> = {
-  bar: { width: 1240, height: 72 },
+  bar: { width: 340, height: 100 },
   compact: { width: 360, height: 640 },
   detail: { width: 520, height: 760 },
 }
