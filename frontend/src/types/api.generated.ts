@@ -923,6 +923,26 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/industry/character-fittings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the fittings saved in game by my characters
+         * @description Reads the saved fittings of each character of the user that granted the fittings scope and gives each of them as an EFT text. A character that could not be read says why instead of listing no fitting
+         */
+        get: operations["api_industrycharacter-fittings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/industry/character-skills": {
         parameters: {
             query?: never;
@@ -8937,6 +8957,44 @@ export type components = {
             query: string;
             /** @default false */
             truncated: boolean;
+        };
+        /** @description The fittings saved in game by each character of the user, as EFT texts ready to be pasted into a fleet doctrine */
+        CharacterFittings: {
+            characters: {
+                characterId: number;
+                characterName: string;
+                fittings: {
+                    eft: string;
+                    fittingId: number;
+                    hullName: string;
+                    hullTypeId: number;
+                    itemCount: number;
+                    name: string;
+                }[];
+                /** @enum {string} */
+                status: "read" | "missing_token" | "authentication_required" | "missing_scope" | "esi_rate_limited" | "esi_unavailable" | "esi_error" | "sync_failed";
+            }[];
+            /** @default me */
+            id: string;
+        };
+        /** @description The fittings saved in game by each character of the user, as EFT texts ready to be pasted into a fleet doctrine */
+        "CharacterFittings.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            characters: {
+                characterId: number;
+                characterName: string;
+                fittings: {
+                    eft: string;
+                    fittingId: number;
+                    hullName: string;
+                    hullTypeId: number;
+                    itemCount: number;
+                    name: string;
+                }[];
+                /** @enum {string} */
+                status: "read" | "missing_token" | "authentication_required" | "missing_scope" | "esi_rate_limited" | "esi_unavailable" | "esi_error" | "sync_failed";
+            }[];
+            /** @default me */
+            id: string;
         };
         /** @description Current location and online status of the characters of the user */
         CharacterLocation: {
@@ -26206,6 +26264,49 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["IndustryBuyVsBuild"];
                     "application/ld+json": components["schemas"]["IndustryBuyVsBuild.jsonld"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "api_industrycharacter-fittings_get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description CharacterFittings resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CharacterFittings"];
+                    "application/ld+json": components["schemas"]["CharacterFittings.jsonld"];
                 };
             };
             /** @description Forbidden */
