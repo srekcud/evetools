@@ -8,9 +8,6 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Industry\Doctrine\FleetDoctrineLossesResource;
 use App\ApiResource\Input\Industry\Doctrine\RestockFleetDoctrineLossesInput;
-use App\Dto\CharacterLossReading;
-use App\Enum\LossReadingStatus;
-use App\Industry\Domain\FleetDoctrine\HullLoss;
 use App\Service\Account\AuthenticatedUser;
 use App\Service\Industry\Doctrine\FleetDoctrineLossesReader;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -35,25 +32,8 @@ final readonly class FleetDoctrineLossesProvider implements ProviderInterface
 
         $resource = new FleetDoctrineLossesResource();
         $resource->days = $report->days;
-        $resource->hulls = array_map(
-            static fn (HullLoss $hull): array => [
-                'hullTypeId' => $hull->hullTypeId,
-                'hullName' => $report->hullNames[$hull->hullTypeId] ?? null,
-                'losses' => $hull->losses,
-                'doctrineNames' => $hull->doctrineNames,
-                'inDoctrine' => $hull->isInDoctrine(),
-            ],
-            $report->losses->hulls,
-        );
-        $resource->characters = array_map(
-            static fn (CharacterLossReading $reading): array => [
-                'characterId' => $reading->eveCharacterId,
-                'characterName' => $reading->characterName,
-                'status' => $reading->status->value,
-                'lossCount' => \in_array($reading->status, [LossReadingStatus::Read, LossReadingStatus::Partial], true) ? \count($reading->lostShipTypeIds) : null,
-            ],
-            $report->readings,
-        );
+        $resource->hulls = $report->hullRows();
+        $resource->characters = $report->characterRows();
 
         return $resource;
     }
