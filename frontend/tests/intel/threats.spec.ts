@@ -1,4 +1,4 @@
-import { latestClearedThreat, nearestThreat, systemsToAvoid } from '@/intel/threats'
+import { latestClearedThreat, nearestThreat, nearestThreatFromCharacters, systemsToAvoid } from '@/intel/threats'
 import { K7_MDS, MJ_5F9, ZERO_P_F3K } from './chatLogFixtures'
 import { HOUR_MS, MINUTE_MS, NOW_MS, SECOND_MS, reportOf } from './intelFixtures'
 
@@ -99,5 +99,36 @@ describe('systems to avoid', () => {
     expect([...systemsToAvoid(reports, NOW_MS, [30002, 30001])].sort((left, right) => left - right)).toEqual([30001, 30002])
     expect(systemsToAvoid(reports, NOW_MS, [])).toEqual([30001])
     expect(systemsToAvoid([], NOW_MS, [])).toEqual([])
+  })
+})
+
+describe('nearest threat from the own characters', () => {
+  const hostileK7 = reportOf(K7_MDS, 2 * MINUTE_MS)
+  const hostileMj = reportOf(MJ_5F9, 1 * MINUTE_MS)
+
+  it('counts the jumps from the own character nearest to the threat and names it', () => {
+    const selected = { name: 'Kael Morrow', jumpsBySolarSystemId: new Map([[30001, 4], [30003, 6]]) }
+    const alt = { name: 'Kael Morrow II', jumpsBySolarSystemId: new Map([[30001, 1], [30003, 7]]) }
+
+    expect(nearestThreatFromCharacters([hostileK7], [selected, alt], NOW_MS)).toEqual({ report: hostileK7, jumps: 1, characterName: 'Kael Morrow II' })
+    expect(nearestThreatFromCharacters([hostileK7, hostileMj], [selected, alt], NOW_MS)).toEqual({ report: hostileK7, jumps: 1, characterName: 'Kael Morrow II' })
+  })
+
+  it('keeps the first character on a tie and does not name the character when only one is located', () => {
+    const first = { name: 'Kael Morrow', jumpsBySolarSystemId: new Map([[30001, 2]]) }
+    const second = { name: 'Kael Morrow II', jumpsBySolarSystemId: new Map([[30001, 2]]) }
+
+    expect(nearestThreatFromCharacters([hostileK7], [first, second], NOW_MS)).toEqual({ report: hostileK7, jumps: 2, characterName: 'Kael Morrow' })
+    expect(nearestThreatFromCharacters([hostileK7], [first], NOW_MS)).toEqual({ report: hostileK7, jumps: 2, characterName: null })
+  })
+
+  it('ignores a character that does not reach the threat and reports unknown jumps without a name when none does', () => {
+    const blind = { name: 'Kael Morrow', jumpsBySolarSystemId: new Map<number, number>() }
+    const sighted = { name: 'Kael Morrow II', jumpsBySolarSystemId: new Map([[30001, 5]]) }
+
+    expect(nearestThreatFromCharacters([hostileK7], [blind, sighted], NOW_MS)).toEqual({ report: hostileK7, jumps: 5, characterName: 'Kael Morrow II' })
+    expect(nearestThreatFromCharacters([hostileK7], [blind, { ...blind, name: 'Kael Morrow II' }], NOW_MS)).toEqual({ report: hostileK7, jumps: null, characterName: null })
+    expect(nearestThreatFromCharacters([hostileK7], [], NOW_MS)).toEqual({ report: hostileK7, jumps: null, characterName: null })
+    expect(nearestThreatFromCharacters([], [sighted], NOW_MS)).toBeNull()
   })
 })

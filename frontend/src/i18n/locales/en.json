@@ -7893,7 +7893,8 @@
       "none": "No threat reported",
       "cleared": "{system} clr {ago}",
       "route": "Route",
-      "routeTitle": "Set the route to {system} in game"
+      "routeTitle": "Set the route to {system} in game",
+      "fromCharacter": "from {name}"
     },
     "bar": {
       "headlineTitle": "Jumps · system · hostiles · age",

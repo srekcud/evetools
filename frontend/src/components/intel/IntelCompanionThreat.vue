@@ -31,7 +31,8 @@ const details = computed(() => {
   const { report } = props.threat
   const age = formatReportAge(reportAgeSeconds(report.at, props.nowMs))
   const ageText = age === null ? t('intel.unknown') : t('intel.pilots.ago', { age })
-  return [report.pilots.join(', '), report.ships.join(', '), ageText, report.source === 'relay' ? t('intel.relay.source') : report.channel].filter(part => part !== '').join(' · ')
+  const characterText = props.threat.characterName ? t('intelCompanion.threat.fromCharacter', { name: props.threat.characterName }) : ''
+  return [report.pilots.join(', '), report.ships.join(', '), ageText, characterText, report.source === 'relay' ? t('intel.relay.source') : report.channel].filter(part => part !== '').join(' · ')
 })
 </script>
 

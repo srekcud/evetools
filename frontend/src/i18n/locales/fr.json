@@ -7893,7 +7893,8 @@
       "none": "Aucune menace signalée",
       "cleared": "{system} clr {ago}",
       "route": "Route",
-      "routeTitle": "Poser l'itinéraire vers {system} en jeu"
+      "routeTitle": "Poser l'itinéraire vers {system} en jeu",
+      "fromCharacter": "de {name}"
     },
     "bar": {
       "headlineTitle": "Sauts · système · hostiles · âge",

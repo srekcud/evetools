@@ -2,7 +2,9 @@ import type { ChannelReport } from '@/intel/chatLogWatcher'
 
 export const THREAT_MAX_AGE_MS = 15 * 60 * 1000
 
-export type NearestThreat = { report: ChannelReport; jumps: number | null }
+export type NearestThreat = { report: ChannelReport; jumps: number | null; characterName?: string | null }
+
+export type CharacterThreatOrigin = { name: string; jumpsBySolarSystemId: ReadonlyMap<number, number> }
 
 export function isFreshHostile(report: ChannelReport, nowMs: number): boolean {
   return report.status === 'hostile' && nowMs - report.at < THREAT_MAX_AGE_MS
@@ -57,6 +59,23 @@ export function nearestThreat(
     return located.reduce((nearest, entry) => (entry.jumps < nearest.jumps ? entry : nearest))
   }
   return candidates.length > 0 ? { report: candidates[0], jumps: null } : null
+}
+
+export function nearestThreatFromCharacters(
+  reports: ChannelReport[],
+  origins: readonly CharacterThreatOrigin[],
+  nowMs: number,
+): NearestThreat | null {
+  let nearest: (NearestThreat & { jumps: number }) | null = null
+  for (const origin of origins) {
+    const threat = nearestThreat(reports, origin.jumpsBySolarSystemId, nowMs)
+    if (threat !== null && threat.jumps !== null && (nearest === null || threat.jumps < nearest.jumps)) {
+      nearest = { report: threat.report, jumps: threat.jumps, characterName: origins.length > 1 ? origin.name : null }
+    }
+  }
+  if (nearest !== null) return nearest
+  const unlocated = nearestThreat(reports, new Map(), nowMs)
+  return unlocated === null ? null : { ...unlocated, characterName: null }
 }
 
 export function systemsToAvoid(reports: ChannelReport[], nowMs: number, manuallyAvoidedIds: readonly number[]): number[] {
