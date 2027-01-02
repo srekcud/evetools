@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Constant\EveConstants;
-use App\Industry\Domain\RawMaterialSafetyMargin;
 use App\Repository\IndustryUserSettingsRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -19,6 +18,8 @@ class IndustryUserSettings
     public const float DEFAULT_MAX_JOB_DURATION_DAYS = 2.0;
     public const float MINIMUM_MAX_JOB_DURATION_DAYS = 0.5;
     public const float MAXIMUM_MAX_JOB_DURATION_DAYS = 3650.0;
+    public const int MINIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT = 0;
+    public const int MAXIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT = 50;
 
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME, unique: true)]
@@ -51,8 +52,8 @@ class IndustryUserSettings
     #[ORM\Column(type: 'float', options: ['default' => self::DEFAULT_MAX_JOB_DURATION_DAYS])]
     private float $maxJobDurationDays = self::DEFAULT_MAX_JOB_DURATION_DAYS;
 
-    #[ORM\Column(type: 'integer', options: ['default' => RawMaterialSafetyMargin::MINIMUM_PERCENT])]
-    private int $rawMaterialSafetyMarginPercent = RawMaterialSafetyMargin::MINIMUM_PERCENT;
+    #[ORM\Column(type: 'integer', options: ['default' => self::MINIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT])]
+    private int $rawMaterialSafetyMarginPercent = self::MINIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT;
 
     /** @var list<int> */
     #[ORM\Column(type: 'json', options: ['default' => '[]'])]
@@ -140,15 +141,23 @@ class IndustryUserSettings
         return $this;
     }
 
-    public function getRawMaterialSafetyMargin(): RawMaterialSafetyMargin
+    public function getRawMaterialSafetyMarginPercent(): int
     {
-        return new RawMaterialSafetyMargin($this->rawMaterialSafetyMarginPercent);
+        return $this->rawMaterialSafetyMarginPercent;
     }
 
-    public function changeRawMaterialSafetyMargin(RawMaterialSafetyMargin $margin): static
+    public function setRawMaterialSafetyMarginPercent(int $percent): static
     {
-        $this->rawMaterialSafetyMarginPercent = $margin->percent;
+        self::guardRawMaterialSafetyMarginPercent($percent);
+        $this->rawMaterialSafetyMarginPercent = $percent;
         return $this;
+    }
+
+    public static function guardRawMaterialSafetyMarginPercent(int $percent): void
+    {
+        if ($percent < self::MINIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT || $percent > self::MAXIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT) {
+            throw new \InvalidArgumentException(sprintf('The raw material safety margin must be between %d and %d percent.', self::MINIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT, self::MAXIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT));
+        }
     }
 
     /**

@@ -8,7 +8,6 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryUserSettings;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
-use App\Industry\Domain\RawMaterialSafetyMargin;
 
 class CreateProjectInput
 {
@@ -91,7 +90,7 @@ class CreateProjectInput
     #[Assert\LessThanOrEqual(IndustryUserSettings::MAXIMUM_MAX_JOB_DURATION_DAYS)]
     public ?float $maxJobDurationDays = null;
 
-    #[Assert\Range(min: RawMaterialSafetyMargin::MINIMUM_PERCENT, max: RawMaterialSafetyMargin::MAXIMUM_PERCENT)]
+    #[Assert\Range(min: IndustryUserSettings::MINIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT, max: IndustryUserSettings::MAXIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT)]
     public ?int $rawMaterialSafetyMarginPercent = null;
 
     public bool $fixedRuns = false;

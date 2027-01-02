@@ -41,8 +41,6 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Uid\Uuid;
-use App\Repository\IndustryUserSettingsRepository;
-use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(SubmitContributionProcessor::class)]
 #[AllowMockObjectsWithoutExpectations]
@@ -178,7 +176,7 @@ final class SubmitOwnStockSupplyProcessorTest extends TestCase
             $memberRepository,
             $bomItemRepository,
             $this->contributionService,
-            new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))),
+            new ProjectResourceMapper(),
             new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
             $this->createStub(ContributorWalletRefresher::class),
             $this->createStub(UnclaimedStockGuard::class),

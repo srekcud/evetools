@@ -15,6 +15,7 @@ use App\Service\Industry\Project\ProjectAccessChecker;
 use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Uid\Uuid;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 /**
  * @implements ProviderInterface<IndustryProjectResource>
@@ -27,6 +28,7 @@ class ProjectProvider implements ProviderInterface
         private readonly IndustryProjectParticipantRepository $memberRepository,
         private readonly ProjectAccessChecker $accessChecker,
         private readonly ProjectResourceMapper $mapper,
+        private readonly ProjectRawMaterialSafetyMargins $safetyMargins,
     ) {
     }
 
@@ -48,6 +50,6 @@ class ProjectProvider implements ProviderInterface
             'status' => ParticipantStatus::Accepted,
         ]);
 
-        return $this->mapper->projectToResource($project, $membership);
+        return $this->mapper->projectToResource($project, $membership, effectiveRawMaterialSafetyMarginPercent: $this->safetyMargins->effectivePercentOf($project));
     }
 }

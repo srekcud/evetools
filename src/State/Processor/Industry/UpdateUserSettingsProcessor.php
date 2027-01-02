@@ -10,10 +10,9 @@ use ApiPlatform\Validator\Exception\ValidationException;
 use App\ApiResource\Industry\UserSettingsResource;
 use App\ApiResource\Input\Industry\UpdateUserSettingsInput;
 use App\Entity\IndustryUserSettings;
-use App\Industry\Domain\RawMaterialSafetyMargin;
 use App\Repository\IndustryProjectRepository;
 use App\Repository\IndustryUserSettingsRepository;
-use App\Entity\User;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Service\Account\AuthenticatedUser;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,6 +30,7 @@ class UpdateUserSettingsProcessor implements ProcessorInterface
         private readonly MapSolarSystemRepository $solarSystemRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly IndustryProjectRepository $projectRepository,
+        private readonly ProjectRawMaterialSafetyMargins $safetyMargins,
     ) {
     }
 
@@ -81,8 +81,10 @@ class UpdateUserSettingsProcessor implements ProcessorInterface
         }
 
         if ($data->rawMaterialSafetyMarginPercent !== null) {
-            $settings->changeRawMaterialSafetyMargin(new RawMaterialSafetyMargin($data->rawMaterialSafetyMarginPercent));
-            $this->applyTheAccountDefaultToTheOpenProjectsOf($user, $settings->getRawMaterialSafetyMargin());
+            $settings->setRawMaterialSafetyMarginPercent($data->rawMaterialSafetyMarginPercent);
+            foreach ($this->projectRepository->findOpenOwnedBy($user) as $project) {
+                $this->safetyMargins->applyTheAccountDefaultTo($project, $settings);
+            }
         }
 
         $this->entityManager->flush();
@@ -94,7 +96,7 @@ class UpdateUserSettingsProcessor implements ProcessorInterface
         $resource->exportCostPerM3 = $settings->getExportCostPerM3();
         $resource->courierHubSolarSystemId = $settings->getCourierHubSolarSystemId();
         $resource->maxJobDurationDays = $settings->getMaxJobDurationDays();
-        $resource->rawMaterialSafetyMarginPercent = $settings->getRawMaterialSafetyMargin()->percent;
+        $resource->rawMaterialSafetyMarginPercent = $settings->getRawMaterialSafetyMarginPercent();
         $resource->courierHubSolarSystemName = $this->solarSystemRepository->find($resource->courierHubSolarSystemId)?->getSolarSystemName();
         $resource->jumpBridgeCostPerM3 = $settings->getJumpBridgeCostPerM3();
 
@@ -126,14 +128,5 @@ class UpdateUserSettingsProcessor implements ProcessorInterface
         throw new ValidationException(new ConstraintViolationList([
             new ConstraintViolation($message, $message, [], $solarSystemId, $propertyPath, $solarSystemId),
         ]));
-    }
-
-    private function applyTheAccountDefaultToTheOpenProjectsOf(User $owner, RawMaterialSafetyMargin $accountDefault): void
-    {
-        foreach ($this->projectRepository->findOpenOwnedBy($owner) as $project) {
-            if (null === $project->getRawMaterialSafetyMargin()) {
-                $project->applyRawMaterialSafetyMargin($accountDefault);
-            }
-        }
     }
 }

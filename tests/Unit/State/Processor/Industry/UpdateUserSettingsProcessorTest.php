@@ -12,6 +12,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryUserSettings;
 use App\Industry\Domain\RawMaterialSafetyMargin;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 use App\Entity\Sde\MapSolarSystem;
 use App\Entity\User;
 use App\Repository\IndustryUserSettingsRepository;
@@ -95,26 +96,26 @@ final class UpdateUserSettingsProcessorTest extends TestCase
 
         $resource = $this->patch($input);
 
-        self::assertSame([5, 5], [$this->settings->getRawMaterialSafetyMargin()->percent, $resource->rawMaterialSafetyMarginPercent]);
+        self::assertSame([5, 5], [$this->settings->getRawMaterialSafetyMarginPercent(), $resource->rawMaterialSafetyMarginPercent]);
     }
 
     #[Group('issue-2245')]
     public function testAPatchWithoutRawMaterialSafetyMarginKeepsTheStoredOne(): void
     {
-        $this->settings->changeRawMaterialSafetyMargin(new RawMaterialSafetyMargin(7));
+        $this->settings->setRawMaterialSafetyMarginPercent(7);
         $input = new UpdateUserSettingsInput();
         $input->exportCostPerM3 = 640.0;
 
         $this->patch($input);
 
-        self::assertSame(7, $this->settings->getRawMaterialSafetyMargin()->percent);
+        self::assertSame(7, $this->settings->getRawMaterialSafetyMarginPercent());
     }
 
     #[Group('issue-2245')]
     public function testANewAccountMarginIsAppliedToTheOpenProjectsThatFollowTheAccountDefaultOnly(): void
     {
         $following = $this->projectWithTritanium(1_250, null);
-        $overridden = $this->projectWithTritanium(1_250, new RawMaterialSafetyMargin(20));
+        $overridden = $this->projectWithTritanium(1_250, 20);
         $this->openProjects = [$following, $overridden];
         $input = new UpdateUserSettingsInput();
         $input->rawMaterialSafetyMarginPercent = 10;
@@ -124,12 +125,13 @@ final class UpdateUserSettingsProcessorTest extends TestCase
         self::assertSame([1_375, 1_500], [$following->getBomItems()->first()->getRequiredQuantity(), $overridden->getBomItems()->first()->getRequiredQuantity()]);
     }
 
-    private function projectWithTritanium(int $requiredQuantity, ?RawMaterialSafetyMargin $override): IndustryProject
+    private function projectWithTritanium(int $requiredQuantity, ?int $overridePercent): IndustryProject
     {
         $project = new IndustryProject($this->user);
-        $project->changeProductionSettings($project->getProductionSettings()->withRawMaterialSafetyMargin($override));
-        $project->addBomLine((new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setIsJob(false)->setRequiredQuantity($requiredQuantity));
-        $project->applyRawMaterialSafetyMargin($override ?? RawMaterialSafetyMargin::none());
+        $project->changeProductionSettings($project->getProductionSettings()->withRawMaterialSafetyMarginPercent($overridePercent));
+        $line = (new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setIsJob(false)->setRequiredQuantity($requiredQuantity);
+        $project->addBomLine($line);
+        ProjectRawMaterialSafetyMargins::applyToLine($line, new RawMaterialSafetyMargin($overridePercent ?? 0));
 
         return $project;
     }
@@ -386,7 +388,7 @@ final class UpdateUserSettingsProcessorTest extends TestCase
         $input = new UpdateUserSettingsInput();
         $input->exportCostPerM3 = 700.0;
 
-        $resource = (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager, $this->createStub(IndustryProjectRepository::class)))
+        $resource = (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager, $this->createStub(IndustryProjectRepository::class), new ProjectRawMaterialSafetyMargins($settingsRepository)))
             ->process($input, new Patch());
 
         self::assertSame(
@@ -420,7 +422,7 @@ final class UpdateUserSettingsProcessorTest extends TestCase
         $entityManager->expects($this->never())->method('flush');
 
         try {
-            (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager, $this->createStub(IndustryProjectRepository::class)))
+            (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager, $this->createStub(IndustryProjectRepository::class), new ProjectRawMaterialSafetyMargins($settingsRepository)))
                 ->process($input, new Patch());
         } catch (ValidationException $refusal) {
             return $refusal;
@@ -464,7 +466,7 @@ final class UpdateUserSettingsProcessorTest extends TestCase
         $projectRepository = $this->createStub(IndustryProjectRepository::class);
         $projectRepository->method('findOpenOwnedBy')->willReturnCallback(fn (User $owner): array => $owner === $this->user ? $this->openProjects : []);
 
-        return (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager, $projectRepository))
+        return (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager, $projectRepository, new ProjectRawMaterialSafetyMargins($settingsRepository)))
             ->process($input, new Patch());
     }
 

@@ -48,7 +48,7 @@ class IndustryProjectService
                 ->withProducerCharacterIds($data->producerCharacterIds)
                 ->withMinimumOutsideSaving($data->minimumOutsideSaving)
                 ->withMaxJobDurationDays($data->maxJobDurationDays)
-                ->withRawMaterialSafetyMargin($data->rawMaterialSafetyMargin)
+                ->withRawMaterialSafetyMarginPercent($data->rawMaterialSafetyMarginPercent)
                 ->withFixedRuns($data->fixedRuns),
         );
         $saleSettings = ProjectSaleSettings::unset()->withFees($data->brokerFeePercent, $data->salesTaxPercent);

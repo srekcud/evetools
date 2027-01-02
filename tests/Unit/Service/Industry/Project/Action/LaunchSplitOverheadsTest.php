@@ -19,6 +19,7 @@ use App\Repository\Sde\InvTypeRepository;
 use App\Service\Industry\Project\Action\LaunchSplitOverhead;
 use App\Service\Industry\Project\Action\LaunchSplitOverheads;
 use App\Service\Industry\Project\LaunchedJobNeeds;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 use App\Tests\Unit\Industry\Application\Double\InMemoryRigCategories;
 use App\Tests\Unit\Industry\Application\Double\InMemoryUserProductionStructures;
 use App\Tests\Unit\Industry\Domain\Double\InMemoryBlueprintCatalog;
@@ -145,7 +146,7 @@ final class LaunchSplitOverheadsTest extends TestCase
             ? $this->jobLine(self::TRITANIUM, 'Tritanium', 'component', self::PRODUCT, 27, 'manufacturing', 10)
             : (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM)->setTypeName('Tritanium')->setRequiredQuantity(27)->setIsJob(false);
         $project->addBomLine($tritaniumLine);
-        $project->applyRawMaterialSafetyMargin(new RawMaterialSafetyMargin($safetyMarginPercent));
+        ProjectRawMaterialSafetyMargins::applyToLine($tritaniumLine, new RawMaterialSafetyMargin($safetyMarginPercent));
 
         return (new LaunchSplitOverheads($catalog, $jobNeeds, $types))->of($project, $line, $runs, $groups);
     }

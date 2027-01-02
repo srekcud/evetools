@@ -8,7 +8,6 @@ use App\Enum\BomLineMarkState;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\SourcingMarket;
-use App\Industry\Domain\RawMaterialSafetyMargin;
 use App\Repository\IndustryProjectBomLineRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -180,15 +179,23 @@ class IndustryProjectBomLine
         return $this->safetyMarginQuantity;
     }
 
-    public function applyRawMaterialSafetyMargin(RawMaterialSafetyMargin $margin): static
+    public function getExactRequiredQuantity(): int
+    {
+        return $this->requiredQuantity - $this->safetyMarginQuantity;
+    }
+
+    public function changeSafetyMarginQuantity(int $safetyMarginQuantity): static
     {
         if ($this->isJob) {
-            return $this;
+            throw new \LogicException('A job line keeps its exact quantity: the safety margin applies to raw materials only.');
         }
 
-        $exactQuantity = $this->requiredQuantity - $this->safetyMarginQuantity;
-        $this->safetyMarginQuantity = $margin->extraQuantityOn($exactQuantity);
-        $this->requiredQuantity = $exactQuantity + $this->safetyMarginQuantity;
+        if ($safetyMarginQuantity < 0) {
+            throw new \InvalidArgumentException('The safety margin quantity cannot be negative.');
+        }
+
+        $this->requiredQuantity = $this->getExactRequiredQuantity() + $safetyMarginQuantity;
+        $this->safetyMarginQuantity = $safetyMarginQuantity;
 
         return $this;
     }

@@ -15,7 +15,7 @@ use Symfony\Component\Serializer\SerializerInterface;
 final class ProjectReadSerializationTest extends KernelTestCase
 {
     private const array BOM_LINE_FIELDS = [
-        'id', 'typeId', 'typeName', 'requiredQuantity', 'fulfilledQuantity', 'remainingQuantity', 'fulfillmentPercent',
+        'id', 'typeId', 'typeName', 'requiredQuantity', 'fulfilledQuantity', 'remainingQuantity', 'safetyMarginQuantity', 'fulfillmentPercent',
         'containerQuantity', 'containerStockState', 'estimatedPrice', 'launchPrice', 'unclaimedQuantity', 'unclaimedValue',
         'estimatedTotal', 'estimatedPriceSource', 'isJob', 'jobGroup', 'activityType', 'blueprintName', 'parentTypeId',
         'meLevel', 'teLevel', 'runs', 'expectedBlueprintCopies', 'inventionConfidence', 'isFulfilled', 'jobMatches',

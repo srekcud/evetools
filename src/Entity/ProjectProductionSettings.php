@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use App\Industry\Domain\RawMaterialSafetyMargin;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Embeddable]
@@ -151,17 +150,21 @@ final class ProjectProductionSettings
         return $changed;
     }
 
-    public function withRawMaterialSafetyMargin(?RawMaterialSafetyMargin $margin): self
+    public function withRawMaterialSafetyMarginPercent(?int $percent): self
     {
+        if (null !== $percent) {
+            IndustryUserSettings::guardRawMaterialSafetyMarginPercent($percent);
+        }
+
         $changed = clone $this;
-        $changed->rawMaterialSafetyMarginPercent = $margin?->percent;
+        $changed->rawMaterialSafetyMarginPercent = $percent;
 
         return $changed;
     }
 
-    public function getRawMaterialSafetyMargin(): ?RawMaterialSafetyMargin
+    public function getRawMaterialSafetyMarginPercent(): ?int
     {
-        return null === $this->rawMaterialSafetyMarginPercent ? null : new RawMaterialSafetyMargin($this->rawMaterialSafetyMarginPercent);
+        return $this->rawMaterialSafetyMarginPercent;
     }
 
     public function withFixedRuns(bool $fixedRuns): self

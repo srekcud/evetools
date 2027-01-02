@@ -50,8 +50,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
 use Symfony\Component\Uid\Uuid;
-use App\Repository\IndustryUserSettingsRepository;
-use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(EditContributionProcessor::class)]
 #[CoversClass(WithdrawContributionProcessor::class)]
@@ -102,7 +100,7 @@ final class OwnContributionProcessorsTest extends TestCase
         );
         $accessChecker = new ProjectAccessChecker($memberRepository);
         $publisher = new MercurePublisherService($this->hub, new NullLogger());
-        $this->editProcessor = new EditContributionProcessor(new AuthenticatedUser($this->security), $projectRepository, $this->contributionRepository, $service, $accessChecker, new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))), $publisher, $this->unclaimedStockGuard);
+        $this->editProcessor = new EditContributionProcessor(new AuthenticatedUser($this->security), $projectRepository, $this->contributionRepository, $service, $accessChecker, new ProjectResourceMapper(), $publisher, $this->unclaimedStockGuard);
         $this->withdrawProcessor = new WithdrawContributionProcessor(new AuthenticatedUser($this->security), $projectRepository, $this->contributionRepository, $service, $accessChecker, $publisher);
 
         $this->owner = new User();
@@ -227,7 +225,7 @@ final class OwnContributionProcessorsTest extends TestCase
 
     public function testTheResourceExposesTheEditRightOnlyToTheOwnerOfAPendingContribution(): void
     {
-        $mapper = new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class)));
+        $mapper = new ProjectResourceMapper();
         $contribution = $this->pendingContributionOf($this->contributor);
 
         self::assertTrue($mapper->contributionToResource($contribution, $this->contributorUser)->editableByViewer);
@@ -238,7 +236,7 @@ final class OwnContributionProcessorsTest extends TestCase
 
     public function testAnAutoDetectedContributionOrACompletedProjectIsNotEditable(): void
     {
-        $mapper = new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class)));
+        $mapper = new ProjectResourceMapper();
         $contribution = $this->pendingContributionOf($this->contributor);
 
         self::assertFalse($mapper->contributionToResource($contribution->setIsAutoDetected(true), $this->contributorUser)->editableByViewer);

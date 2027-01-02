@@ -41,7 +41,7 @@ final class RawMaterialSafetyMarginTest extends TestCase
     }
 
     #[DataProvider('refusedPercents')]
-    public function testAMarginOutOfTheZeroToFiftyPercentBoundsIsRefused(int $percent): void
+    public function testANegativeMarginIsRefused(int $percent): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
@@ -53,7 +53,7 @@ final class RawMaterialSafetyMarginTest extends TestCase
      */
     public static function refusedPercents(): iterable
     {
-        yield 'negative' => [-1];
-        yield 'above fifty' => [51];
+        yield 'minus one' => [-1];
+        yield 'minus fifty' => [-50];
     }
 }

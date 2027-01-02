@@ -48,6 +48,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(CreateProjectProcessor::class)]
 #[AllowMockObjectsWithoutExpectations]
@@ -103,6 +104,7 @@ class CreateProjectProcessorTest extends TestCase
                 $this->createStub(IndustryUserSettingsRepository::class),
             ),
             new ReadScopeMemory(),
+            new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class)),
         );
     }
 

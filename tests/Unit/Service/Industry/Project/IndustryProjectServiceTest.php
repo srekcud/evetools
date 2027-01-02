@@ -11,7 +11,6 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryUserSettings;
-use App\Industry\Domain\RawMaterialSafetyMargin;
 use App\Entity\ProjectProductionSettings;
 use App\Entity\Sde\IndustryActivity;
 use App\Entity\Sde\IndustryActivityProduct;
@@ -425,7 +424,7 @@ final class IndustryProjectServiceTest extends TestCase
     {
         $this->givenRifter();
         $this->jitaMarketService->method('getCheapestPercentilePrices')->willReturn([]);
-        $this->ownerSettings = (new IndustryUserSettings())->changeRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10));
+        $this->ownerSettings = (new IndustryUserSettings())->setRawMaterialSafetyMarginPercent(10);
 
         $project = $this->service()->createProject($this->createUser(), new CreateProjectData(
             name: 'Margin',
@@ -447,12 +446,12 @@ final class IndustryProjectServiceTest extends TestCase
     {
         $this->givenRifter();
         $this->jitaMarketService->method('getCheapestPercentilePrices')->willReturn([]);
-        $this->ownerSettings = (new IndustryUserSettings())->changeRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10));
+        $this->ownerSettings = (new IndustryUserSettings())->setRawMaterialSafetyMarginPercent(10);
 
         $project = $this->service()->createProject($this->createUser(), new CreateProjectData(
             name: 'Margin',
             items: [['typeId' => self::RIFTER, 'typeName' => 'Rifter', 'meLevel' => 10, 'teLevel' => 20, 'runs' => 10]],
-            rawMaterialSafetyMargin: new RawMaterialSafetyMargin(1),
+            rawMaterialSafetyMarginPercent: 1,
         ));
 
         $this->assertSame([self::TRITANIUM => 254_520, self::PYERITE => 50_904], $this->materialQuantities($project));

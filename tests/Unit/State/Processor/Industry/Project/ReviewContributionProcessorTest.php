@@ -47,8 +47,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
 use Symfony\Component\Uid\Uuid;
-use App\Repository\IndustryUserSettingsRepository;
-use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 /**
  * Rule under test: a contribution is reviewed (approved or rejected) by another owner/admin
@@ -113,7 +111,7 @@ class ReviewContributionProcessorTest extends TestCase
                 $this->createStub(ContributorPaidPurchaseReader::class),
             ),
             new ProjectAccessChecker($this->memberRepository),
-            new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))),
+            new ProjectResourceMapper(),
             new MercurePublisherService($this->hub, new NullLogger()));
 
         $this->owner = $this->createStub(User::class);

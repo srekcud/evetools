@@ -114,7 +114,7 @@ class UpdateProjectProcessorTest extends TestCase
 
         foreach ([$rename, $change, $clear] as $input) {
             $this->update($input);
-            $states[] = [$this->project->getRawMaterialSafetyMargin()?->percent, $this->project->getBomItems()->first()->getRequiredQuantity()];
+            $states[] = [$this->project->getRawMaterialSafetyMarginPercent(), $this->project->getBomItems()->first()->getRequiredQuantity()];
         }
 
         self::assertSame([[null, 1_250], [10, 1_375], [null, 1_250]], $states);
@@ -1573,7 +1573,7 @@ class UpdateProjectProcessorTest extends TestCase
             $projectRepository,
             $memberRepository,
             new ProjectAccessChecker($memberRepository),
-            new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))),
+            new ProjectResourceMapper(),
             $this->entityManager,
             new MercurePublisherService($this->hub, new NullLogger()),
             $this->projectService,
