@@ -3,7 +3,7 @@ import { watch } from 'vue'
 import { useIntelAlertSettings } from '@/composables/useIntelAlertSettings'
 import { i18n } from '@/i18n'
 import { shouldAlert, shouldRelayAlert } from '@/intel/alertRules'
-import { playAlertBeep } from '@/intel/alertSound'
+import { playAlertSound } from '@/intel/alertSound'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import { distancesFromOrigin } from '@/intel/jumpDistances'
 import { sendRemoteAlert } from '@/intel/remoteAlert'
@@ -48,7 +48,7 @@ export function useIntelAlerts(): void {
     const decision = shouldAlert(report, jumps, alertSettings.value, lastAlertAtBySystem, Date.now())
     if (!decision.sound && !decision.notification) return
     lastAlertAtBySystem.set(report.system.id, Date.now())
-    if (decision.sound && !soundMutedForSession.value) void playAlertBeep()
+    if (decision.sound && !soundMutedForSession.value) void playAlertSound(alertSettings.value.soundVolume)
     if (decision.notification) showNotification(report)
   }
 
