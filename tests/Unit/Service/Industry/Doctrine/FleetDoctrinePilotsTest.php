@@ -239,8 +239,8 @@ final class FleetDoctrinePilotsTest extends TestCase
         };
 
         $skills = $this->createStub(CachedCharacterSkillRepository::class);
-        $skills->method('findLevelsByEveCharacterId')->willReturnCallback(
-            static fn (int $eveCharacterId): array => $cachedLevelsByEveCharacterId[$eveCharacterId] ?? [],
+        $skills->method('findLevelsByEveCharacterIds')->willReturnCallback(
+            static fn (array $eveCharacterIds): array => array_intersect_key($cachedLevelsByEveCharacterId, array_flip($eveCharacterIds)),
         );
 
         $types = $this->createStub(InvTypeRepository::class);
