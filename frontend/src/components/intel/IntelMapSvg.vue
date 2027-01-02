@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import { layoutSystems } from '@/intel/mapLayout'
 import { reportAgeBand, reportAgeSeconds, type ReportAgeBand } from '@/intel/reportAge'
+import type { ShipPresence, TrailStep } from '@/intel/shipSightings'
 import type { IntelMapLink, IntelMapSystem, IntelSystemStat } from '@/types/intel'
 
 const REGULAR_DIMENSIONS = { width: 840, height: 480, padding: 60 }
@@ -16,6 +17,12 @@ const JUMP_RING_RADIUS = 15
 const BRIDGE_CURVE_OFFSET = 40
 const LABEL_OFFSET_X = 11
 const LABEL_OFFSET_Y = 4
+const FLEET_OFFSET_Y = 17
+const FLEET_TYPES_SHOWN = 2
+const FLEET_COLOR = '#fcd34d'
+const TRAIL_COLOR = '#fbbf24'
+const TRAIL_BADGE_RADIUS = 8
+const TRAIL_BADGE_TEXT_OFFSET_Y = 4
 
 const BAND_COLOR: Record<ReportAgeBand, string> = {
   fresh: '#f87171',
@@ -40,7 +47,9 @@ const props = withDefaults(defineProps<{
   showOwnCharacters: boolean
   showKills: boolean
   showJumps: boolean
-}>(), { compact: false })
+  fleetBySystem?: Map<number, ShipPresence[]>
+  trail?: TrailStep[]
+}>(), { compact: false, fleetBySystem: () => new Map(), trail: () => [] })
 
 const emit = defineEmits<{
   select: [solarSystemId: number]
@@ -79,6 +88,31 @@ function labelOf(system: IntelMapSystem): string {
   if (report === undefined || band === 'old' || band === 'clear' || report.hostileCount === null) return system.solarSystemName
   return `${system.solarSystemName} · ${report.hostileCount}`
 }
+
+function fleetLabelOf(solarSystemId: number): string | null {
+  const presences = props.fleetBySystem.get(solarSystemId)
+  if (presences === undefined || presences.length === 0) return null
+  const shown = presences.slice(0, FLEET_TYPES_SHOWN).map(presence => (presence.count > 1 ? `${presence.count} ${presence.ship}` : presence.ship))
+  const hidden = presences.length - FLEET_TYPES_SHOWN
+  return hidden > 0 ? `${shown.join(', ')} +${hidden}` : shown.join(', ')
+}
+
+const trailLines = computed(() =>
+  props.trail.flatMap((step, index) => {
+    const next = props.trail[index + 1]
+    if (next === undefined) return []
+    const from = placedById.value.get(step.system.id)
+    const to = placedById.value.get(next.system.id)
+    return from === undefined || to === undefined ? [] : [{ key: `${step.order}-${next.order}`, from, to }]
+  }),
+)
+
+const trailBadges = computed(() =>
+  props.trail.flatMap(step => {
+    const system = placedById.value.get(step.system.id)
+    return system === undefined ? [] : [{ order: step.order, system }]
+  }),
+)
 
 function killRingRadius(stat: IntelSystemStat): number {
   return KILL_RING_BASE_RADIUS + Math.min(stat.shipKills + stat.podKills, KILL_RING_MAX_EXTRA)
@@ -148,6 +182,35 @@ function nodeLabel(system: IntelMapSystem): string {
           <text :x="system.svgX + LABEL_OFFSET_X" :y="system.svgY + LABEL_OFFSET_Y" font-family="JetBrains Mono, monospace" font-size="11" :fill="system.solarSystemId === originId ? '#f1f5f9' : '#94a3b8'">
             {{ labelOf(system) }}
           </text>
+          <text
+            v-if="fleetLabelOf(system.solarSystemId) !== null"
+            :x="system.svgX + LABEL_OFFSET_X"
+            :y="system.svgY + FLEET_OFFSET_Y"
+            :data-testid="`intel-map-fleet-${system.solarSystemId}`"
+            font-family="JetBrains Mono, monospace"
+            font-size="10"
+            :fill="FLEET_COLOR"
+          >
+            {{ fleetLabelOf(system.solarSystemId) }}
+          </text>
+        </g>
+        <g v-if="trail.length > 0" pointer-events="none">
+          <line
+            v-for="segment in trailLines"
+            :key="segment.key"
+            data-testid="intel-map-trail-line"
+            :x1="segment.from.svgX"
+            :y1="segment.from.svgY"
+            :x2="segment.to.svgX"
+            :y2="segment.to.svgY"
+            :stroke="TRAIL_COLOR"
+            stroke-width="2"
+            stroke-dasharray="5 3"
+          />
+          <g v-for="badge in trailBadges" :key="badge.order" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" text-anchor="middle">
+            <circle :cx="badge.system.svgX" :cy="badge.system.svgY" :r="TRAIL_BADGE_RADIUS" :fill="TRAIL_COLOR" />
+            <text :data-testid="`intel-map-trail-badge-${badge.order}`" :x="badge.system.svgX" :y="badge.system.svgY + TRAIL_BADGE_TEXT_OFFSET_Y" fill="#0b1222">{{ badge.order }}</text>
+          </g>
         </g>
       </svg>
       <ul class="absolute bottom-2 left-2.5 flex flex-wrap gap-3 rounded bg-gray-950/80 px-1.5 py-0.5 font-display text-xs font-semibold uppercase tracking-wider text-slate-500">

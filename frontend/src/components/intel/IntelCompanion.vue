@@ -13,6 +13,7 @@ import IntelCompanionReports from '@/components/intel/IntelCompanionReports.vue'
 import IntelCompanionThreat from '@/components/intel/IntelCompanionThreat.vue'
 import IntelMapSvg from '@/components/intel/IntelMapSvg.vue'
 import IntelOriginStats from '@/components/intel/IntelOriginStats.vue'
+import IntelShipTracker from '@/components/intel/IntelShipTracker.vue'
 import { BUTTON_ACCENT_CLASS, BUTTON_SMALL_CLASS } from '@/components/intel/intelStyles'
 import { useIntelAlertSettings } from '@/composables/useIntelAlertSettings'
 import { useIntelCompanionDetail } from '@/composables/useIntelCompanionDetail'
@@ -160,6 +161,8 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
                 :show-own-characters="true"
                 :show-kills="false"
                 :show-jumps="false"
+                :fleet-by-system="view.fleetBySystem.value"
+                :trail="view.trail.value"
                 @select="view.focusOn"
               />
             </template>
@@ -176,6 +179,9 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
             :selected-id="pilots.selectedCharacterId.value"
             @select="pilots.select"
           />
+          <div v-if="isDetail" class="mx-3 mt-2" data-testid="intel-companion-ships">
+            <IntelShipTracker :tracked="view.trackedShips.value" :selected-ship="view.selectedShipKey.value" :now-ms="view.now.value" @select="view.selectShip" />
+          </div>
           <IntelCompanionReports :reports="view.recentReports.value" :jumps-by-solar-system-id="view.jumpsBySolarSystemId.value" :focused-solar-system-id="view.focusedSolarSystemId.value" :now-ms="view.now.value" @focus="view.focusOn" />
           <IntelCompanionCharacters v-if="isDetail" :distances="detail.characterDistances.value" :has-threat="view.threat.value !== null" :error="detail.routeError.value" />
         </div>

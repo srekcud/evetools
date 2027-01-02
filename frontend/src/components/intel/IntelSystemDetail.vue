@@ -5,14 +5,16 @@ import { BUTTON_ACCENT_CLASS, BUTTON_DEFAULT_CLASS, BUTTON_SMALL_CLASS } from '@
 import { useOpenWindow } from '@/composables/useOpenWindow'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import { formatReportAge, reportAgeSeconds } from '@/intel/reportAge'
+import type { ShipPresence } from '@/intel/shipSightings'
 import type { IntelMapSystem } from '@/types/intel'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   system: IntelMapSystem
   reports: ChannelReport[]
   nowMs: number
   avoided: boolean
-}>()
+  fleet?: ShipPresence[]
+}>(), { fleet: () => [] })
 
 const emit = defineEmits<{
   close: []
@@ -24,6 +26,10 @@ const { openInfo } = useOpenWindow()
 
 const latest = computed(() => (props.reports.length === 0 ? null : props.reports[0]))
 const age = computed(() => (latest.value === null ? null : formatReportAge(reportAgeSeconds(latest.value.at, props.nowMs))))
+
+function fleetAgeOf(presence: ShipPresence): string {
+  return formatReportAge(reportAgeSeconds(presence.at, props.nowMs)) ?? t('intel.unknown')
+}
 </script>
 
 <template>
@@ -46,6 +52,16 @@ const age = computed(() => (latest.value === null ? null : formatReportAge(repor
       </p>
     </div>
     <p v-else class="mt-2 text-slate-400">{{ t('intel.map.detail.noReport') }}</p>
+    <div v-if="fleet.length > 0" class="mt-2 border-t border-slate-800 pt-2" data-testid="intel-system-fleet">
+      <p class="font-display text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">{{ t('intel.ships.fleet') }}</p>
+      <ul class="mt-1 space-y-0.5">
+        <li v-for="presence in fleet" :key="presence.ship" class="flex items-baseline gap-2 text-slate-300">
+          <span class="w-5 shrink-0 text-right font-mono text-slate-400">{{ presence.count }}</span>
+          <span class="min-w-0 flex-1 truncate">{{ presence.ship }}</span>
+          <span class="font-mono text-xs text-slate-400">{{ fleetAgeOf(presence) }}</span>
+        </li>
+      </ul>
+    </div>
     <div class="mt-2.5 flex gap-1.5">
       <button type="button" :class="[BUTTON_ACCENT_CLASS, BUTTON_SMALL_CLASS]" @click="openInfo(system.solarSystemId)">{{ t('intel.openInGame') }}</button>
       <button type="button" :aria-pressed="avoided" :class="[BUTTON_DEFAULT_CLASS, BUTTON_SMALL_CLASS]" @click="emit('toggleAvoid', system.solarSystemId)">

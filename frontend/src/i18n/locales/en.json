@@ -8476,6 +8476,15 @@
       "empty": "No report to show.",
       "rawLine": "raw line"
     },
+    "ships": {
+      "title": "Tracked ships",
+      "empty": "No ship reported in the last 2 hours",
+      "fleet": "Fleet",
+      "count": "{count} ships | {count} ship | {count} ships",
+      "ago": "{age} ago",
+      "gap": "+ {gap} without report",
+      "legsLabel": "Path of {ship}"
+    },
     "route": {
       "title": "Route",
       "from": "From",

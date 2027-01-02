@@ -8476,6 +8476,15 @@
       "empty": "Aucun rapport à afficher.",
       "rawLine": "ligne brute"
     },
+    "ships": {
+      "title": "Vaisseaux suivis",
+      "empty": "Aucun vaisseau signalé ces 2 dernières heures",
+      "fleet": "Flotte",
+      "count": "{count} vaisseaux | {count} vaisseau | {count} vaisseaux",
+      "ago": "il y a {age}",
+      "gap": "+ {gap} sans signalement",
+      "legsLabel": "Parcours de {ship}"
+    },
     "route": {
       "title": "Itinéraire",
       "from": "Départ",

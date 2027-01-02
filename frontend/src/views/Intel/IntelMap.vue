@@ -10,6 +10,7 @@ import IntelOwnCharacters from '@/components/intel/IntelOwnCharacters.vue'
 import IntelReaderNotice from '@/components/intel/IntelReaderNotice.vue'
 import IntelReportFeed from '@/components/intel/IntelReportFeed.vue'
 import IntelRoutePlanner from '@/components/intel/IntelRoutePlanner.vue'
+import IntelShipTracker from '@/components/intel/IntelShipTracker.vue'
 import IntelSystemDetail from '@/components/intel/IntelSystemDetail.vue'
 import IntelThreatBanner from '@/components/intel/IntelThreatBanner.vue'
 import { useCompanionDetachShortcut } from '@/composables/useCompanionDetachShortcut'
@@ -77,6 +78,8 @@ function chooseSystem(system: SolarSystemChoice): void {
               :show-own-characters="view.showOwnCharacters.value"
               :show-kills="view.showKills.value"
               :show-jumps="view.showJumps.value"
+              :fleet-by-system="view.fleetBySystem.value"
+              :trail="view.trail.value"
               @select="view.selectSystem"
             />
             <IntelOriginStats v-if="originSystem !== null" :system-name="originSystem.name" :stat="view.originStat.value" :error="errors.stats" />
@@ -90,9 +93,11 @@ function chooseSystem(system: SolarSystemChoice): void {
             :reports="view.selectedReports.value"
             :now-ms="view.now.value"
             :avoided="avoidedSolarSystemIds.includes(view.selectedSystem.value.solarSystemId)"
+            :fleet="view.selectedFleet.value"
             @close="view.selectedSystemId.value = null"
             @toggle-avoid="intelStore.toggleAvoided"
           />
+          <IntelShipTracker :tracked="view.trackedShips.value" :selected-ship="view.selectedShipKey.value" :now-ms="view.now.value" @select="view.selectShip" />
           <IntelReportFeed v-model:range-only="view.rangeOnly.value" :reports="view.reports.value" :jumps-by-solar-system-id="view.jumpsBySolarSystemId.value" :now-ms="view.now.value" />
           <IntelRoutePlanner :origin="originSystem" :reports="view.reports.value" :now-ms="view.now.value" />
         </div>
