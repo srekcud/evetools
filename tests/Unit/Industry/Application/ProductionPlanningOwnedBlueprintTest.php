@@ -62,11 +62,12 @@ final class ProductionPlanningOwnedBlueprintTest extends TestCase
         self::assertNotSame([], self::jobsOf($plan, self::INTERMEDIATE));
     }
 
-    public function testOwnedOriginalRemovesTheRunCapOfTheTarget(): void
+    #[Group('issue-2262')]
+    public function testOwnedOriginalKeepsTheRunCapOfTheTarget(): void
     {
         $plan = self::planOf([self::target(self::TARGET, 12, 0, 0)], [self::TARGET => self::owned(9, 18, true)]);
 
-        self::assertSame([[12, 9, 18]], self::jobsOf($plan, self::TARGET));
+        self::assertSame([[4, 9, 18], [4, 9, 18], [4, 9, 18]], self::jobsOf($plan, self::TARGET));
     }
 
     public function testOwnedCopyKeepsTheRunCapOfTheTarget(): void
@@ -76,13 +77,18 @@ final class ProductionPlanningOwnedBlueprintTest extends TestCase
         self::assertSame([[4, 8, 16], [4, 8, 16], [4, 8, 16]], self::jobsOf($plan, self::TARGET));
     }
 
-    public function testOwnedOriginalRemovesTheRunCapOfAnIntermediate(): void
+    #[Group('issue-2262')]
+    public function testOwnedOriginalKeepsTheRunCapOfAnIntermediate(): void
     {
         $withoutOwnedBlueprint = self::planOf([self::target(self::TARGET, 1, 0, 0)], []);
         $withOwnedOriginal = self::planOf([self::target(self::TARGET, 1, 0, 0)], [self::INTERMEDIATE => self::owned(10, 20, true)]);
 
         self::assertCount(8, self::jobsOf($withoutOwnedBlueprint, self::INTERMEDIATE));
-        self::assertSame([[self::INTERMEDIATE_UNITS_PER_TARGET_RUN, 10, 20]], self::jobsOf($withOwnedOriginal, self::INTERMEDIATE));
+        self::assertCount(8, self::jobsOf($withOwnedOriginal, self::INTERMEDIATE));
+        foreach (self::jobsOf($withOwnedOriginal, self::INTERMEDIATE) as [$runs, $materialEfficiency, $timeEfficiency]) {
+            self::assertLessThanOrEqual(self::INTERMEDIATE_MAX_PRODUCTION_LIMIT, $runs);
+            self::assertSame([10, 20], [$materialEfficiency, $timeEfficiency]);
+        }
     }
 
     public function testTargetsOfTheSameProductMergeOnceTheOwnedEfficiencyReplacesTheRequestedOnes(): void
