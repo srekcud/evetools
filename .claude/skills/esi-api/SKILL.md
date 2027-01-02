@@ -750,7 +750,7 @@ https://esi.evetech.net/latest
 
 ## 10. OAuth2 Scopes Reference
 
-All 31 scopes requested during authentication (defined in `AuthenticationService::REQUIRED_SCOPES`):
+All 34 scopes requested during authentication (defined in `AuthenticationService::REQUIRED_SCOPES`):
 
 ### Assets & Corporation
 | Scope | Endpoint | Description |
