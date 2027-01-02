@@ -44,6 +44,8 @@ use Psr\Log\NullLogger;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Uid\Uuid;
+use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(SubmitContributionProcessor::class)]
 #[CoversClass(ProjectContributionService::class)]
@@ -126,7 +128,7 @@ class SubmitSoloContributionProcessorTest extends TestCase
             $memberRepository,
             $bomItemRepository,
             new ProjectContributionService($contributionRepository, $this->entityManager, $jitaMarket, $this->createStub(LineReservationService::class), $this->createStub(IndustryProjectService::class), $this->createStub(ContributorPaidPurchaseReader::class)),
-            new ProjectResourceMapper(),
+            new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))),
             new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
             $this->createStub(ContributorWalletRefresher::class),
             $this->createStub(UnclaimedStockGuard::class),

@@ -48,6 +48,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
 use Symfony\Component\Uid\Uuid;
+use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(SubmitContributionProcessor::class)]
 #[AllowMockObjectsWithoutExpectations]
@@ -162,7 +164,7 @@ class SubmitContributionProcessorTest extends TestCase
             $memberRepository,
             $bomItemRepository,
             new ProjectContributionService($contributionRepository, $this->entityManager, $jitaMarket, $this->createStub(LineReservationService::class), $this->createStub(IndustryProjectService::class), $this->createStub(ContributorPaidPurchaseReader::class)),
-            new ProjectResourceMapper(),
+            new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))),
             new MercurePublisherService($this->hub, new NullLogger()),
             $this->walletRefresher,
             $this->unclaimedStockGuard,

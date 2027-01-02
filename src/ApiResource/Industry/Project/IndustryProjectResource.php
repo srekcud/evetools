@@ -166,6 +166,12 @@ class IndustryProjectResource
     public ?float $maxJobDurationDays = null;
 
     #[ApiProperty(required: true)]
+    public ?int $rawMaterialSafetyMarginPercent = null;
+
+    #[ApiProperty(required: true)]
+    public ?int $effectiveRawMaterialSafetyMarginPercent = null;
+
+    #[ApiProperty(required: true)]
     public bool $fixedRuns = false;
 
     #[ApiProperty(required: true)]

@@ -176,6 +176,7 @@ class ProjectBomProvider implements ProviderInterface
         $resource->typeName = $item->getTypeName();
         $requiredQuantity = $fulfillments->requiredOf($item);
         $resource->requiredQuantity = $requiredQuantity;
+        $resource->safetyMarginQuantity = min($item->getSafetyMarginQuantity(), $requiredQuantity);
         $resource->fulfilledQuantity = $fulfillments->fulfilledOf($item);
         $resource->remainingQuantity = $fulfillments->remainingOf($item);
         $resource->fulfillmentPercent = $fulfillments->percentOf($item);

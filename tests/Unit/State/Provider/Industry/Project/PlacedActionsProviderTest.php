@@ -186,11 +186,11 @@ final class PlacedActionsProviderTest extends TestCase
     #[Group('issue-2214')]
     public function testSplitOverheadOfTheActionIsCopiedOnTheResourceAndStaysNullWhenTheActionHasNone(): void
     {
-        $this->splitOverhead = new LaunchSplitOverhead(10, 1, [['typeId' => 34, 'typeName' => 'Tritanium', 'extraQuantity' => 3, 'bomQuantity' => 27]]);
+        $this->splitOverhead = new LaunchSplitOverhead(10, 1, [['typeId' => 34, 'typeName' => 'Tritanium', 'extraQuantity' => 3, 'bomQuantity' => 27, 'coveredBySafetyMargin' => false]]);
 
         $resources = $this->provider($this->reader)->provide(new GetCollection(uriTemplate: self::PROJECTS_URI));
 
-        self::assertSame(['jobCount' => 10, 'bomJobCount' => 1, 'materials' => [['typeId' => 34, 'typeName' => 'Tritanium', 'extraQuantity' => 3, 'bomQuantity' => 27]]], $resources[0]->splitOverhead);
+        self::assertSame(['jobCount' => 10, 'bomJobCount' => 1, 'materials' => [['typeId' => 34, 'typeName' => 'Tritanium', 'extraQuantity' => 3, 'bomQuantity' => 27, 'coveredBySafetyMargin' => false]]], $resources[0]->splitOverhead);
         self::assertNull($resources[1]->splitOverhead);
     }
 

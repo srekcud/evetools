@@ -38,6 +38,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
 use Symfony\Component\Uid\Uuid;
+use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(JoinProjectProcessor::class)]
 #[AllowMockObjectsWithoutExpectations]
@@ -108,7 +110,7 @@ class JoinProjectProcessorTest extends TestCase
             new AuthenticatedUser($this->security),
             $projectRepository,
             $memberRepository,
-            new ProjectResourceMapper(),
+            new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))),
             $this->entityManager,
             new MercurePublisherService($this->hub, new NullLogger()),
             new JoinRequestNotifier($dispatcher),

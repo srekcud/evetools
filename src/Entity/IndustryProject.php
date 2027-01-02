@@ -10,6 +10,7 @@ use App\Enum\ParticipantRole;
 use App\Enum\ParticipantStatus;
 use App\Enum\PlanStatus;
 use App\Enum\ProjectStatus;
+use App\Industry\Domain\RawMaterialSafetyMargin;
 use App\Repository\IndustryProjectRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -540,6 +541,18 @@ class IndustryProject
     public function getMaxJobDurationDays(): ?float
     {
         return $this->productionSettings->getMaxJobDurationDays();
+    }
+
+    public function getRawMaterialSafetyMargin(): ?RawMaterialSafetyMargin
+    {
+        return $this->productionSettings->getRawMaterialSafetyMargin();
+    }
+
+    public function applyRawMaterialSafetyMargin(RawMaterialSafetyMargin $margin): void
+    {
+        foreach ($this->bomItems as $line) {
+            $line->applyRawMaterialSafetyMargin($margin);
+        }
     }
 
     public function getSaleSettings(): ProjectSaleSettings

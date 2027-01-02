@@ -11,6 +11,7 @@ use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectProduct;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\IndustryUserSettings;
+use App\Industry\Domain\RawMaterialSafetyMargin;
 use App\Entity\ProjectProductionSettings;
 use App\Entity\Sde\IndustryActivity;
 use App\Entity\Sde\IndustryActivityProduct;
@@ -419,6 +420,44 @@ final class IndustryProjectServiceTest extends TestCase
     }
 
     #[Group('issue-141')]
+    #[Group('issue-2245')]
+    public function testBuildBomAddsTheAccountSafetyMarginOfTheOwnerToEachRawMaterialOnly(): void
+    {
+        $this->givenRifter();
+        $this->jitaMarketService->method('getCheapestPercentilePrices')->willReturn([]);
+        $this->ownerSettings = (new IndustryUserSettings())->changeRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10));
+
+        $project = $this->service()->createProject($this->createUser(), new CreateProjectData(
+            name: 'Margin',
+            items: [['typeId' => self::RIFTER, 'typeName' => 'Rifter', 'meLevel' => 10, 'teLevel' => 20, 'runs' => 10]],
+        ));
+
+        $this->assertSame(
+            [[self::TRITANIUM, 277_200, 25_200], [self::PYERITE, 55_440, 5_040]],
+            array_map(
+                static fn (IndustryProjectBomLine $material): array => [$material->getTypeId(), $material->getRequiredQuantity(), $material->getSafetyMarginQuantity()],
+                $this->sortedMaterialBomItems($project),
+            ),
+        );
+        $this->assertSame([[self::RIFTER, 'manufacturing', 'final', 10, 10, null]], $this->jobLines($project));
+    }
+
+    #[Group('issue-2245')]
+    public function testBuildBomTakesTheSafetyMarginOfTheProjectOverTheAccountDefault(): void
+    {
+        $this->givenRifter();
+        $this->jitaMarketService->method('getCheapestPercentilePrices')->willReturn([]);
+        $this->ownerSettings = (new IndustryUserSettings())->changeRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10));
+
+        $project = $this->service()->createProject($this->createUser(), new CreateProjectData(
+            name: 'Margin',
+            items: [['typeId' => self::RIFTER, 'typeName' => 'Rifter', 'meLevel' => 10, 'teLevel' => 20, 'runs' => 10]],
+            rawMaterialSafetyMargin: new RawMaterialSafetyMargin(1),
+        ));
+
+        $this->assertSame([self::TRITANIUM => 254_520, self::PYERITE => 50_904], $this->materialQuantities($project));
+    }
+
     public function testBuildBomMaterialAggregation(): void
     {
         $this->givenRifter();

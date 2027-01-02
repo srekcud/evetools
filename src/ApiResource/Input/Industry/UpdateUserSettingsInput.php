@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ApiResource\Input\Industry;
 
 use App\Entity\IndustryUserSettings;
+use App\Industry\Domain\RawMaterialSafetyMargin;
 use Symfony\Component\Validator\Constraints as Assert;
 
 class UpdateUserSettingsInput
@@ -28,4 +29,7 @@ class UpdateUserSettingsInput
     #[Assert\GreaterThanOrEqual(IndustryUserSettings::MINIMUM_MAX_JOB_DURATION_DAYS)]
     #[Assert\LessThanOrEqual(IndustryUserSettings::MAXIMUM_MAX_JOB_DURATION_DAYS)]
     public ?float $maxJobDurationDays = null;
+
+    #[Assert\Range(min: RawMaterialSafetyMargin::MINIMUM_PERCENT, max: RawMaterialSafetyMargin::MAXIMUM_PERCENT)]
+    public ?int $rawMaterialSafetyMarginPercent = null;
 }
