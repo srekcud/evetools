@@ -90,6 +90,52 @@ final class RelayedIntelReportInputPilotShipsTest extends TestCase
         self::assertSame('pilotShips', $violations[0]->getPropertyPath());
     }
 
+    public function testTheValidatedReportIsBuiltFromEveryFieldAsPlainStringLists(): void
+    {
+        $input = RelayedIntelReportInput::fromArray($this->report([
+            'pilots' => [3 => 'Dras Okoye', 7 => 'Ilsa Verhoeven'],
+            'ships' => ['first' => 'Loki'],
+            'pilotShips' => [5 => ['pilot' => 'Dras Okoye', 'ships' => ['x' => 'Loki', 'y' => 77]]],
+        ]));
+
+        self::assertSame([
+            'solarSystemId' => 30_000_001,
+            'status' => 'hostile',
+            'hostileCount' => 2,
+            'pilots' => ['Dras Okoye', 'Ilsa Verhoeven'],
+            'ships' => ['Loki'],
+            'pilotShips' => [['pilot' => 'Dras Okoye', 'ships' => ['Loki', '77']]],
+            'channel' => 'aldarin.intel',
+            'at' => 1_800_000_000_000,
+        ], $input->toValidatedReport());
+    }
+
+    /**
+     * @param array<string, mixed> $invalidField
+     */
+    #[DataProvider('unvalidatedReports')]
+    public function testAReportThatWasNotValidatedIsNeverRead(array $invalidField): void
+    {
+        $this->expectException(\LogicException::class);
+
+        RelayedIntelReportInput::fromArray($this->report($invalidField))->toValidatedReport();
+    }
+
+    public static function unvalidatedReports(): iterable
+    {
+        yield 'solar system as string' => [['solarSystemId' => '30000001']];
+        yield 'status as int' => [['status' => 1]];
+        yield 'hostile count as string' => [['hostileCount' => '2']];
+        yield 'pilots as string' => [['pilots' => 'Dras Okoye']];
+        yield 'ships as string' => [['ships' => 'Loki']];
+        yield 'pilot ships as string' => [['pilotShips' => 'Loki']];
+        yield 'channel as int' => [['channel' => 5]];
+        yield 'timestamp as string' => [['at' => '1800000000000']];
+        yield 'pair as string' => [['pilotShips' => ['Loki']]];
+        yield 'pair pilot as int' => [['pilotShips' => [['pilot' => 5, 'ships' => ['Loki']]]]];
+        yield 'pair ships as string' => [['pilotShips' => [['pilot' => 'Dras Okoye', 'ships' => 'Loki']]]];
+    }
+
     /**
      * @param array<string, mixed> $overrides
      *
