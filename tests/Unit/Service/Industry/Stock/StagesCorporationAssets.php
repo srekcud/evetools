@@ -41,6 +41,7 @@ trait StagesCorporationAssets
     private array $hangarLocations = [];
     private array $requestedAssetSafetyExclusions = [];
     private int $locationReads = 0;
+    private int $hangarReads = 0;
     private array $declaredContainers = [];
     private ?IndustryUserSettings $stagedUserSettings = null;
     private CachedAssetRepository $corporationAssetRepository;
@@ -56,14 +57,18 @@ trait StagesCorporationAssets
         $assetRepository->method('hasCorporationAssets')->willReturnCallback(fn (): bool => $this->cachedAssets !== []);
         $assetRepository->method('lastCachedAtOfCorporationAssets')->willReturnCallback(fn (): ?\DateTimeImmutable => $this->assetsSyncedAt);
         $assetRepository->method('findByCorporationAndDivisions')->willReturnCallback(
-            fn (int $corporationId, array $divisionNumbers): array => array_values(array_filter(
-                $this->cachedAssets,
-                static fn (CachedAsset $asset): bool => \in_array(
-                    $asset->getLocationFlag(),
-                    array_map(static fn (int $divisionNumber): string => 'CorpSAG'.$divisionNumber, $divisionNumbers),
-                    true,
-                ),
-            )),
+            function (int $corporationId, array $divisionNumbers): array {
+                ++$this->hangarReads;
+
+                return array_values(array_filter(
+                    $this->cachedAssets,
+                    static fn (CachedAsset $asset): bool => \in_array(
+                        $asset->getLocationFlag(),
+                        array_map(static fn (int $divisionNumber): string => 'CorpSAG'.$divisionNumber, $divisionNumbers),
+                        true,
+                    ),
+                ));
+            },
         );
         $assetRepository->method('findCorporationAssetsNamed')->willReturnCallback(
             fn (int $corporationId, array $nameKeys): array => self::namedAmong($this->cachedAssets, $corporationId, $nameKeys),

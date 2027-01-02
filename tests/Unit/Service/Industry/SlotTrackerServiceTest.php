@@ -1284,6 +1284,19 @@ class SlotTrackerServiceTest extends TestCase
         );
     }
 
+    #[Group('issue-2041')]
+    public function testOneSlotReadSearchesTheProjectsOnceAndReadsThePersonalStockOnceWhateverTheNumberOfCharacters(): void
+    {
+        $this->givenCharacters([$this->createCharacterMock(2_118_007, 'Tamsin Rook', true), $this->createCharacterMock(2_118_008, 'Ossian Vale', false)]);
+        $this->jobRepository->method('findActiveJobsByCharacter')->willReturn([]);
+        $this->stockpileTargetRepository->method('findByUser')->willReturn([$this->stockpileTarget(587, 'Rifter', 40, 'final_product')]);
+        $this->assetRepository->expects($this->once())->method('getQuantitiesByUserWithLocations')->willReturn([]);
+
+        $this->service->getSlotStatus($this->user);
+
+        $this->assertSame(1, $this->stepReadCount);
+    }
+
     #[Group('issue-1207')]
     public function testStockpileTargetIsTheFallbackWhenNoStepIsToLaunch(): void
     {
