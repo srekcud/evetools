@@ -110,20 +110,21 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
         @set-size="emit('set-size', $event)"
         @select-character="companion.selectedCharacterId = $event"
       />
+      <IntelCompanionThreat
+        :threat="view.threat.value"
+        :cleared-threat="view.clearedThreat.value"
+        :top-danger="pilots.topDanger.value"
+        :now-ms="view.now.value"
+        :feedback="routeFeedback"
+        :blind-reason="blindReason"
+        :error-cause="errorCause"
+        @route="routeTo"
+        @open-sources="emit('open-sources')"
+      />
       <div ref="scrollRegion" class="min-h-0 flex-1 overflow-y-auto pb-2 [scrollbar-color:#273445_transparent] [scrollbar-width:thin]">
         <p v-if="notice !== null" class="mx-3 mt-2 border-l-2 border-slate-700 bg-white/[0.03] px-2 py-1.5 text-xs italic text-slate-400" role="status">{{ notice }}</p>
         <p v-if="view.charactersError.value !== null" role="alert" class="mx-3 mt-2 border-l-2 border-red-500 bg-red-500/10 px-2 py-1.5 text-xs text-red-300">{{ t('intel.map.charactersFailed', { cause: view.charactersError.value }) }}</p>
         <p v-else-if="showsNoCharacter" class="mx-3 mt-2 text-xs text-slate-400" role="status" data-testid="intel-companion-no-character">{{ t('intelCompanion.header.noCharacter') }}</p>
-        <IntelCompanionThreat
-          :threat="view.threat.value"
-          :cleared-threat="view.clearedThreat.value"
-          :now-ms="view.now.value"
-          :feedback="routeFeedback"
-          :blind-reason="blindReason"
-          :error-cause="errorCause"
-          @route="routeTo"
-          @open-sources="emit('open-sources')"
-        />
         <IntelCompanionPilotPanel
           v-if="pilots.selectedRow.value !== null && pilots.position.value !== null"
           :row="pilots.selectedRow.value"
