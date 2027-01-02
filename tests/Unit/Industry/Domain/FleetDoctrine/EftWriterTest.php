@@ -84,6 +84,28 @@ final class EftWriterTest extends TestCase
         self::assertSame("[Rifter, Fit A]\nDamage Control II", $eft);
     }
 
+    public function testFitWithoutAnyItemIsJustItsHeader(): void
+    {
+        self::assertSame('[Rifter, Fit A]', EftWriter::write('Rifter', 'Fit A', []));
+    }
+
+    public function testSeveralInvalidItemsAndSeveralQuantityLinesAreAllWritten(): void
+    {
+        $eft = EftWriter::write('Rifter', 'Fit A', [
+            $this->item('Invalid', 'Small Nosferatu I'),
+            $this->item('Invalid', 'Damage Control II'),
+            $this->item('DroneBay', 'Warrior I', quantity: 5),
+            $this->item('DroneBay', 'Hobgoblin I', quantity: 2),
+            $this->item('Cargo', 'Nanite Repair Paste', quantity: 100),
+            $this->item('Cargo', 'Hail S', quantity: 400),
+        ]);
+
+        self::assertSame(
+            "[Rifter, Fit A]\nSmall Nosferatu I\nDamage Control II\n\nWarrior I x5\nHobgoblin I x2\n\nNanite Repair Paste x100\nHail S x400",
+            $eft,
+        );
+    }
+
     public function testTheTextIsReadBackByTheEftReaderWithTheHullTheNameAndTheLines(): void
     {
         $eft = EftWriter::write('Rifter', 'Fit A, v2', [
