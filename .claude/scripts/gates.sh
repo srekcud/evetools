@@ -5,6 +5,9 @@ readonly script_dir="$(cd "$(dirname "$0")" && pwd)"
 readonly wt_php="$script_dir/wt-php.sh"
 readonly paratest_workers="${GATES_PARATEST_WORKERS:-4}"
 readonly loaded_machine_timeout_ms=30000
+readonly mutation_threads="${GATES_MUTATION_THREADS:-4}"
+readonly mutation_min_covered_msi=80
+readonly industry_core_paths=(src/Industry/Domain src/Industry/Application tests/Unit/Industry infection-core.json5)
 readonly build_outputs=(frontend/tsconfig.tsbuildinfo frontend/tsconfig.node.tsbuildinfo frontend/vite.config.js)
 
 usage() {
@@ -21,15 +24,19 @@ readonly log_dir="$worktree/.claude/state/gates"
 rm -rf "$log_dir"
 mkdir -p "$log_dir"
 
+changed_since_base() {
+  local base
+  base="$(git -C "$worktree" merge-base HEAD origin/main)"
+  ! git -C "$worktree" diff --quiet "$base" -- "$@" \
+    || [[ -n "$(git -C "$worktree" ls-files --others --exclude-standard -- "$@")" ]]
+}
+
 front_touched() {
   case "$front_mode" in
     --front) return 0 ;;
     --no-front) return 1 ;;
   esac
-  local base
-  base="$(git -C "$worktree" merge-base HEAD origin/main)"
-  ! git -C "$worktree" diff --quiet "$base" -- frontend \
-    || [[ -n "$(git -C "$worktree" ls-files --others --exclude-standard -- frontend)" ]]
+  changed_since_base frontend
 }
 
 run_gate() {
@@ -61,12 +68,29 @@ php_lane() {
   run_gate deptrac "$wt_php" "$worktree" unit vendor/bin/deptrac analyse --no-progress
 }
 
+mutation_lane() {
+  local base
+  base="$(git -C "$worktree" merge-base HEAD origin/main)"
+  if [[ -n "$(git -C "$worktree" diff --name-only --diff-filter=AM "$base" -- 'src/*.php')" ]]; then
+    run_gate mutation "$wt_php" "$worktree" unit -d memory_limit=2G vendor/bin/infection \
+      --threads="$mutation_threads" --no-progress --ignore-msi-with-no-mutations \
+      --git-diff-lines --git-diff-base="$base" \
+      --test-framework-extra-args=--testsuite=Unit \
+      --min-covered-msi="$mutation_min_covered_msi"
+  fi
+  if changed_since_base "${industry_core_paths[@]}"; then
+    run_gate msi-core "$wt_php" "$worktree" unit -d memory_limit=2G vendor/bin/infection \
+      --configuration=infection-core.json5 --threads="$mutation_threads" --no-progress --with-uncovered
+  fi
+}
+
 frontend_checks_lane() {
   run_gate lint npm --prefix "$worktree/frontend" run lint
   run_gate build frontend_build
 }
 
 php_lane &
+mutation_lane &
 
 if front_touched; then
   if [[ ! -d "$worktree/frontend/node_modules" ]]; then
