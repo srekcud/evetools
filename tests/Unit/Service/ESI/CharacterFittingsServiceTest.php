@@ -137,6 +137,32 @@ final class CharacterFittingsServiceTest extends TestCase
         $this->assertRefused([[...self::FITTING_ROW, 'items' => [self::FITTING_ROW['items'][0], $item]]]);
     }
 
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function itemFlags(): iterable
+    {
+        foreach (['RigSlot2', 'ServiceSlot7', 'SubSystemSlot3', 'MedSlot0', 'LoSlot7', 'FighterBay', 'Invalid', 'Cargo'] as $flag) {
+            yield 'accepts '.$flag => [$flag, true];
+        }
+        foreach (['HiSlot8', 'xHiSlot0', 'HiSlot00', 'hiSlot0', 'HiSlot', 'Wardrobe'] as $flag) {
+            yield 'refuses '.$flag => [$flag, false];
+        }
+    }
+
+    #[DataProvider('itemFlags')]
+    public function testOnlyTheFlagsOfTheEsiEnumerationAreAccepted(string $flag, bool $accepted): void
+    {
+        $row = ['fitting_id' => 1, 'name' => 'Fit', 'description' => '', 'ship_type_id' => 587, 'items' => [['type_id' => 1, 'flag' => $flag, 'quantity' => 1]]];
+
+        if ($accepted) {
+            self::assertSame($flag, (new CharacterFittingsService($this->clientReturning([$row])))->getFittings($this->character())[0]->items[0]->flag);
+
+            return;
+        }
+        $this->assertRefused([$row]);
+    }
+
     public function testRowThatIsNotAnObjectIsRefusedWithABadGatewayEsiError(): void
     {
         $this->assertRefused(['not a fitting']);

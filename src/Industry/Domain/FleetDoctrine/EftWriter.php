@@ -51,15 +51,16 @@ final class EftWriter
                 $chargesByFlag[$item['flag']] = $item['typeName'];
                 continue;
             }
-            $modulesByIndex[$index] = $item;
+            $modulesByIndex[$index][] = $item;
         }
         ksort($modulesByIndex);
 
         $lines = [];
-        foreach ($modulesByIndex as $module) {
-            $lines[] = isset($chargesByFlag[$module['flag']])
-                ? $module['typeName'].', '.$chargesByFlag[$module['flag']]
-                : $module['typeName'];
+        foreach ($modulesByIndex as $modulesOfSlot) {
+            foreach ($modulesOfSlot as $position => $module) {
+                $charge = 0 === $position ? ($chargesByFlag[$module['flag']] ?? null) : null;
+                $lines[] = null === $charge ? $module['typeName'] : $module['typeName'].', '.$charge;
+            }
         }
 
         return $lines;
