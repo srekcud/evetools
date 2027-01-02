@@ -7891,6 +7891,7 @@
     },
     "threat": {
       "none": "No threat reported",
+      "cleared": "{system} clr {ago}",
       "route": "Route",
       "routeTitle": "Set the route to {system} in game"
     },

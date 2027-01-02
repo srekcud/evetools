@@ -84,6 +84,7 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
       :system-name="systemName"
       :security="security"
       :threat="view.threat.value"
+      :cleared-threat="view.clearedThreat.value"
       :top-danger="pilots.topDanger.value"
       :now-ms="view.now.value"
       :reader-status="readerStatus"
@@ -108,7 +109,7 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
         <IntelCompanionFolderPanel v-if="folderReason !== null" :reason="folderReason" :cause="errorCause" @open-sources="emit('open-sources')" />
         <p v-if="view.charactersError.value !== null" role="alert" class="mx-3 mt-2 border-l-2 border-red-500 bg-red-500/10 px-2 py-1.5 text-xs text-red-300">{{ t('intel.map.charactersFailed', { cause: view.charactersError.value }) }}</p>
         <p v-else-if="showsNoCharacter" class="mx-3 mt-2 text-xs text-slate-400" role="status" data-testid="intel-companion-no-character">{{ t('intelCompanion.header.noCharacter') }}</p>
-        <IntelCompanionThreat :threat="view.threat.value" :now-ms="view.now.value" :feedback="routeFeedback" @route="routeTo" />
+        <IntelCompanionThreat :threat="view.threat.value" :cleared-threat="view.clearedThreat.value" :now-ms="view.now.value" :feedback="routeFeedback" @route="routeTo" />
 
         <div class="mx-3 mt-2" data-testid="intel-companion-map">
           <p v-if="view.characterSolarSystemId.value === null" class="border border-slate-800 px-3 py-4 text-center text-xs text-slate-400" role="status">{{ t('intelCompanion.map.hidden') }}</p>

@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import IntelCompanionCleared from '@/components/intel/IntelCompanionCleared.vue'
 import { BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS } from '@/components/intel/intelStyles'
+import type { ChannelReport } from '@/intel/chatLogWatcher'
 import { formatReportAge, reportAgeSeconds } from '@/intel/reportAge'
 import type { NearestThreat } from '@/intel/threats'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   threat: NearestThreat | null
+  clearedThreat?: ChannelReport | null
   nowMs: number
   feedback: string | null
-}>()
+}>(), { clearedThreat: null })
 
 const emit = defineEmits<{ route: [solarSystemId: number, solarSystemName: string] }>()
 
@@ -48,6 +51,7 @@ const details = computed(() => {
       <div class="min-w-0">
         <p class="truncate text-[13px] font-bold text-white" :title="headline">{{ headline }}</p>
         <span class="block truncate text-xs text-red-300" :title="details">{{ details }}</span>
+        <IntelCompanionCleared v-if="clearedThreat !== null" :report="clearedThreat" :now-ms="nowMs" class="block text-xs text-emerald-300" />
       </div>
       <button
         type="button"
@@ -57,7 +61,7 @@ const details = computed(() => {
         @click="emit('route', threat.report.system.id, threat.report.system.name)"
       >{{ t('intelCompanion.threat.route') }}</button>
     </div>
-    <p v-else role="status" class="border-l-2 border-emerald-400 bg-emerald-400/5 px-2 py-1.5 text-[13px] text-emerald-300" data-testid="intel-companion-no-threat">{{ t('intelCompanion.threat.none') }}</p>
+    <p v-else role="status" class="border-l-2 border-emerald-400 bg-emerald-400/5 px-2 py-1.5 text-[13px] text-emerald-300" data-testid="intel-companion-no-threat">{{ t('intelCompanion.threat.none') }}<template v-if="clearedThreat !== null"> · <IntelCompanionCleared :report="clearedThreat" :now-ms="nowMs" /></template></p>
     <p v-if="feedback !== null" role="status" class="mt-1 text-xs text-slate-400" data-testid="intel-companion-feedback">{{ feedback }}</p>
   </div>
 </template>
