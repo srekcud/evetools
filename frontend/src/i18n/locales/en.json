@@ -7900,7 +7900,8 @@
       "fromCharacter": "from {name}"
     },
     "bar": {
-      "headlineTitle": "Jumps · system · hostiles · age",
+      "via": "via {system}",
+      "lastReport": "last report: {system} {status}, {ago}",
       "dangerTitle": "Highest danger score among the named pilots"
     },
     "pilots": {

@@ -7900,7 +7900,8 @@
       "fromCharacter": "de {name}"
     },
     "bar": {
-      "headlineTitle": "Sauts · système · hostiles · âge",
+      "via": "via {system}",
+      "lastReport": "dernier rapport : {system} {status}, {ago}",
       "dangerTitle": "Note de danger la plus haute des pilotes nommés"
     },
     "pilots": {

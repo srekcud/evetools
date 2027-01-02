@@ -2,7 +2,7 @@ import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useIntelAlertSettings } from '@/composables/useIntelAlertSettings'
 import { useNow } from '@/composables/useNow'
-import { distancesFromOrigin } from '@/intel/jumpDistances'
+import { approachSystemNames, distancesFromOrigin } from '@/intel/jumpDistances'
 import { latestReportBySystem } from '@/intel/latestReports'
 import { latestClearedThreat, nearestThreatFromCharacters, type CharacterThreatOrigin } from '@/intel/threats'
 import { useIntelCompanionStore } from '@/stores/intelCompanion'
@@ -50,7 +50,8 @@ export function useIntelCompanionView() {
       if (character.solarSystemId === null) continue
       const map = intelStore.mapOf(character.solarSystemId, MAX_RANGE)
       if (map === null) continue
-      origins.push({ name: character.name, jumpsBySolarSystemId: distancesFromOrigin(map, character.solarSystemId, alertSettings.value.countBridges) })
+      const jumpsBySolarSystemId = distancesFromOrigin(map, character.solarSystemId, alertSettings.value.countBridges)
+      origins.push({ name: character.name, jumpsBySolarSystemId, approachNamesBySolarSystemId: approachSystemNames(map, jumpsBySolarSystemId) })
     }
     return origins
   })

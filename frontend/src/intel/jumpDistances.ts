@@ -27,3 +27,22 @@ export function distancesFromOrigin(map: IntelMapData, originSolarSystemId: numb
   }
   return distances
 }
+
+export function approachSystemNames(map: IntelMapData, distances: ReadonlyMap<number, number>): Map<number, string> {
+  const namesBySolarSystemId = new Map(map.systems.map(system => [system.solarSystemId, system.solarSystemName]))
+  const approaches = new Map<number, string>()
+  const consider = (solarSystemId: number, neighbourSolarSystemId: number): void => {
+    const distance = distances.get(solarSystemId)
+    const neighbourDistance = distances.get(neighbourSolarSystemId)
+    const neighbourName = namesBySolarSystemId.get(neighbourSolarSystemId)
+    if (distance === undefined || neighbourDistance === undefined || neighbourName === undefined) return
+    if (neighbourDistance === distance - 1 && !approaches.has(solarSystemId)) {
+      approaches.set(solarSystemId, neighbourName)
+    }
+  }
+  for (const link of map.links) {
+    consider(link.fromSolarSystemId, link.toSolarSystemId)
+    consider(link.toSolarSystemId, link.fromSolarSystemId)
+  }
+  return approaches
+}
