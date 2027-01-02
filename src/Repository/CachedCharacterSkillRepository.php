@@ -94,4 +94,31 @@ class CachedCharacterSkillRepository extends ServiceEntityRepository
 
         return $levels;
     }
+
+    /**
+     * @param list<int> $eveCharacterIds
+     *
+     * @return array<int, array<int, int>>
+     */
+    public function findLevelsByEveCharacterIds(array $eveCharacterIds): array
+    {
+        if ([] === $eveCharacterIds) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('s')
+            ->select('c.eveCharacterId AS eveCharacterId', 's.skillId AS skillId', 's.level AS level')
+            ->join('s.character', 'c')
+            ->where('c.eveCharacterId IN (:eveCharacterIds)')
+            ->setParameter('eveCharacterIds', $eveCharacterIds)
+            ->getQuery()
+            ->getArrayResult();
+
+        $levelsByCharacter = [];
+        foreach ($rows as $row) {
+            $levelsByCharacter[$row['eveCharacterId']][$row['skillId']] = $row['level'];
+        }
+
+        return $levelsByCharacter;
+    }
 }

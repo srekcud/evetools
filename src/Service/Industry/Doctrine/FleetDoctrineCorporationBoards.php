@@ -23,7 +23,7 @@ final readonly class FleetDoctrineCorporationBoards
     {
         $corporationNames = [];
         foreach ($viewer->getCharacters() as $character) {
-            if ($character->isInPlayerCorporation()) {
+            if ($character->isAuthValid() && $character->isInPlayerCorporation()) {
                 $corporationNames[$character->getCorporationId()] = $character->getCorporationName();
             }
         }

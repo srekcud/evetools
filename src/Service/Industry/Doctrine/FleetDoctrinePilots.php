@@ -96,13 +96,21 @@ final readonly class FleetDoctrinePilots
      */
     private function skillsOfCharacters(array $characters): array
     {
+        $synchronisedIds = [];
+        foreach ($characters as $character) {
+            if (null !== $character->getAllSkillsSyncedAt()) {
+                $synchronisedIds[] = $character->getEveCharacterId();
+            }
+        }
+        $levelsByCharacter = $this->cachedCharacterSkillRepository->findLevelsByEveCharacterIds($synchronisedIds);
+
         $skillsByCharacter = [];
         foreach ($characters as $character) {
             $skillsByCharacter[$character->getEveCharacterId()] = [
                 'character' => $character,
                 'skills' => null === $character->getAllSkillsSyncedAt()
                     ? CharacterSkills::neverSynchronised()
-                    : CharacterSkills::synchronised($this->cachedCharacterSkillRepository->findLevelsByEveCharacterId($character->getEveCharacterId())),
+                    : CharacterSkills::synchronised($levelsByCharacter[$character->getEveCharacterId()] ?? []),
             ];
         }
 

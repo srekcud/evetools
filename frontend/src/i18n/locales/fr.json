@@ -2446,7 +2446,7 @@
         "title": "Tableau de corporation",
         "subtitle": "Quels pilotes de votre corporation peuvent voler cette doctrine. Seuls les membres qui ont choisi de partager apparaissent, avec leur verdict et les compétences qui leur manquent.",
         "share": "Partager les compétences de mes personnages avec ma corporation",
-        "shareHint": "Désactivé par défaut. Les membres de la corporation voient seulement si chacun de vos personnages peut voler une doctrine et les compétences qui lui manquent, jamais votre fiche de compétences.",
+        "shareHint": "Désactivé par défaut. Les membres de la corporation voient seulement si chacun de vos personnages peut voler une doctrine et les compétences qui lui manquent, jamais votre fiche de compétences. Un membre qui écrit ses propres doctrines peut toutefois déduire des verdicts si un personnage atteint un niveau donné.",
         "noCorporation": "Le tableau de corporation demande un personnage dans une corporation de joueurs.",
         "nobodyShares": "Aucun membre de cette corporation ne partage encore ses compétences.",
         "unknownHint": "Les compétences de ce personnage ne sont pas encore connues : il n'a pas synchronisé toutes ses compétences."

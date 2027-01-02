@@ -134,6 +134,29 @@ final class FleetDoctrineCorporationApiTest extends WebTestCase
         self::assertSame(['Home Main'], $this->pilotNamesOf($board, self::CORPORATION));
     }
 
+    public function testCharacterWhoseTokenIsInvalidNeverAppearsBecauseItsCorporationMayBeStale(): void
+    {
+        $member = $this->persistUser(self::CORPORATION, [['Revoked Pilot', [self::MINMATAR_FRIGATE => 5, self::GUNNERY => 5]]], true);
+        $this->persistCharacter($member, self::CORPORATION, 'Valid Alt', [self::MINMATAR_FRIGATE => 5, self::GUNNERY => 5]);
+        $member->getCharacters()->first()->markAuthInvalid();
+        $this->em->flush();
+
+        $board = $this->boardFor($this->owner);
+
+        self::assertSame(['Valid Alt'], $this->pilotNamesOf($board, self::CORPORATION));
+    }
+
+    public function testViewerWhoseOnlyCharacterInACorporationHasAnInvalidTokenGetsNoBoardForIt(): void
+    {
+        $this->owner->getCharacters()->first()->markAuthInvalid();
+        $this->persistUser(self::CORPORATION, [['Able Pilot', [self::MINMATAR_FRIGATE => 5, self::GUNNERY => 5]]], true);
+        $this->em->flush();
+
+        $board = $this->boardFor($this->owner);
+
+        self::assertSame([], $board['corporations']);
+    }
+
     public function testViewerWithAnAltInAnotherCorporationGetsOneBoardPerCorporation(): void
     {
         $this->persistCharacter($this->owner, self::OTHER_CORPORATION, 'Olga Alt', [self::MINMATAR_FRIGATE => 5]);
