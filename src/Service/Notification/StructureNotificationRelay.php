@@ -11,10 +11,13 @@ use App\Entity\Notification;
 use App\Entity\StructureNotificationReceipt;
 use App\Entity\User;
 use App\Enum\StructureNotificationType;
+use App\Enum\StructureTimerKind;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\StructureNotificationReceiptRepository;
 use App\Service\ESI\CharacterNotificationsService;
+use App\Service\StructureTimer\ReinforcementTimer;
+use App\Service\StructureTimer\StructureTimerRecorder;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Clock\ClockInterface;
@@ -26,6 +29,9 @@ class StructureNotificationRelay
     private const string MAX_AGE = '-24 hours';
     private const string ESI_TIMESTAMP_FORMAT = 'Y-m-d\TH:i:sp';
     private const int SHOW_INFO_STRUCTURE_ID_INDEX = 2;
+    private const int TIME_LEFT_UNITS_PER_SECOND = 10_000_000;
+    private const int MAX_TIMER_SECONDS = 2_592_000;
+    private const int MAX_INTEGER_COLUMN_VALUE = 2_147_483_647;
 
     public function __construct(
         private readonly CharacterNotificationsService $notificationsService,
@@ -34,6 +40,7 @@ class StructureNotificationRelay
         private readonly InvTypeRepository $typeRepository,
         private readonly MapSolarSystemRepository $solarSystemRepository,
         private readonly EntityManagerInterface $entityManager,
+        private readonly StructureTimerRecorder $timerRecorder,
         private readonly ClockInterface $clock,
         private readonly LoggerInterface $logger,
     ) {
@@ -123,7 +130,42 @@ class StructureNotificationRelay
         );
         $this->entityManager->flush();
 
-        return new StructureNotificationRelayReport(relayed: 1);
+        return new StructureNotificationRelayReport(
+            relayed: 1,
+            timers: $this->recordTimer($type, $character, $notification, $notifiedAt, $details) ? 1 : 0,
+        );
+    }
+
+    /**
+     * @param array{solarSystemId: int|null, structureTypeId: int|null, structureId: int|null, timeLeft: int|null} $details
+     */
+    private function recordTimer(StructureNotificationType $type, Character $character, CharacterNotification $notification, \DateTimeImmutable $notifiedAt, array $details): bool
+    {
+        $kind = StructureTimerKind::fromNotificationType($type);
+        if ($kind === null || !$character->isInPlayerCorporation()) {
+            return false;
+        }
+
+        $timeLeft = $details['timeLeft'];
+        $secondsLeft = $timeLeft === null ? null : intdiv($timeLeft, self::TIME_LEFT_UNITS_PER_SECOND);
+        if ($secondsLeft === null || $secondsLeft <= 0 || $secondsLeft > self::MAX_TIMER_SECONDS) {
+            $this->logger->warning('Structure reinforcement notification has no readable exit time', [
+                'notificationId' => $notification->notificationId,
+                'type' => $notification->type,
+            ]);
+
+            return false;
+        }
+
+        return $this->timerRecorder->recordReinforcement(new ReinforcementTimer(
+            $character->getCorporationId(),
+            $kind,
+            $notifiedAt->modify(\sprintf('+%d seconds', $secondsLeft)),
+            $notification->notificationId,
+            $details['structureId'],
+            $details['structureTypeId'],
+            $details['solarSystemId'],
+        ));
     }
 
     private function unreadable(CharacterNotification $notification, string $reason): StructureNotificationRelayReport
@@ -138,7 +180,7 @@ class StructureNotificationRelay
     }
 
     /**
-     * @return array{solarSystemId: int|null, structureTypeId: int|null, structureId: int|null}|null
+     * @return array{solarSystemId: int|null, structureTypeId: int|null, structureId: int|null, timeLeft: int|null}|null
      */
     private function readDetails(CharacterNotification $notification): ?array
     {
@@ -151,8 +193,8 @@ class StructureNotificationRelay
             return null;
         }
 
-        $solarSystemId = $this->integerOrNull($payload['solarsystemID'] ?? null);
-        $structureTypeId = $this->integerOrNull($payload['structureTypeID'] ?? null);
+        $solarSystemId = $this->columnIntegerOrNull($payload['solarsystemID'] ?? null);
+        $structureTypeId = $this->columnIntegerOrNull($payload['structureTypeID'] ?? null);
         if ($solarSystemId === null && $structureTypeId === null) {
             return null;
         }
@@ -163,12 +205,20 @@ class StructureNotificationRelay
             'solarSystemId' => $solarSystemId,
             'structureTypeId' => $structureTypeId,
             'structureId' => $this->integerOrNull($payload['structureID'] ?? (\is_array($showInfoData) ? $showInfoData[self::SHOW_INFO_STRUCTURE_ID_INDEX] ?? null : null)),
+            'timeLeft' => $this->integerOrNull($payload['timeLeft'] ?? null),
         ];
     }
 
     private function integerOrNull(mixed $value): ?int
     {
         return \is_int($value) ? $value : null;
+    }
+
+    private function columnIntegerOrNull(mixed $value): ?int
+    {
+        $integer = $this->integerOrNull($value);
+
+        return $integer !== null && $integer >= 1 && $integer <= self::MAX_INTEGER_COLUMN_VALUE ? $integer : null;
     }
 
     private function describe(?int $structureTypeId, ?int $solarSystemId): string

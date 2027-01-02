@@ -1,10 +1,14 @@
+import { shipAliasLabel } from '@/intel/shipAliases'
+
 export type SolarSystemRef = { id: number; name: string }
 
 export type SystemLookup = { find: (token: string) => SolarSystemRef | null }
 
-export type ShipLookup = { isShip: (word: string) => boolean }
+export type ShipLookup = { isShip: (phrase: string) => boolean; maxWords: number }
 
 export type IntelReportStatus = 'hostile' | 'clear'
+
+export type PilotShips = { pilot: string; ships: string[] }
 
 export type IntelReport = {
   system: SolarSystemRef
@@ -12,6 +16,7 @@ export type IntelReport = {
   hostileCount: number | null
   pilots: string[]
   ships: string[]
+  pilotShips: PilotShips[]
   text: string
 }
 
@@ -46,6 +51,8 @@ const PILOT_NAME_WORD_COUNT = 2
 
 type Word = { value: string; endsSegment: boolean }
 
+type TimelineEntry = { pilotRun: number } | { ship: string }
+
 function tokenize(text: string): Word[] {
   const words: Word[] = []
   for (const rawWord of text.split(/\s+/)) {
@@ -77,6 +84,40 @@ function distinctShips(ships: string[]): string[] {
   })
 }
 
+function sameName(left: string, right: string): boolean {
+  return left.toLowerCase() === right.toLowerCase()
+}
+
+function pairShipsWithPilots(timeline: TimelineEntry[], namesByRun: string[][]): PilotShips[] {
+  const pairs: PilotShips[] = []
+  let current: PilotShips | null = null
+  for (const entry of timeline) {
+    if ('pilotRun' in entry) {
+      const names = namesByRun[entry.pilotRun]
+      if (names.length !== 1 || (current !== null && current.ships.length === 0)) return []
+      const pilot = names[0]
+      current = pairs.find(pair => sameName(pair.pilot, pilot)) ?? { pilot, ships: [] }
+      if (!pairs.includes(current)) pairs.push(current)
+    } else {
+      if (current === null) return []
+      if (!current.ships.some(ship => sameName(ship, entry.ship))) current.ships.push(entry.ship)
+    }
+  }
+  return current !== null && current.ships.length === 0 ? [] : pairs
+}
+
+function shipWordCountAt(words: Word[], start: number, systemIndex: number, ships: ShipLookup): number {
+  const longestPossible = Math.min(ships.maxWords, words.length - start)
+  for (let wordCount = longestPossible; wordCount >= 1; wordCount--) {
+    const span = words.slice(start, start + wordCount)
+    const crossesSystem = systemIndex >= start && systemIndex < start + wordCount
+    const crossesSegment = span.slice(0, -1).some(word => word.endsSegment)
+    if (crossesSystem || crossesSegment) continue
+    if (ships.isShip(span.map(word => word.value).join(' '))) return wordCount
+  }
+  return 0
+}
+
 function findSystemWord(words: Word[], systems: SystemLookup): { index: number; system: SolarSystemRef } | null {
   for (let index = 0; index < words.length; index++) {
     const system = systems.find(words[index].value.replace(SURROUNDING_PUNCTUATION_PATTERN, ''))
@@ -94,6 +135,7 @@ export function parseIntelText(text: string, systems: SystemLookup, ships?: Ship
   const hasExplicitSeparator = words.some(word => word.endsSegment)
   const foundShips: string[] = []
   const pilotRuns: string[][] = [[]]
+  const timeline: TimelineEntry[] = []
   let status: IntelReportStatus = 'hostile'
   let isolatedCount: number | null = null
   let extraCount = 0
@@ -106,6 +148,8 @@ export function parseIntelText(text: string, systems: SystemLookup, ships?: Ship
     const word = words[index]
     const lowerCased = word.value.toLowerCase()
     const extra = EXTRA_COUNT_PATTERN.exec(word.value)
+    const shipWordCount = ships === undefined ? 0 : shipWordCountAt(words, index, systemWord.index, ships)
+    const aliasLabel = shipWordCount === 0 ? shipAliasLabel(word.value) : null
     if (index === systemWord.index) {
       closeRun()
     } else if (CLEAR_KEYWORDS.has(lowerCased)) {
@@ -117,8 +161,14 @@ export function parseIntelText(text: string, systems: SystemLookup, ships?: Ship
     } else if (ISOLATED_COUNT_PATTERN.test(word.value) && Number(word.value) >= MIN_ISOLATED_COUNT) {
       isolatedCount = Number(word.value)
       closeRun()
-    } else if (ships !== undefined && ships.isShip(word.value)) {
-      foundShips.push(word.value)
+    } else if (shipWordCount > 0) {
+      const shipName = words.slice(index, index + shipWordCount).map(shipWord => shipWord.value).join(' ')
+      foundShips.push(shipName)
+      timeline.push({ ship: shipName })
+      index += shipWordCount - 1
+      closeRun()
+    } else if (aliasLabel !== null) {
+      foundShips.push(aliasLabel)
       closeRun()
     } else if (
       NOISE_WORDS.has(lowerCased) ||
@@ -128,12 +178,15 @@ export function parseIntelText(text: string, systems: SystemLookup, ships?: Ship
     ) {
       closeRun()
     } else {
-      pilotRuns[pilotRuns.length - 1].push(word.value)
+      const currentRun = pilotRuns[pilotRuns.length - 1]
+      if (currentRun.length === 0) timeline.push({ pilotRun: pilotRuns.length - 1 })
+      currentRun.push(word.value)
       if (word.endsSegment) closeRun()
     }
   }
 
-  const pilots = pilotRuns.filter(run => run.length > 0).flatMap(run => chunkRun(run, hasExplicitSeparator)).filter(name => name.length <= MAX_PILOT_NAME_LENGTH)
+  const namesByRun = pilotRuns.map(run => (run.length === 0 ? [] : chunkRun(run, hasExplicitSeparator)).filter(name => name.length <= MAX_PILOT_NAME_LENGTH))
+  const pilots = namesByRun.flat()
   const hasCountEvidence = isolatedCount !== null || pilots.length > 0 || extraCount > 0
   const baseCount: number = isolatedCount ?? pilots.length
 
@@ -143,6 +196,7 @@ export function parseIntelText(text: string, systems: SystemLookup, ships?: Ship
     hostileCount: hasCountEvidence ? baseCount + extraCount : null,
     pilots,
     ships: distinctShips(foundShips),
+    pilotShips: pairShipsWithPilots(timeline, namesByRun),
     text: trimmedText,
   }
 }

@@ -41,6 +41,7 @@ class UserSettingsProvider implements ProviderInterface
         $resource->marketStructures = $marketStructures;
         $resource->startupRefreshPolicy = $user->getStartupRefreshPolicy()->value;
         $resource->startupRefreshLastRunAt = $user->getStartupRefreshLastRunAt();
+        $resource->shareSkillsWithCorporation = $user->sharesSkillsWithCorporation();
 
         return $resource;
     }

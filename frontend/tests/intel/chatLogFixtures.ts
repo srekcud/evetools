@@ -73,7 +73,8 @@ export function createSystemLookup(systems: SolarSystemRef[]): SystemLookup {
 
 export function createShipLookup(shipNames: string[]): ShipLookup {
   const known = new Set(shipNames.map(name => name.toLowerCase()))
-  return { isShip: word => known.has(word.toLowerCase()) }
+  const maxWords = Math.max(0, ...shipNames.map(name => name.split(/\s+/).length))
+  return { isShip: phrase => known.has(phrase.toLowerCase()), maxWords }
 }
 
 export const K7_MDS: SolarSystemRef = { id: 30001, name: 'K7-MDS' }

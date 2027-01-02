@@ -4604,6 +4604,184 @@
                 }
             }
         },
+        "/api/industry/doctrine-losses": {
+            "get": {
+                "operationId": "api_industrydoctrine-losses_get",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FleetDoctrineLosses resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrineLosses.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrineLosses"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Read my recent ship losses against my fleet doctrines",
+                "description": "Reads the recent killmails of each character of the user that granted the killmails scope and counts their lost hulls; a hull that belongs to a doctrine is a restock need, any other hull is only listed. A character that could not be read says why instead of counting zero losses",
+                "parameters": []
+            }
+        },
+        "/api/industry/doctrine-losses/restock": {
+            "post": {
+                "operationId": "api_industrydoctrine-lossesrestock_post",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "FleetDoctrineRestock resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrineRestock.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrineRestock"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Raise stockpile targets by my doctrine hull losses",
+                "description": "Reads the losses of the period again and adds, to the stockpile target of each lost doctrine hull, the number of times it was lost; a hull outside every doctrine is never added",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new FleetDoctrineRestock resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FleetDoctrineRestock.RestockFleetDoctrineLossesInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FleetDoctrineRestock.RestockFleetDoctrineLossesInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/industry/doctrines": {
             "get": {
                 "operationId": "api_industrydoctrines_get_collection",
@@ -5006,6 +5184,89 @@
                         "name": "id",
                         "in": "path",
                         "description": "FleetDoctrine identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
+        "/api/industry/doctrines/{id}/corporation": {
+            "get": {
+                "operationId": "api_industrydoctrines_idcorporation_get",
+                "tags": [
+                    "Fleet Doctrines"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "FleetDoctrineCorporation resource",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrineCorporation.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FleetDoctrineCorporation"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Read the corporation board of a fleet doctrine",
+                "description": "For each player corporation of the user, gives each fit of the doctrine with the characters of the users of that corporation who opted in to share their skills: the flying verdict and the skills they lack, never their skill sheet. A character whose skills were never synchronised is unknown, not unable to fly",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "FleetDoctrineCorporation identifier",
                         "required": true,
                         "deprecated": false,
                         "schema": {
@@ -18884,6 +19145,222 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/StockpileImport.StockpileImportInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/industry/stockpile-targets/items/import": {
+            "post": {
+                "operationId": "api_industrystockpile-targetsitemsimport_post",
+                "tags": [
+                    "Industry - Stockpile"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "StockpileImport resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockpileImport.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockpileImport"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Import items as targets",
+                "description": "Import an EFT fit, a multibuy list or a saved doctrine, times a multiplier, as final product stockpile targets",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new StockpileImport resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockpileImport.StockpileItemsImportInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockpileImport.StockpileItemsImportInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/industry/stockpile-targets/items/preview": {
+            "post": {
+                "operationId": "api_industrystockpile-targetsitemspreview_post",
+                "tags": [
+                    "Industry - Stockpile"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "StockpileImportPreview resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockpileImportPreview.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockpileImportPreview"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Preview items import",
+                "description": "Preview targets that would be imported from an EFT fit, a multibuy list or a saved doctrine, times a multiplier",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new StockpileImportPreview resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockpileImportPreview.StockpileItemsImportInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockpileImportPreview.StockpileItemsImportInput"
                             }
                         }
                     },
@@ -42277,6 +42754,270 @@
                 }
             }
         },
+        "/api/structure-timers": {
+            "get": {
+                "operationId": "api_structure-timers_get_collection",
+                "tags": [
+                    "Structures - Timers"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "StructureTimer collection",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "StructureTimer.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchema"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/StructureTimer.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/StructureTimer"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "List the structure timers of the corporations of my characters",
+                "description": "List the structure timers of the corporations of my characters",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The collection page number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_structure-timers_post",
+                "tags": [
+                    "Structures - Timers"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "StructureTimer resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StructureTimer.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StructureTimer"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Add a structure timer by hand",
+                "description": "Add a structure timer by hand",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new StructureTimer resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StructureTimer.CreateStructureTimerInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StructureTimer.CreateStructureTimerInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/structure-timers/{id}": {
+            "delete": {
+                "operationId": "api_structure-timers_id_delete",
+                "tags": [
+                    "Structures - Timers"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "StructureTimer resource deleted"
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Remove a structure timer",
+                "description": "Remove a structure timer",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "StructureTimer identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
         "/api/data-freshness": {
             "get": {
                 "operationId": "api_data-freshness_get_collection",
@@ -42553,6 +43294,10 @@
                                             "always"
                                         ],
                                         "description": "When the app refreshes the data of the user at opening: never, once a day (UTC) or at every opening. Left unchanged when absent"
+                                    },
+                                    "shareSkillsWithCorporation": {
+                                        "type": "boolean",
+                                        "description": "Whether the characters of the user appear, with their flying verdicts and missing skills only, on the corporation doctrine board. Off by default, left unchanged when absent"
                                     },
                                     "marketStructures": {
                                         "type": "array",
@@ -50711,6 +51456,287 @@
                 ],
                 "description": "A fleet doctrine of the user: EFT fits with their skill requirements and the flying verdict of each character of the user"
             },
+            "FleetDoctrineCorporation": {
+                "type": "object",
+                "description": "The flying verdicts, against a fleet doctrine of the user, of the characters of the corporation members who chose to share their skills",
+                "required": [
+                    "id",
+                    "sharingEnabled",
+                    "corporations"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "sharingEnabled": {
+                        "default": false,
+                        "type": "boolean"
+                    },
+                    "corporations": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "corporationId",
+                                "corporationName",
+                                "fits"
+                            ],
+                            "properties": {
+                                "corporationId": {
+                                    "type": "integer"
+                                },
+                                "corporationName": {
+                                    "type": "string"
+                                },
+                                "fits": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "id",
+                                            "name",
+                                            "hullTypeId",
+                                            "hullName",
+                                            "pilots",
+                                            "countByVerdict"
+                                        ],
+                                        "properties": {
+                                            "id": {
+                                                "type": "string"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "hullTypeId": {
+                                                "type": "integer"
+                                            },
+                                            "hullName": {
+                                                "type": "string"
+                                            },
+                                            "pilots": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "characterId",
+                                                        "characterName",
+                                                        "verdict",
+                                                        "missingSkills"
+                                                    ],
+                                                    "properties": {
+                                                        "characterId": {
+                                                            "type": "integer"
+                                                        },
+                                                        "characterName": {
+                                                            "type": "string"
+                                                        },
+                                                        "verdict": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "can_fly",
+                                                                "unknown",
+                                                                "cannot_fly"
+                                                            ]
+                                                        },
+                                                        "missingSkills": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "required": [
+                                                                    "skillId",
+                                                                    "skillName",
+                                                                    "requiredLevel"
+                                                                ],
+                                                                "properties": {
+                                                                    "skillId": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "skillName": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "requiredLevel": {
+                                                                        "type": "integer"
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "countByVerdict": {
+                                                "type": "object",
+                                                "required": [
+                                                    "can_fly",
+                                                    "unknown",
+                                                    "cannot_fly"
+                                                ],
+                                                "properties": {
+                                                    "can_fly": {
+                                                        "type": "integer"
+                                                    },
+                                                    "unknown": {
+                                                        "type": "integer"
+                                                    },
+                                                    "cannot_fly": {
+                                                        "type": "integer"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "FleetDoctrineCorporation.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "id",
+                            "sharingEnabled",
+                            "corporations"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "sharingEnabled": {
+                                "default": false,
+                                "type": "boolean"
+                            },
+                            "corporations": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "corporationId",
+                                        "corporationName",
+                                        "fits"
+                                    ],
+                                    "properties": {
+                                        "corporationId": {
+                                            "type": "integer"
+                                        },
+                                        "corporationName": {
+                                            "type": "string"
+                                        },
+                                        "fits": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "hullTypeId",
+                                                    "hullName",
+                                                    "pilots",
+                                                    "countByVerdict"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "hullTypeId": {
+                                                        "type": "integer"
+                                                    },
+                                                    "hullName": {
+                                                        "type": "string"
+                                                    },
+                                                    "pilots": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "characterId",
+                                                                "characterName",
+                                                                "verdict",
+                                                                "missingSkills"
+                                                            ],
+                                                            "properties": {
+                                                                "characterId": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "characterName": {
+                                                                    "type": "string"
+                                                                },
+                                                                "verdict": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "can_fly",
+                                                                        "unknown",
+                                                                        "cannot_fly"
+                                                                    ]
+                                                                },
+                                                                "missingSkills": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "object",
+                                                                        "required": [
+                                                                            "skillId",
+                                                                            "skillName",
+                                                                            "requiredLevel"
+                                                                        ],
+                                                                        "properties": {
+                                                                            "skillId": {
+                                                                                "type": "integer"
+                                                                            },
+                                                                            "skillName": {
+                                                                                "type": [
+                                                                                    "string",
+                                                                                    "null"
+                                                                                ]
+                                                                            },
+                                                                            "requiredLevel": {
+                                                                                "type": "integer"
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "countByVerdict": {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "can_fly",
+                                                            "unknown",
+                                                            "cannot_fly"
+                                                        ],
+                                                        "properties": {
+                                                            "can_fly": {
+                                                                "type": "integer"
+                                                            },
+                                                            "unknown": {
+                                                                "type": "integer"
+                                                            },
+                                                            "cannot_fly": {
+                                                                "type": "integer"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "description": "The flying verdicts, against a fleet doctrine of the user, of the characters of the corporation members who chose to share their skills"
+            },
             "FleetDoctrineFit": {
                 "type": "object",
                 "description": "An EFT fit of a fleet doctrine",
@@ -50751,6 +51777,284 @@
                     }
                 ],
                 "description": "An EFT fit of a fleet doctrine"
+            },
+            "FleetDoctrineLosses": {
+                "type": "object",
+                "description": "The ships the characters of the user lost in a period, counted against the hulls of the fleet doctrines of the user",
+                "required": [
+                    "days",
+                    "hulls",
+                    "characters"
+                ],
+                "properties": {
+                    "days": {
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "hulls": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "hullTypeId",
+                                "hullName",
+                                "losses",
+                                "doctrineNames",
+                                "inDoctrine"
+                            ],
+                            "properties": {
+                                "hullTypeId": {
+                                    "type": "integer"
+                                },
+                                "hullName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "losses": {
+                                    "type": "integer"
+                                },
+                                "doctrineNames": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "inDoctrine": {
+                                    "type": "boolean"
+                                }
+                            }
+                        }
+                    },
+                    "characters": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "characterId",
+                                "characterName",
+                                "status",
+                                "lossCount"
+                            ],
+                            "properties": {
+                                "characterId": {
+                                    "type": "integer"
+                                },
+                                "characterName": {
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "read",
+                                        "partial",
+                                        "missing_scope",
+                                        "unavailable"
+                                    ]
+                                },
+                                "lossCount": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "FleetDoctrineLosses.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "days",
+                            "hulls",
+                            "characters"
+                        ],
+                        "properties": {
+                            "days": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "hulls": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "hullTypeId",
+                                        "hullName",
+                                        "losses",
+                                        "doctrineNames",
+                                        "inDoctrine"
+                                    ],
+                                    "properties": {
+                                        "hullTypeId": {
+                                            "type": "integer"
+                                        },
+                                        "hullName": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "losses": {
+                                            "type": "integer"
+                                        },
+                                        "doctrineNames": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "inDoctrine": {
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            },
+                            "characters": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "characterId",
+                                        "characterName",
+                                        "status",
+                                        "lossCount"
+                                    ],
+                                    "properties": {
+                                        "characterId": {
+                                            "type": "integer"
+                                        },
+                                        "characterName": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "enum": [
+                                                "read",
+                                                "partial",
+                                                "missing_scope",
+                                                "unavailable"
+                                            ]
+                                        },
+                                        "lossCount": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "description": "The ships the characters of the user lost in a period, counted against the hulls of the fleet doctrines of the user"
+            },
+            "FleetDoctrineRestock": {
+                "type": "object",
+                "description": "The stockpile targets raised by the doctrine hull losses of a period",
+                "required": [
+                    "days",
+                    "targets"
+                ],
+                "properties": {
+                    "days": {
+                        "default": 0,
+                        "type": "integer"
+                    },
+                    "targets": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "typeId",
+                                "typeName",
+                                "addedQuantity",
+                                "targetQuantity"
+                            ],
+                            "properties": {
+                                "typeId": {
+                                    "type": "integer"
+                                },
+                                "typeName": {
+                                    "type": "string"
+                                },
+                                "addedQuantity": {
+                                    "type": "integer"
+                                },
+                                "targetQuantity": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "FleetDoctrineRestock.RestockFleetDoctrineLossesInput": {
+                "type": "object",
+                "description": "The stockpile targets raised by the doctrine hull losses of a period",
+                "properties": {
+                    "days": {
+                        "minimum": 1,
+                        "maximum": 30,
+                        "default": 7,
+                        "type": "integer"
+                    }
+                }
+            },
+            "FleetDoctrineRestock.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "days",
+                            "targets"
+                        ],
+                        "properties": {
+                            "days": {
+                                "default": 0,
+                                "type": "integer"
+                            },
+                            "targets": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "typeId",
+                                        "typeName",
+                                        "addedQuantity",
+                                        "targetQuantity"
+                                    ],
+                                    "properties": {
+                                        "typeId": {
+                                            "type": "integer"
+                                        },
+                                        "typeName": {
+                                            "type": "string"
+                                        },
+                                        "addedQuantity": {
+                                            "type": "integer"
+                                        },
+                                        "targetQuantity": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ],
+                "description": "The stockpile targets raised by the doctrine hull losses of a period"
             },
             "FleetDoctrineSummary": {
                 "type": "object",
@@ -62775,6 +64079,8 @@
                                 "regionName",
                                 "x",
                                 "z",
+                                "x2d",
+                                "y2d",
                                 "jumps"
                             ],
                             "properties": {
@@ -62800,6 +64106,18 @@
                                     ]
                                 },
                                 "z": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "x2d": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "y2d": {
                                     "type": [
                                         "number",
                                         "null"
@@ -62863,6 +64181,8 @@
                                         "regionName",
                                         "x",
                                         "z",
+                                        "x2d",
+                                        "y2d",
                                         "jumps"
                                     ],
                                     "properties": {
@@ -62888,6 +64208,18 @@
                                             ]
                                         },
                                         "z": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "x2d": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "y2d": {
                                             "type": [
                                                 "number",
                                                 "null"
@@ -103406,8 +104738,17 @@
                     "importedCount": {
                         "default": 0,
                         "type": "integer"
+                    },
+                    "unresolvedNames": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     }
-                }
+                },
+                "required": [
+                    "unresolvedNames"
+                ]
             },
             "StockpileImport.StockpileImportInput": {
                 "type": "object",
@@ -103440,6 +104781,53 @@
                     }
                 }
             },
+            "StockpileImport.StockpileItemsImportInput": {
+                "type": "object",
+                "description": "Import stockpile targets from a blueprint",
+                "required": [
+                    "source"
+                ],
+                "properties": {
+                    "source": {
+                        "enum": [
+                            "eft",
+                            "multibuy",
+                            "doctrine"
+                        ],
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "text": {
+                        "maxLength": 20000,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "doctrineId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "multiplier": {
+                        "minimum": 1,
+                        "maximum": 1000,
+                        "default": 1,
+                        "type": "integer"
+                    },
+                    "mode": {
+                        "enum": [
+                            "replace",
+                            "merge"
+                        ],
+                        "default": "merge",
+                        "type": "string"
+                    }
+                }
+            },
             "StockpileImport.jsonld": {
                 "allOf": [
                     {
@@ -103455,8 +104843,17 @@
                             "importedCount": {
                                 "default": 0,
                                 "type": "integer"
+                            },
+                            "unresolvedNames": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
                             }
-                        }
+                        },
+                        "required": [
+                            "unresolvedNames"
+                        ]
                     }
                 ],
                 "description": "Import stockpile targets from a blueprint"
@@ -103468,7 +104865,8 @@
                     "stages",
                     "totalItems",
                     "estimatedCost",
-                    "missingPriceTypeIds"
+                    "missingPriceTypeIds",
+                    "unresolvedNames"
                 ],
                 "properties": {
                     "stages": {
@@ -103862,6 +105260,12 @@
                                 }
                             }
                         }
+                    },
+                    "unresolvedNames": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     }
                 }
             },
@@ -103896,6 +105300,53 @@
                     }
                 }
             },
+            "StockpileImportPreview.StockpileItemsImportInput": {
+                "type": "object",
+                "description": "Preview stockpile import from a blueprint",
+                "required": [
+                    "source"
+                ],
+                "properties": {
+                    "source": {
+                        "enum": [
+                            "eft",
+                            "multibuy",
+                            "doctrine"
+                        ],
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "text": {
+                        "maxLength": 20000,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "doctrineId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "multiplier": {
+                        "minimum": 1,
+                        "maximum": 1000,
+                        "default": 1,
+                        "type": "integer"
+                    },
+                    "mode": {
+                        "enum": [
+                            "replace",
+                            "merge"
+                        ],
+                        "default": "merge",
+                        "type": "string"
+                    }
+                }
+            },
             "StockpileImportPreview.jsonld": {
                 "allOf": [
                     {
@@ -103907,7 +105358,8 @@
                             "stages",
                             "totalItems",
                             "estimatedCost",
-                            "missingPriceTypeIds"
+                            "missingPriceTypeIds",
+                            "unresolvedNames"
                         ],
                         "properties": {
                             "stages": {
@@ -104300,6 +105752,12 @@
                                             }
                                         }
                                     }
+                                }
+                            },
+                            "unresolvedNames": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
                                 }
                             }
                         }
@@ -107780,6 +109238,192 @@
                     }
                 }
             },
+            "StructureTimer": {
+                "type": "object",
+                "description": "Corporation structure timer board",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "corporationId": {
+                        "type": "integer"
+                    },
+                    "structureId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "structureTypeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "structureTypeName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "solarSystemId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "solarSystemName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "structureName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "exitAt": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    }
+                }
+            },
+            "StructureTimer.CreateStructureTimerInput": {
+                "type": "object",
+                "description": "Corporation structure timer board",
+                "properties": {
+                    "corporationId": {
+                        "minimum": 0,
+                        "exclusiveMinimum": 0,
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "enum": [
+                            "armor",
+                            "hull",
+                            "other"
+                        ],
+                        "type": "string"
+                    },
+                    "solarSystemId": {
+                        "minimum": 0,
+                        "exclusiveMinimum": 0,
+                        "type": "integer"
+                    },
+                    "structureName": {
+                        "maxLength": 120,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "exitAt": {
+                        "externalDocs": {
+                            "url": "https://schema.org/DateTime"
+                        },
+                        "type": "string"
+                    },
+                    "note": {
+                        "maxLength": 255,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "exitAt"
+                ]
+            },
+            "StructureTimer.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "corporationId": {
+                                "type": "integer"
+                            },
+                            "structureId": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "structureTypeId": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "structureTypeName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "solarSystemId": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "solarSystemName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "structureName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "kind": {
+                                "type": "string"
+                            },
+                            "source": {
+                                "type": "string"
+                            },
+                            "exitAt": {
+                                "type": "string"
+                            },
+                            "note": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "createdAt": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "Corporation structure timer board"
+            },
             "SyncStatsDto": {
                 "type": "object",
                 "properties": {
@@ -108378,6 +110022,12 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "shareSkillsWithCorporation": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -108449,6 +110099,12 @@
                                     "null"
                                 ],
                                 "format": "date-time"
+                            },
+                            "shareSkillsWithCorporation": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
                             }
                         }
                     }
@@ -108943,6 +110599,10 @@
         {
             "name": "Shopping List",
             "description": "Sync structure market data"
+        },
+        {
+            "name": "Structures - Timers",
+            "description": "Corporation structure timer board"
         }
     ],
     "webhooks": {}

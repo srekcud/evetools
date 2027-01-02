@@ -2441,6 +2441,48 @@
         "lastFit": "Une doctrine garde au moins un fit : supprimez plutôt la doctrine.",
         "deleteTitle": "Supprimer ce fit ?",
         "deleteMessage": "Le fit {name} sera retiré de la doctrine."
+      },
+      "corporation": {
+        "title": "Tableau de corporation",
+        "subtitle": "Quels pilotes de votre corporation peuvent voler cette doctrine. Seuls les membres qui ont choisi de partager apparaissent, avec leur verdict et les compétences qui leur manquent.",
+        "share": "Partager les compétences de mes personnages avec ma corporation",
+        "shareHint": "Désactivé par défaut. Les membres de la corporation voient seulement si chacun de vos personnages peut voler une doctrine et les compétences qui lui manquent, jamais votre fiche de compétences. Un membre qui écrit ses propres doctrines peut toutefois déduire des verdicts si un personnage atteint un niveau donné.",
+        "noCorporation": "Le tableau de corporation demande un personnage dans une corporation de joueurs.",
+        "nobodyShares": "Aucun membre de cette corporation ne partage encore ses compétences.",
+        "unknownHint": "Les compétences de ce personnage ne sont pas encore connues : il n'a pas synchronisé toutes ses compétences."
+      },
+      "losses": {
+        "title": "Pertes à remplacer",
+        "subtitle": "Lit les killmails récents de vos personnages et transforme les coques de doctrine perdues en cibles de Stockpile.",
+        "period": "Période",
+        "periodOption": "{days} jours",
+        "read": "Lire mes pertes",
+        "reading": "Lecture…",
+        "failed": "Les pertes n'ont pas pu être lues.",
+        "columns": {
+          "hull": "Coque",
+          "losses": "Perdues",
+          "doctrines": "Doctrines"
+        },
+        "outsideDoctrines": "Hors de toute doctrine : listée, non réapprovisionnée",
+        "none": "Aucune perte sur cette période.",
+        "status": {
+          "read": "Lu",
+          "partial": "Lu en partie",
+          "missing_scope": "Killmails non autorisés",
+          "unavailable": "Illisible"
+        },
+        "statusHint": {
+          "partial": "Seuls les 50 killmails les plus récents ont été lus et le plus ancien est encore dans la période : des pertes peuvent manquer.",
+          "missing_scope": "Reconnectez ce personnage pour accorder le scope des killmails.",
+          "unavailable": "L'ESI n'a pas répondu pour ce personnage : ses pertes ne sont pas comptées, et ne valent pas zéro."
+        },
+        "lossCount": "{count} perdue | {count} perdues",
+        "restock": "Ajouter aux cibles du Stockpile",
+        "restocking": "Ajout…",
+        "restockFailed": "Les cibles du Stockpile n'ont pas pu être relevées.",
+        "restocked": "Cibles du Stockpile relevées :",
+        "restockedLine": "{name} : +{added}, cible {target}"
       }
     },
     "blueprints": {
@@ -2770,6 +2812,27 @@
         "addToStockpile": "Ajouter au stockpile",
         "mergeWithExisting": "Fusionner avec l'existant",
         "estTotalCost": "Coût total estimé"
+      },
+      "itemsImport": {
+        "title": "Importer des objectifs depuis un fit ou une liste",
+        "hint": "Chaque objet devient un objectif de Produits finaux, multiplié par le multiplicateur. Un module compte un par ligne, une charge chargée un par module.",
+        "source": "Source",
+        "sources": {
+          "eft": "Fit EFT",
+          "multibuy": "Liste multibuy",
+          "doctrine": "Doctrine enregistrée"
+        },
+        "text": {
+          "eft": "Fit EFT (plusieurs fits possibles)",
+          "multibuy": "Objets (un par ligne, ex. Tritanium x1000)"
+        },
+        "doctrine": "Doctrine",
+        "selectDoctrine": "Choisir une doctrine...",
+        "noDoctrine": "Aucune doctrine enregistrée pour l'instant.",
+        "multiplier": "Multiplicateur",
+        "itemCount": "{count} objets",
+        "empty": "Colle un fit ou une liste, puis calcule les objectifs.",
+        "unresolved": "Non reconnus, ignorés :"
       },
       "shoppingList": {
         "title": "Liste de courses",
@@ -7062,6 +7125,57 @@
         "low-fuel": "Carburant bas",
         "offline-service": "Service hors ligne",
         "unknown": "Inconnu"
+      },
+      "timers": {
+        "title": "Timers de renfort",
+        "subtitle": "Partagés par la corporation. Les notifications de bouclier ou d'armure perdus ajoutent un timer seules, et vous pouvez en ajouter un à la main. Les heures sont en heure EVE (UTC).",
+        "loadError": "Impossible de charger les timers.",
+        "empty": "Aucun timer. Un timer apparaît ici quand un membre de la corporation est notifié qu'une structure a perdu son bouclier ou son armure.",
+        "add": "Ajouter un timer",
+        "columns": {
+          "kind": "Sortie",
+          "structure": "Structure",
+          "system": "Système",
+          "exitAt": "Heure de sortie (UTC)",
+          "remaining": "Reste",
+          "source": "Source",
+          "note": "Note",
+          "actions": "Actions"
+        },
+        "kind": {
+          "armor": "Armure",
+          "hull": "Coque",
+          "other": "Autre"
+        },
+        "source": {
+          "notification": "Notification",
+          "manual": "À la main"
+        },
+        "remaining": {
+          "daysHours": "{days} j {hours} h",
+          "hoursMinutes": "{hours} h {minutes} min",
+          "minutes": "{minutes} min",
+          "exited": "Sorti"
+        },
+        "unnamedStructure": "Structure #{id}",
+        "corporation": "Corporation {id}",
+        "delete": "Retirer ce timer",
+        "deleteTitle": "Retirer le timer ?",
+        "deleteMessage": "Le timer disparaît pour tous les membres de la corporation.",
+        "deleteError": "Impossible de retirer le timer.",
+        "form": {
+          "title": "Ajouter un timer",
+          "corporation": "Corporation",
+          "kind": "Sortie",
+          "system": "Système",
+          "systemNone": "Aucun système choisi",
+          "structureName": "Nom de la structure",
+          "exitAt": "Heure de sortie (heure EVE, UTC)",
+          "note": "Note",
+          "submit": "Ajouter",
+          "systemRequired": "Choisissez un système solaire.",
+          "exitAtRequired": "Indiquez l'heure de sortie."
+        }
       }
     },
     "moons": {
@@ -7751,6 +7865,8 @@
   },
   "intelCompanion": {
     "windowTitle": "EVE Tools · compagnon Intel",
+    "windowTitleAlert": "⚠ {count} sauts | ⚠ {count} saut | ⚠ {count} sauts",
+    "windowTitleHostiles": "{count} hostile | {count} hostiles",
     "openTitle": "Ouvrir le compagnon Intel dans une fenêtre détachée (touche D)",
     "detach": "Détacher",
     "sizeGroup": "Taille de la fenêtre",
@@ -7777,18 +7893,28 @@
     },
     "threat": {
       "none": "Aucune menace signalée",
+      "cleared": "{system} clr {ago}",
       "route": "Route",
-      "routeTitle": "Poser l'itinéraire vers {system} en jeu"
+      "routeTitle": "Poser l'itinéraire vers {system} en jeu",
+      "unknown": "Menace inconnue",
+      "sources": "Sources",
+      "sourcesTitle": "Ouvrir Intel > Sources dans la fenêtre principale",
+      "fromCharacter": "de {name}"
     },
     "bar": {
-      "headlineTitle": "Sauts · système · hostiles · âge",
+      "via": "via {system}",
+      "lastReport": "dernier rapport : {system} {status}, {ago}",
       "dangerTitle": "Note de danger la plus haute des pilotes nommés"
     },
     "pilots": {
       "title": "Hostiles signalés",
       "select": "Voir la fiche de {name}",
       "killsAndLosses": "{destroyed} détruits · {lost} perdus",
-      "closeCard": "Fermer la fiche"
+      "closeCard": "Fermer la fiche",
+      "panelLabel": "Fiche de {name}",
+      "backToReports": "Rapports",
+      "position": "pilote {index} / {total}",
+      "next": "Pilote suivant"
     },
     "map": {
       "hidden": "Carte masquée : la position du personnage est inconnue.",
@@ -7796,7 +7922,9 @@
       "recenter": "Mon système"
     },
     "reports": {
-      "focus": "Centrer la carte sur {system}"
+      "focus": "Centrer la carte sur {system}",
+      "openPilot": "Ouvrir la fiche du pilote le plus dangereux signalé à {system}",
+      "bridges": "{count} pont | {count} ponts"
     },
     "bridges": {
       "title": "Ponts à moins de {count} sauts",
@@ -7807,15 +7935,31 @@
       "routeFailed": "La distance à la menace n'a pas pu être calculée : {cause}"
     },
     "folder": {
-      "none": "Aucun dossier Chatlogs choisi.",
-      "mainWindow": "Le dossier se choisit depuis la fenêtre principale, dans Intel > Sources.",
-      "choose": "Ouvrir Intel > Sources"
+      "none": "Aucun dossier Chatlogs choisi."
     },
     "alerts": {
       "soundOff": "alertes sonores désactivées",
       "mute": "Muet",
       "muted": "Muet activé",
-      "muteTitle": "Couper le son des alertes jusqu'à la fin de cette session"
+      "muteTitle": "Couper le son des alertes jusqu'à la fin de cette session",
+      "test": "Test",
+      "testTitle": "Jouer le son d'alerte au volume choisi"
+    },
+    "sources": {
+      "channels": "{count} canal | {count} canaux",
+      "noChannel": "aucun canal choisi",
+      "unsupported": "Chatlogs illisibles ici",
+      "none": "aucun dossier Chatlogs",
+      "permission": "accès au dossier à accorder",
+      "error": "erreur de lecture des Chatlogs",
+      "stopped": "lecture arrêtée",
+      "relayBoth": "relais reçu et partagé",
+      "relayReceive": "relais reçu",
+      "relayShare": "relais partagé",
+      "relayOff": "relais coupé",
+      "relayLoad": "relais injoignable",
+      "relaySend": "envoi au relais en échec",
+      "title": "Sources de l'intel : {state}"
     }
   },
   "piCompanion": {
@@ -8425,6 +8569,7 @@
       "unresolved": "non résolu",
       "noAlliance": "sans alliance",
       "shipsUnspecified": "non précisé",
+      "shipsUnassigned": "non attribué : {ships}",
       "ago": "il y a {age}",
       "unnamedNote": "{count} pilotes non nommés dans les rapports : comptés sur la carte, absents de cette liste. | {count} pilote non nommé dans les rapports : compté sur la carte, absent de cette liste. | {count} pilotes non nommés dans les rapports : comptés sur la carte, absents de cette liste.",
       "resolveFailed": "Les noms des pilotes n'ont pas pu être résolus : {cause}",
@@ -8573,6 +8718,9 @@
       "title": "Alertes",
       "sound": "Son",
       "soundHint": "Hostile signalé près d'un de mes personnages.",
+      "volume": "Volume",
+      "volumeHint": "Volume du son d'alerte, enregistré avec les autres réglages d'alerte.",
+      "testSound": "Tester le son",
       "soundThreshold": "Seuil du son en sauts",
       "notification": "Notification du navigateur",
       "notificationHint": "Hostile signalé près d'un de mes personnages, tant que le module Intel est ouvert.",

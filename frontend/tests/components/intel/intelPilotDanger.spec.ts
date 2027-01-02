@@ -7,7 +7,8 @@ import IntelPilotsTable from '@/components/intel/IntelPilotsTable.vue'
 import en from '@/i18n/locales/en.json'
 import fr from '@/i18n/locales/fr.json'
 import type { PilotSummary } from '@/intel/pilotDanger'
-import { NOW_MS } from '../../intel/intelFixtures'
+import { K7_MDS } from '../../intel/chatLogFixtures'
+import { MINUTE_MS, NOW_MS, reportOf } from '../../intel/intelFixtures'
 import { cardOf, rowOf, summaryOf, unknownSummaryOf } from '../../intel/pilotDangerFixtures'
 
 enableAutoUnmount(afterEach)
@@ -174,10 +175,15 @@ describe('intel pilot card danger', () => {
   })
 
   it('shows "inconnu" and neither a note nor a hint for a pilot zKillboard knows nothing about', () => {
-    const wrapper = mountCard(
-      unknownSummaryOf(9001),
-      cardOf(9001, { state: 'unknown', score: null, level: null, shipsDestroyed: null, shipsLost: null, recentKills: 0, topShips: [], hints: [] }),
-    )
+    const wrapper = mount(IntelPilotCard, {
+      props: {
+        row: rowOf('Aria Voss', 9001, { ships: [] }),
+        nowMs: NOW_MS,
+        summary: unknownSummaryOf(9001),
+        card: cardOf(9001, { state: 'unknown', score: null, level: null, shipsDestroyed: null, shipsLost: null, recentKills: 0, topShips: [], hints: [] }),
+      },
+      global: globalOptions(),
+    })
     const text = wrapper.text()
 
     expect(text).toContain('inconnu')
@@ -215,5 +221,48 @@ describe('intel companion hostile pilots', () => {
     expect(pilot.text()).toContain('Cass Orin')
     expect(pilot.text()).toContain('83')
     expect(wrapper.emitted('select')).toEqual([[9003]])
+  })
+})
+
+describe('intel pilot ships', () => {
+  const pairedRow = rowOf('Aria Voss', 9001, { ships: ['Loki', 'Sabre'], unassignedShips: ['Rifter'] })
+  const unpairedRow = rowOf('Dras Okoye', 9002, { ships: [], unassignedShips: ['Rifter'] })
+  const silentRow = rowOf('Kel Marrin', 9003, { ships: [], unassignedShips: [] })
+
+  it('lists the own ships of a pilot in the table with the unassigned ships apart, and "non précisé" when there are none', () => {
+    const wrapper = mount(IntelPilotsTable, { props: { rows: [pairedRow, unpairedRow, silentRow], dangers: new Map(), selectedName: null, unnamedCount: 0 }, global: globalOptions() })
+    const lineOf = (name: string) => wrapper.findAll('tbody tr').find(line => line.text().includes(name))?.text() ?? ''
+
+    expect(lineOf('Aria Voss')).toContain('Loki, Sabre')
+    expect(lineOf('Aria Voss')).toContain('non attribué : Rifter')
+    expect(lineOf('Aria Voss')).not.toContain('non précisé')
+    expect(lineOf('Dras Okoye')).toContain('non attribué : Rifter')
+    expect(lineOf('Dras Okoye')).not.toContain('non précisé')
+    expect(lineOf('Kel Marrin')).toContain('non précisé')
+    expect(lineOf('Kel Marrin')).not.toContain('non attribué')
+  })
+
+  it('shows the own ships and the unassigned ships on the pilot card and on each report of its history', () => {
+    const history = [
+      reportOf(K7_MDS, 5 * MINUTE_MS, { pilots: ['Aria Voss', 'Dras Okoye'], ships: ['Loki', 'Rifter'], pilotShips: [{ pilot: 'Aria Voss', ships: ['Loki'] }] }),
+      reportOf(K7_MDS, 9 * MINUTE_MS, { pilots: ['Aria Voss', 'Dras Okoye'], ships: ['Rifter'] }),
+    ]
+    const wrapper = mount(IntelPilotCard, { props: { row: { ...pairedRow, history }, nowMs: NOW_MS, summary: null, card: null }, global: globalOptions() })
+    const text = wrapper.text()
+
+    expect(text).toContain('Loki, Sabre')
+    expect(text).toContain('non attribué : Rifter')
+    expect(text).toContain('K7-MDS · Loki · non attribué : Rifter')
+    expect(text).toContain('K7-MDS · non attribué : Rifter')
+  })
+
+  it('shows "non précisé" on the card of a pilot without ships and the unassigned ships in the companion line', () => {
+    const card = mount(IntelPilotCard, { props: { row: silentRow, nowMs: NOW_MS, summary: null, card: null }, global: globalOptions() })
+    const companion = mount(IntelCompanionPilots, { props: { rows: [pairedRow, unpairedRow], dangers: new Map() }, global: globalOptions() })
+
+    expect(card.text()).toContain('non précisé')
+    expect(card.text()).not.toContain('non attribué')
+    expect(companion.text()).toContain('Loki, Sabre · non attribué : Rifter')
+    expect(companion.text()).toContain('non attribué : Rifter')
   })
 })

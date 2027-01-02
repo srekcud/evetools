@@ -9,10 +9,10 @@ const RESOLVED: ResolvedPilot[] = [
 
 const JUMPS = new Map([[30003, 2], [30001, 4]])
 
-const ariaAtMj = reportOf(MJ_5F9, 10 * MINUTE_MS, { pilots: ['Aria Voss'], ships: ['Sabre', 'Loki'] })
+const ariaAtMj = reportOf(MJ_5F9, 10 * MINUTE_MS, { pilots: ['Aria Voss'], ships: ['Sabre', 'Loki'], pilotShips: [{ pilot: 'Aria Voss', ships: ['Sabre', 'Loki'] }] })
 const ariaAndDrasAtK7 = reportOf(K7_MDS, 30 * MINUTE_MS, { pilots: ['Aria Voss', 'Dras Okoye'], ships: ['Sabre'] })
-const kelAtZeroP = reportOf(ZERO_P_F3K, 3 * HOUR_MS, { pilots: ['Kel Marrin'], ships: ['Loki'] })
-const ariaTwoDaysAgo = reportOf(K7_MDS, 2 * DAY_MS, { pilots: ['Aria Voss'], ships: ['Rifter'] })
+const kelAtZeroP = reportOf(ZERO_P_F3K, 3 * HOUR_MS, { pilots: ['Kel Marrin'], ships: ['Loki'], pilotShips: [{ pilot: 'Kel Marrin', ships: ['Loki'] }] })
+const ariaTwoDaysAgo = reportOf(K7_MDS, 2 * DAY_MS, { pilots: ['Aria Voss'], ships: ['Rifter'], pilotShips: [{ pilot: 'Aria Voss', ships: ['Rifter'] }] })
 const oldTimerEightDaysAgo = reportOf(MJ_5F9, 8 * DAY_MS, { pilots: ['Old Timer'], ships: ['Loki'] })
 const unnamedRecent = reportOf(K7_MDS, 5 * MINUTE_MS, { hostileCount: 4 })
 const unnamedYesterday = reportOf(MJ_5F9, 26 * HOUR_MS, { hostileCount: 2 })
@@ -46,6 +46,7 @@ describe('pilot rows', () => {
         lastSeenAgeSeconds: 600,
         jumps: 2,
         ships: ['Loki', 'Sabre'],
+        unassignedShips: [],
         history: [ariaAtMj, ariaAndDrasAtK7],
       },
       {
@@ -57,7 +58,8 @@ describe('pilot rows', () => {
         lastSeenSystem: K7_MDS,
         lastSeenAgeSeconds: 1800,
         jumps: 4,
-        ships: ['Sabre'],
+        ships: [],
+        unassignedShips: ['Sabre'],
         history: [ariaAndDrasAtK7],
       },
     ])
@@ -75,6 +77,7 @@ describe('pilot rows', () => {
       lastSeenAgeSeconds: 10800,
       jumps: null,
       ships: ['Loki'],
+      unassignedShips: [],
       history: [kelAtZeroP],
     })
 
@@ -82,6 +85,30 @@ describe('pilot rows', () => {
     expect(weekRows.map(row => row.name)).toEqual(['Aria Voss', 'Dras Okoye', 'Kel Marrin'])
     expect(weekRows[0].history).toEqual([ariaAtMj, ariaAndDrasAtK7, ariaTwoDaysAgo])
     expect(weekRows[0].ships).toEqual(['Loki', 'Rifter', 'Sabre'])
+  })
+
+  it('keeps the ships of a report without a pairing apart from the own ships of each pilot of that report, and never repeats an own ship as unassigned', () => {
+    const grouped = reportOf(K7_MDS, 5 * MINUTE_MS, { pilots: ['Aria Voss', 'Dras Okoye'], ships: ['Loki', 'Sabre'] })
+    const rows = buildPilotRows([grouped, ariaAtMj], RESOLVED, { period: 'hour', query: '', jumpsBySolarSystemId: JUMPS }, NOW_MS)
+
+    expect(rows.map(row => [row.name, row.ships, row.unassignedShips])).toEqual([
+      ['Aria Voss', ['Loki', 'Sabre'], []],
+      ['Dras Okoye', [], ['Loki', 'Sabre']],
+    ])
+  })
+
+  it('gives each pilot only the ships paired with them in a report that names several pilots', () => {
+    const paired = reportOf(K7_MDS, 5 * MINUTE_MS, {
+      pilots: ['Aria Voss', 'Dras Okoye'],
+      ships: ['Loki', 'Sabre'],
+      pilotShips: [{ pilot: 'Aria Voss', ships: ['Loki'] }, { pilot: 'Dras Okoye', ships: ['Sabre'] }],
+    })
+    const rows = buildPilotRows([paired], RESOLVED, { period: 'hour', query: '', jumpsBySolarSystemId: JUMPS }, NOW_MS)
+
+    expect(rows.map(row => [row.name, row.ships, row.unassignedShips])).toEqual([
+      ['Aria Voss', ['Loki'], []],
+      ['Dras Okoye', ['Sabre'], []],
+    ])
   })
 
   it('filters by a case insensitive search on the pilot name, the corporation and the alliance', () => {

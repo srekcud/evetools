@@ -8,7 +8,7 @@ Short answers to the questions that keep coming back. Each one points to the pla
 
 All the scopes are requested in one go, each time a character is connected. A character authorized before a new scope was added shows "Missing scopes" until you reauthorize it.
 
-Some scopes serve no feature for now: the code reads neither EVE notifications, nor fleet, nor location, nor online status, nor killmails. The `esi-planets.manage_planets.v1` scope has a misleading name: EVE Tools only reads your colonies.
+Some scopes serve no feature for now: the code reads neither EVE notifications, nor fleet, nor location, nor online status. The killmails are read only on the Doctrines tab, to propose the lost doctrine hulls as stockpile targets. The `esi-planets.manage_planets.v1` scope has a misleading name: EVE Tools only reads your colonies.
 
 The scope-by-scope table, with what each one feeds, is in the page about [data freshness and privacy](/help?page=data/freshness-privacy).
 

@@ -12,6 +12,7 @@ import UnknownValue from '@/components/common/UnknownValue.vue'
 import PriceSourceBadge from '@/components/industry/PriceSourceBadge.vue'
 import StockpileColumn from '@/components/industry/StockpileColumn.vue'
 import StockpileImportPanel from '@/components/industry/StockpileImportPanel.vue'
+import StockpileItemsImportPanel from '@/components/industry/StockpileItemsImportPanel.vue'
 import StockpileShoppingList from '@/components/industry/StockpileShoppingList.vue'
 import MissingVolumeWarning from '@/components/appraisal/MissingVolumeWarning.vue'
 import { missingVolumeTypeNames } from '@/components/appraisal/missingVolume'
@@ -201,6 +202,7 @@ onMounted(async () => {
 
     <!-- Import panel always shown to allow importing -->
     <StockpileImportPanel />
+    <StockpileItemsImportPanel />
   </div>
 
   <!-- Full dashboard with targets -->
@@ -441,6 +443,7 @@ onMounted(async () => {
 
     <!-- Import Panel -->
     <StockpileImportPanel />
+    <StockpileItemsImportPanel />
 
     <!-- Shopping List -->
     <StockpileShoppingList

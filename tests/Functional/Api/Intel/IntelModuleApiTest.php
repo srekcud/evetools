@@ -135,6 +135,28 @@ final class IntelModuleApiTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
+    public function testMapReturnsTheSchematicTwoDimensionalPositionOfEachSystemAndNullWhenTheSdeHasNone(): void
+    {
+        $user = $this->persistPilotInAlliance(null);
+        $this->seedSolarSystems();
+        $this->em->flush();
+        $arden = $this->em->find(MapSolarSystem::class, self::ARDEN);
+        self::assertNotNull($arden);
+        $arden->setX(10.0)->setZ(20.0)->setX2d(1.5e16)->setY2d(-2.5e16);
+        $this->em->flush();
+        $this->client->loginUser($user, 'api');
+
+        $this->client->request('GET', self::MAP_ENDPOINT.'?originSolarSystemId='.self::ARDEN.'&range=3', server: ['HTTP_ACCEPT' => 'application/json']);
+
+        self::assertResponseIsSuccessful();
+        $positionsBySolarSystemId = [];
+        foreach ($this->decodedResponse()['systems'] as $system) {
+            $positionsBySolarSystemId[$system['solarSystemId']] = [$system['x'], $system['z'], $system['x2d'], $system['y2d']];
+        }
+        self::assertSame([10.0, 20.0, 1.5e16, -2.5e16], $positionsBySolarSystemId[self::ARDEN]);
+        self::assertSame([null, null, null, null], $positionsBySolarSystemId[self::BRAVOS]);
+    }
+
     public function testUserWithoutAllianceSeesNoBridgeLinkOnTheMap(): void
     {
         $user = $this->persistPilotInAlliance(null);

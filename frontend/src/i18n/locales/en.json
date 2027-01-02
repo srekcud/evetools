@@ -2441,6 +2441,48 @@
         "lastFit": "A doctrine keeps at least one fit: delete the doctrine instead.",
         "deleteTitle": "Delete this fit?",
         "deleteMessage": "The fit {name} will be removed from the doctrine."
+      },
+      "corporation": {
+        "title": "Corporation board",
+        "subtitle": "Which pilots of your corporation can fly this doctrine. Only members who chose to share appear, with their verdict and the skills they lack.",
+        "share": "Share my characters' skills with my corporation",
+        "shareHint": "Off by default. Corporation members see only whether each of your characters can fly a doctrine and the skills it lacks, never your skill sheet. A member who writes doctrines of their own can still deduce from the verdicts whether a character reaches a given level.",
+        "noCorporation": "The corporation board needs a character in a player corporation.",
+        "nobodyShares": "No member of this corporation shares their skills yet.",
+        "unknownHint": "The skills of this character are not known yet: it has not synchronised all its skills."
+      },
+      "losses": {
+        "title": "Losses to restock",
+        "subtitle": "Reads the recent killmails of your characters and turns the lost doctrine hulls into stockpile targets.",
+        "period": "Period",
+        "periodOption": "{days} days",
+        "read": "Read my losses",
+        "reading": "Reading…",
+        "failed": "The losses could not be read.",
+        "columns": {
+          "hull": "Hull",
+          "losses": "Lost",
+          "doctrines": "Doctrines"
+        },
+        "outsideDoctrines": "Outside every doctrine: listed, not restocked",
+        "none": "No loss in this period.",
+        "status": {
+          "read": "Read",
+          "partial": "Partly read",
+          "missing_scope": "Killmails not authorised",
+          "unavailable": "Could not be read"
+        },
+        "statusHint": {
+          "partial": "Only the 50 latest killmails were read and the oldest is still inside the period: some losses may be missing.",
+          "missing_scope": "Log in again with this character to grant the killmails scope.",
+          "unavailable": "ESI did not answer for this character: its losses are not counted, and not zero."
+        },
+        "lossCount": "{count} lost | {count} lost",
+        "restock": "Add to the stockpile targets",
+        "restocking": "Adding…",
+        "restockFailed": "The stockpile targets could not be raised.",
+        "restocked": "Stockpile targets raised:",
+        "restockedLine": "{name}: +{added}, target {target}"
       }
     },
     "blueprints": {
@@ -2770,6 +2812,27 @@
         "addToStockpile": "Add to Stockpile",
         "mergeWithExisting": "Merge with Existing",
         "estTotalCost": "Est. total cost"
+      },
+      "itemsImport": {
+        "title": "Import Targets from a Fit or a List",
+        "hint": "Each item becomes a Final Products target, times the multiplier. Modules count one per line, a loaded charge counts one per module.",
+        "source": "Source",
+        "sources": {
+          "eft": "EFT fit",
+          "multibuy": "Multibuy list",
+          "doctrine": "Saved doctrine"
+        },
+        "text": {
+          "eft": "EFT fit (several fits can be pasted)",
+          "multibuy": "Items (one per line, e.g. Tritanium x1000)"
+        },
+        "doctrine": "Doctrine",
+        "selectDoctrine": "Select a doctrine...",
+        "noDoctrine": "You have no saved doctrine yet.",
+        "multiplier": "Multiplier",
+        "itemCount": "{count} items",
+        "empty": "Paste a fit or a list, then calculate the targets.",
+        "unresolved": "Not recognised, left out:"
       },
       "shoppingList": {
         "title": "Shopping List",
@@ -7062,6 +7125,57 @@
         "low-fuel": "Low fuel",
         "offline-service": "Service offline",
         "unknown": "Unknown"
+      },
+      "timers": {
+        "title": "Reinforcement timers",
+        "subtitle": "Shared by the corporation. Shield and armor lost notifications add a timer by themselves, and you can add one by hand. Times are in EVE time (UTC).",
+        "loadError": "The timers could not be loaded.",
+        "empty": "No timer. A timer appears here when a member of the corporation is notified that a structure lost its shield or armor.",
+        "add": "Add a timer",
+        "columns": {
+          "kind": "Exit",
+          "structure": "Structure",
+          "system": "System",
+          "exitAt": "Exit time (UTC)",
+          "remaining": "Remaining",
+          "source": "Source",
+          "note": "Note",
+          "actions": "Actions"
+        },
+        "kind": {
+          "armor": "Armor",
+          "hull": "Hull",
+          "other": "Other"
+        },
+        "source": {
+          "notification": "Notification",
+          "manual": "By hand"
+        },
+        "remaining": {
+          "daysHours": "{days} d {hours} h",
+          "hoursMinutes": "{hours} h {minutes} min",
+          "minutes": "{minutes} min",
+          "exited": "Exited"
+        },
+        "unnamedStructure": "Structure #{id}",
+        "corporation": "Corporation {id}",
+        "delete": "Remove this timer",
+        "deleteTitle": "Remove the timer?",
+        "deleteMessage": "The timer disappears for every member of the corporation.",
+        "deleteError": "The timer could not be removed.",
+        "form": {
+          "title": "Add a timer",
+          "corporation": "Corporation",
+          "kind": "Exit",
+          "system": "System",
+          "systemNone": "No system selected",
+          "structureName": "Structure name",
+          "exitAt": "Exit time (EVE time, UTC)",
+          "note": "Note",
+          "submit": "Add",
+          "systemRequired": "Pick a solar system.",
+          "exitAtRequired": "Enter the exit time."
+        }
       }
     },
     "moons": {
@@ -7751,6 +7865,8 @@
   },
   "intelCompanion": {
     "windowTitle": "EVE Tools · Intel companion",
+    "windowTitleAlert": "⚠ {count} jumps | ⚠ {count} jump | ⚠ {count} jumps",
+    "windowTitleHostiles": "{count} hostile | {count} hostiles",
     "openTitle": "Open the Intel companion in a detached window (key D)",
     "detach": "Detach",
     "sizeGroup": "Window size",
@@ -7777,18 +7893,28 @@
     },
     "threat": {
       "none": "No threat reported",
+      "cleared": "{system} clr {ago}",
       "route": "Route",
-      "routeTitle": "Set the route to {system} in game"
+      "routeTitle": "Set the route to {system} in game",
+      "unknown": "Unknown threat",
+      "sources": "Sources",
+      "sourcesTitle": "Open Intel > Sources in the main window",
+      "fromCharacter": "from {name}"
     },
     "bar": {
-      "headlineTitle": "Jumps · system · hostiles · age",
+      "via": "via {system}",
+      "lastReport": "last report: {system} {status}, {ago}",
       "dangerTitle": "Highest danger score among the named pilots"
     },
     "pilots": {
       "title": "Reported hostiles",
       "select": "Show the card of {name}",
       "killsAndLosses": "{destroyed} destroyed · {lost} lost",
-      "closeCard": "Close the card"
+      "closeCard": "Close the card",
+      "panelLabel": "Card of {name}",
+      "backToReports": "Reports",
+      "position": "pilot {index} / {total}",
+      "next": "Next pilot"
     },
     "map": {
       "hidden": "Map hidden: the position of the character is unknown.",
@@ -7796,7 +7922,9 @@
       "recenter": "My system"
     },
     "reports": {
-      "focus": "Center the map on {system}"
+      "focus": "Center the map on {system}",
+      "openPilot": "Open the card of the most dangerous pilot reported in {system}",
+      "bridges": "{count} bridge | {count} bridges"
     },
     "bridges": {
       "title": "Bridges within {count} jumps",
@@ -7807,15 +7935,31 @@
       "routeFailed": "The distance to the threat could not be computed: {cause}"
     },
     "folder": {
-      "none": "No Chatlogs folder chosen yet.",
-      "mainWindow": "The folder is chosen from the main window, in Intel > Sources.",
-      "choose": "Open Intel > Sources"
+      "none": "No Chatlogs folder chosen yet."
     },
     "alerts": {
       "soundOff": "sound alerts off",
       "mute": "Mute",
       "muted": "Muted",
-      "muteTitle": "Mute the alert sound until this session ends"
+      "muteTitle": "Mute the alert sound until this session ends",
+      "test": "Test",
+      "testTitle": "Play the alert sound at the chosen volume"
+    },
+    "sources": {
+      "channels": "{count} channel | {count} channels",
+      "noChannel": "no channel chosen",
+      "unsupported": "Chatlogs cannot be read here",
+      "none": "no Chatlogs folder",
+      "permission": "folder access to grant",
+      "error": "Chatlogs read error",
+      "stopped": "reading stopped",
+      "relayBoth": "relay received and shared",
+      "relayReceive": "relay received",
+      "relayShare": "relay shared",
+      "relayOff": "relay off",
+      "relayLoad": "relay unreachable",
+      "relaySend": "relay sending failed",
+      "title": "Sources of the intel: {state}"
     }
   },
   "piCompanion": {
@@ -8425,6 +8569,7 @@
       "unresolved": "unresolved",
       "noAlliance": "no alliance",
       "shipsUnspecified": "not specified",
+      "shipsUnassigned": "unassigned: {ships}",
       "ago": "{age} ago",
       "unnamedNote": "{count} unnamed pilots in the reports: counted on the map, absent from this list. | {count} unnamed pilot in the reports: counted on the map, absent from this list. | {count} unnamed pilots in the reports: counted on the map, absent from this list.",
       "resolveFailed": "Pilot names could not be resolved: {cause}",
@@ -8573,6 +8718,9 @@
       "title": "Alerts",
       "sound": "Sound",
       "soundHint": "A hostile reported near one of my characters.",
+      "volume": "Volume",
+      "volumeHint": "Loudness of the alert sound, saved with the other alert settings.",
+      "testSound": "Test sound",
       "soundThreshold": "Sound threshold in jumps",
       "notification": "Browser notification",
       "notificationHint": "A hostile reported near one of my characters, while the Intel module is open.",

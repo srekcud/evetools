@@ -4,7 +4,7 @@
 
 A scope is a permission that CCP asks you to grant. EVE Tools requests the 33 scopes of its list in a single EVE SSO authorization, at login and every time you add a character. Most of them are reads (assets, wallet, jobs, blueprints, skills, market). Two act in the game client: opening a window and setting the destination.
 
-Three scopes are requested in advance: no feature reads the fleet, the in-game notifications or the killmails yet.
+Two scopes are requested in advance: no feature reads the fleet or the in-game notifications yet. The killmails are read on the Doctrines tab, to propose the lost doctrine hulls as stockpile targets.
 
 The full table, scope by scope, is on the [ESI scopes](/help?page=data/esi-scopes) page. It is generated from the code.
 

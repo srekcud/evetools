@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ApiResource\Input\Intel;
 
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 class RelayedIntelReportInput
 {
@@ -62,6 +63,36 @@ class RelayedIntelReportInput
     public mixed $ships = null;
 
     #[Assert\Sequentially([
+        new Assert\Type('array'),
+        new Assert\Count(max: self::MAXIMUM_NAMES),
+        new Assert\All([
+            new Assert\Collection(
+                fields: [
+                    'pilot' => new Assert\Sequentially([
+                        new Assert\NotNull(),
+                        new Assert\Type('string'),
+                        new Assert\NotBlank(normalizer: 'trim'),
+                        new Assert\Length(max: self::MAXIMUM_NAME_LENGTH),
+                    ]),
+                    'ships' => new Assert\Sequentially([
+                        new Assert\NotNull(),
+                        new Assert\Type('array'),
+                        new Assert\Count(min: 1, max: self::MAXIMUM_NAMES),
+                        new Assert\All([
+                            new Assert\Sequentially([
+                                new Assert\Type('string'),
+                                new Assert\NotBlank(normalizer: 'trim'),
+                                new Assert\Length(max: self::MAXIMUM_NAME_LENGTH),
+                            ]),
+                        ]),
+                    ]),
+                ],
+            ),
+        ]),
+    ])]
+    public mixed $pilotShips = null;
+
+    #[Assert\Sequentially([
         new Assert\NotNull(),
         new Assert\Type('string'),
         new Assert\NotBlank(normalizer: 'trim'),
@@ -75,6 +106,28 @@ class RelayedIntelReportInput
     ])]
     public mixed $at = null;
 
+    #[Assert\Callback]
+    public function validatePairedShipCount(ExecutionContextInterface $context): void
+    {
+        if (!\is_array($this->pilotShips)) {
+            return;
+        }
+
+        $pairedShipCount = 0;
+        foreach ($this->pilotShips as $pair) {
+            if (\is_array($pair) && \is_array($pair['ships'] ?? null)) {
+                $pairedShipCount += \count($pair['ships']);
+            }
+        }
+
+        if ($pairedShipCount > self::MAXIMUM_NAMES) {
+            $context->buildViolation('A report pairs at most {{ limit }} ships with its pilots.')
+                ->setParameter('{{ limit }}', (string) self::MAXIMUM_NAMES)
+                ->atPath('pilotShips')
+                ->addViolation();
+        }
+    }
+
     /** @param array<array-key, mixed> $values */
     public static function fromArray(array $values): self
     {
@@ -84,6 +137,7 @@ class RelayedIntelReportInput
         $input->hostileCount = $values['hostileCount'] ?? null;
         $input->pilots = $values['pilots'] ?? null;
         $input->ships = $values['ships'] ?? null;
+        $input->pilotShips = $values['pilotShips'] ?? null;
         $input->channel = $values['channel'] ?? null;
         $input->at = $values['at'] ?? null;
 
@@ -91,7 +145,7 @@ class RelayedIntelReportInput
     }
 
     /**
-     * @return array{solarSystemId: int, status: string, hostileCount: int|null, pilots: list<string>, ships: list<string>, channel: string, at: int}
+     * @return array{solarSystemId: int, status: string, hostileCount: int|null, pilots: list<string>, ships: list<string>, pilotShips: list<array{pilot: string, ships: list<string>}>, channel: string, at: int}
      */
     public function toValidatedReport(): array
     {
@@ -101,6 +155,7 @@ class RelayedIntelReportInput
             || (null !== $this->hostileCount && !\is_int($this->hostileCount))
             || !\is_array($this->pilots)
             || !\is_array($this->ships)
+            || (null !== $this->pilotShips && !\is_array($this->pilotShips))
             || !\is_string($this->channel)
             || !\is_int($this->at)
         ) {
@@ -113,8 +168,28 @@ class RelayedIntelReportInput
             'hostileCount' => $this->hostileCount,
             'pilots' => array_values(array_map(strval(...), $this->pilots)),
             'ships' => array_values(array_map(strval(...), $this->ships)),
+            'pilotShips' => $this->validatedPilotShips(),
             'channel' => $this->channel,
             'at' => $this->at,
         ];
+    }
+
+    /**
+     * @return list<array{pilot: string, ships: list<string>}>
+     */
+    private function validatedPilotShips(): array
+    {
+        $pairs = [];
+        foreach ($this->pilotShips ?? [] as $pair) {
+            if (!\is_array($pair) || !\is_string($pair['pilot'] ?? null) || !\is_array($pair['ships'] ?? null)) {
+                throw new \LogicException('The relayed report is validated before it is read');
+            }
+            $pairs[] = [
+                'pilot' => $pair['pilot'],
+                'ships' => array_values(array_map(strval(...), $pair['ships'])),
+            ];
+        }
+
+        return $pairs;
     }
 }

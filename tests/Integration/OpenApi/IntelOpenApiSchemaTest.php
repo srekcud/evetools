@@ -31,10 +31,12 @@ final class IntelOpenApiSchemaTest extends KernelTestCase
         $schema = $this->intelSchemas()['IntelMap'];
 
         self::assertSame(
-            ['solarSystemId', 'solarSystemName', 'security', 'regionId', 'regionName', 'x', 'z', 'jumps'],
+            ['solarSystemId', 'solarSystemName', 'security', 'regionId', 'regionName', 'x', 'z', 'x2d', 'y2d', 'jumps'],
             $schema['properties']['systems']['items']['required'],
         );
         self::assertSame(['number', 'null'], $schema['properties']['systems']['items']['properties']['x']['type']);
+        self::assertSame(['number', 'null'], $schema['properties']['systems']['items']['properties']['x2d']['type']);
+        self::assertSame(['number', 'null'], $schema['properties']['systems']['items']['properties']['y2d']['type']);
         self::assertSame(['fromSolarSystemId', 'toSolarSystemId', 'viaAnsiblex'], $schema['properties']['links']['items']['required']);
         self::assertContains('systems', $schema['required']);
     }

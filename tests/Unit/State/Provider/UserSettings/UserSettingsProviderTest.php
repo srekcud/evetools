@@ -59,6 +59,13 @@ final class UserSettingsProviderTest extends TestCase
         self::assertSame(self::DEFAULT_STRUCTURE_NAME, $resource->effectiveMarketStructureName);
     }
 
+    #[Group('issue-2249')]
+    public function testSkillsAreNotSharedByDefaultAndTheStoredOptInIsExposed(): void
+    {
+        self::assertFalse($this->provide(new User())->shareSkillsWithCorporation);
+        self::assertTrue($this->provide((new User())->setShareSkillsWithCorporation(true))->shareSkillsWithCorporation);
+    }
+
     private function provide(User $user): UserSettingsResource
     {
         $security = $this->createStub(Security::class);

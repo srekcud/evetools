@@ -30,7 +30,8 @@ function systemLookupOf(systems: SolarSystemRef[]): SystemLookup {
 
 function shipLookupOf(shipNames: string[]): ShipLookup {
   const known = new Set(shipNames.map(name => name.toLowerCase()))
-  return { isShip: word => known.has(word.toLowerCase()) }
+  const maxWords = Math.max(0, ...shipNames.map(name => name.split(/\s+/).length))
+  return { isShip: phrase => known.has(phrase.toLowerCase()), maxWords }
 }
 
 function stopPolling(): void {

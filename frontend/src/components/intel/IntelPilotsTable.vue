@@ -43,6 +43,10 @@ function killsAndLossesOf(row: PilotRow): string {
   return `${formatNumber(summary.shipsDestroyed, 0)} / ${formatNumber(summary.shipsLost, 0)}`
 }
 
+function unassignedShipsOf(row: PilotRow): string {
+  return t('intel.pilots.shipsUnassigned', { ships: row.unassignedShips.join(', ') })
+}
+
 function affiliationOf(row: PilotRow): string {
   if (row.unresolved || row.corporationName === null) return t('intel.pilots.unresolved')
   return row.allianceName === null ? `${row.corporationName} · ${t('intel.pilots.noAlliance')}` : `${row.corporationName} · ${row.allianceName}`
@@ -84,7 +88,8 @@ function affiliationOf(row: PilotRow): string {
             <td :class="[TABLE_CELL_CLASS, 'text-right font-mono']">{{ row.jumps === null ? t('intel.unknown') : row.jumps }}</td>
             <td :class="TABLE_CELL_CLASS">
               <span v-if="row.ships.length > 0" class="block max-w-52 truncate" :title="row.ships.join(', ')">{{ row.ships.join(', ') }}</span>
-              <span v-else class="text-slate-400">{{ t('intel.pilots.shipsUnspecified') }}</span>
+              <span v-if="row.unassignedShips.length > 0" class="block max-w-52 truncate text-xs text-slate-400" :title="unassignedShipsOf(row)">{{ unassignedShipsOf(row) }}</span>
+              <span v-else-if="row.ships.length === 0" class="text-slate-400">{{ t('intel.pilots.shipsUnspecified') }}</span>
             </td>
             <td :class="[TABLE_CELL_CLASS, 'text-right font-mono text-slate-300']">{{ killsAndLossesOf(row) }}</td>
             <td :class="[TABLE_CELL_CLASS, 'text-right']"><IntelDangerScore :danger="summaryOf(row)" :retry-after-seconds="retryAfterSeconds" meter /></td>

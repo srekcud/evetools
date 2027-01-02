@@ -26,8 +26,8 @@ This table is generated from the code by `app:help:generate-tables`: do not edit
 | `esi-fleets.read_fleet.v1` | Requested in advance: no feature reads the fleet yet. |
 | `esi-universe.read_structures.v1` | Names and locations of player structures. |
 | `esi-search.search_structures.v1` | Structure search, to discover Ansiblex jump gates. |
-| `esi-characters.read_notifications.v1` | In-game notifications, to relay structure alerts (attack, reinforcement, low fuel, anchoring). |
-| `esi-killmails.read_killmails.v1` | Requested in advance: no feature reads killmails yet. |
+| `esi-characters.read_notifications.v1` | In-game notifications, to relay structure alerts (attack, reinforcement, low fuel, anchoring) and fill the corporation reinforcement timers. |
+| `esi-killmails.read_killmails.v1` | Recent losses of your characters, to propose the lost doctrine hulls as stockpile targets (Doctrines tab), read on demand. |
 | `esi-markets.structure_markets.v1` | Market prices of a structure, to compare with Jita. |
 | `esi-markets.read_character_orders.v1` | Sell orders of your characters, compared with the best market price. |
 | `esi-ui.open_window.v1` | Opens an in-game window (info, market, contract) from the app. |

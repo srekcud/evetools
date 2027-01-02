@@ -7,10 +7,11 @@ namespace App\Industry\Domain\FleetDoctrine;
 final class EftReader
 {
     private const int MAXIMUM_LINE_LENGTH = 255;
+    private const int MAXIMUM_LINE_QUANTITY = 1_000_000;
     private const string HEADER_PATTERN = '/^\[([^,\]]+),(.+)\]$/';
     private const string EMPTY_SLOT_PATTERN = '/^\[Empty .+ slot\]$/i';
     private const string OFFLINE_SUFFIX_PATTERN = '/^(.*?)\s*\/OFFLINE$/i';
-    private const string QUANTITY_PATTERN = '/^(.+?)\s+x\d+$/';
+    private const string QUANTITY_PATTERN = '/^(.+?)\s+x(\d+)$/';
 
     /**
      * @return list<EftFit>
@@ -83,7 +84,12 @@ final class EftReader
             $line = $offline[1];
         }
         if (1 === preg_match(self::QUANTITY_PATTERN, $line, $quantity)) {
-            return [new EftLine(self::normalised($quantity[1]), EftLineKind::Quantity)];
+            $count = (int) $quantity[2];
+            if ($count > self::MAXIMUM_LINE_QUANTITY) {
+                throw new InvalidEft(\sprintf('A line asks for more than %d items.', self::MAXIMUM_LINE_QUANTITY));
+            }
+
+            return [new EftLine(self::normalised($quantity[1]), EftLineKind::Quantity, $count)];
         }
 
         $separator = strpos($line, ',');

@@ -25,7 +25,7 @@ final readonly class IntelRelay
     }
 
     /**
-     * @param list<array{solarSystemId: int, status: string, hostileCount: int|null, pilots: list<string>, ships: list<string>, channel: string, at: int}> $reports
+     * @param list<array{solarSystemId: int, status: string, hostileCount: int|null, pilots: list<string>, ships: list<string>, pilotShips: list<array{pilot: string, ships: list<string>}>, channel: string, at: int}> $reports
      *
      * @return list<array<string, mixed>>
      */
@@ -51,6 +51,7 @@ final readonly class IntelRelay
                 'hostileCount' => $report['hostileCount'],
                 'pilots' => $report['pilots'],
                 'ships' => $report['ships'],
+                'pilotShips' => $report['pilotShips'],
                 'channel' => $report['channel'],
                 'at' => $report['at'],
             ];
