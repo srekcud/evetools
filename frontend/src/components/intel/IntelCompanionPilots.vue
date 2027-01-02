@@ -34,7 +34,8 @@ function detailsOf(row: PilotRow): string {
   const record = summary !== null && summary.state === 'ready' && summary.shipsDestroyed !== null && summary.shipsLost !== null
     ? t('intelCompanion.pilots.killsAndLosses', { destroyed: formatNumber(summary.shipsDestroyed, 0), lost: formatNumber(summary.shipsLost, 0) })
     : ''
-  return [row.lastSeenSystem.name, row.ships.join(', '), record].filter(part => part !== '').join(' · ')
+  const unassignedShips = row.unassignedShips.length > 0 ? t('intel.pilots.shipsUnassigned', { ships: row.unassignedShips.join(', ') }) : ''
+  return [row.lastSeenSystem.name, row.ships.join(', '), unassignedShips, record].filter(part => part !== '').join(' · ')
 }
 </script>
 

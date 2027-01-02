@@ -13,6 +13,7 @@ describe('intel report parser', () => {
       hostileCount: 3,
       pilots: ['Vex Arden', 'Moru Tal'],
       ships: ['sabre', 'loki'],
+      pilotShips: [],
       text,
     })
   })
@@ -43,6 +44,7 @@ describe('intel report parser', () => {
       hostileCount: 1,
       pilots: ['Vex Arden'],
       ships: ['Stratios Emergency Responder'],
+      pilotShips: [{ pilot: 'Vex Arden', ships: ['Stratios Emergency Responder'] }],
       text,
     })
   })
@@ -109,6 +111,62 @@ describe('intel report parser', () => {
     expect(parseIntelText('K7-MDS Vex Arden Moru gang camp dscan', TEST_SYSTEMS, TEST_SHIPS)).toMatchObject({
       hostileCount: 2,
       pilots: ['Vex Arden', 'Moru'],
+    })
+  })
+
+  describe('pairing of ships with pilots', () => {
+    const PAIRING_SHIPS = createShipLookup(['Sabre', 'Loki', 'Rifter'])
+
+    function pilotShipsOf(text: string) {
+      return parseIntelText(text, TEST_SYSTEMS, PAIRING_SHIPS)?.pilotShips
+    }
+
+    it('pairs each ship with the pilot written right before it when the report alternates pilot and ship', () => {
+      expect(pilotShipsOf('K7-MDS Vex Arden Loki Moru Tal Sabre')).toEqual([
+        { pilot: 'Vex Arden', ships: ['Loki'] },
+        { pilot: 'Moru Tal', ships: ['Sabre'] },
+      ])
+    })
+
+    it('gives a pilot every ship that follows their name until the next pilot', () => {
+      expect(pilotShipsOf('K7-MDS Vex Arden Loki Sabre Moru Tal Rifter')).toEqual([
+        { pilot: 'Vex Arden', ships: ['Loki', 'Sabre'] },
+        { pilot: 'Moru Tal', ships: ['Rifter'] },
+      ])
+      expect(pilotShipsOf('K7-MDS Vex Arden Loki Sabre')).toEqual([{ pilot: 'Vex Arden', ships: ['Loki', 'Sabre'] }])
+    })
+
+    it('keeps every ship unassigned when the ships are grouped after several pilots', () => {
+      const report = parseIntelText('K7-MDS Vex Arden Moru Tal Loki Sabre', TEST_SYSTEMS, PAIRING_SHIPS)
+
+      expect(report?.pilotShips).toEqual([])
+      expect(report?.ships).toEqual(['Loki', 'Sabre'])
+      expect(pilotShipsOf('K7-MDS Vex Arden, Moru Tal, Loki, Sabre')).toEqual([])
+    })
+
+    it('keeps every ship unassigned when a ship comes first or a pilot has no ship', () => {
+      expect(pilotShipsOf('K7-MDS Loki Vex Arden Sabre')).toEqual([])
+      expect(pilotShipsOf('K7-MDS Vex Arden Loki Moru Tal')).toEqual([])
+    })
+
+    it('merges the ships of a pilot named twice and drops a repeated ship whatever its case', () => {
+      expect(pilotShipsOf('K7-MDS Vex Arden Loki Moru Tal Sabre Vex Arden LOKI')).toEqual([
+        { pilot: 'Vex Arden', ships: ['Loki'] },
+        { pilot: 'Moru Tal', ships: ['Sabre'] },
+      ])
+    })
+
+    it('has no pairing without ship or without pilot', () => {
+      expect(pilotShipsOf('K7-MDS Vex Arden')).toEqual([])
+      expect(pilotShipsOf('K7-MDS Loki')).toEqual([])
+      expect(pilotShipsOf('K7-MDS clr')).toEqual([])
+      expect(parseIntelText('K7-MDS Vex Arden Loki', TEST_SYSTEMS)?.pilotShips).toEqual([])
+    })
+
+    it('pairs nothing when the pilot name is too long to be kept', () => {
+      const overlongName = 'A'.repeat(101)
+
+      expect(pilotShipsOf(`K7-MDS ${overlongName} Loki`)).toEqual([])
     })
   })
 })

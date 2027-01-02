@@ -8544,6 +8544,7 @@
       "unresolved": "unresolved",
       "noAlliance": "no alliance",
       "shipsUnspecified": "not specified",
+      "shipsUnassigned": "unassigned: {ships}",
       "ago": "{age} ago",
       "unnamedNote": "{count} unnamed pilots in the reports: counted on the map, absent from this list. | {count} unnamed pilot in the reports: counted on the map, absent from this list. | {count} unnamed pilots in the reports: counted on the map, absent from this list.",
       "resolveFailed": "Pilot names could not be resolved: {cause}",

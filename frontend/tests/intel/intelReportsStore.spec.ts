@@ -11,6 +11,7 @@ function reportAt(system: ChannelReport['system'], at: number): ChannelReport {
     hostileCount: 1,
     pilots: [],
     ships: [],
+    pilotShips: [],
     text: `${system.name} ${at}`,
     channel: 'aldarin.intel',
     reporter: 'Dras Okoye',

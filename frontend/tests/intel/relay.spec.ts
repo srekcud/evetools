@@ -26,6 +26,22 @@ describe('intel relay report key', () => {
   })
 })
 
+describe('intel relay pairing', () => {
+  it('sends the pairing of ships with pilots and gives it back on the relayed report, an empty pairing when an older payload has none', () => {
+    const pilotShips = [{ pilot: 'Dras Okoye', ships: ['Loki'] }, { pilot: 'Ilsa Verhoeven', ships: ['Sabre'] }]
+    const local = reportOf(K7_MDS, MINUTE_MS, { pilots: CRIMSON_PILOTS, ships: ['Loki', 'Sabre'], pilotShips })
+
+    const payload = toRelayPayload(local)
+    const relayed = fromRelayPayload({ ...payload, solarSystemName: K7_MDS.name })
+
+    expect(payload.pilotShips).toEqual(pilotShips)
+    expect(relayed.pilotShips).toEqual(pilotShips)
+
+    const { pilotShips: _omitted, ...olderPayload } = payload
+    expect(fromRelayPayload({ ...olderPayload, solarSystemName: K7_MDS.name }).pilotShips).toEqual([])
+  })
+})
+
 describe('intel relay payloads', () => {
   it('sends the analysed fields only and rebuilds a relayed report with the system name of the server and an empty text and reporter', () => {
     const local = reportOf(K7_MDS, MINUTE_MS, { pilots: CRIMSON_PILOTS, ships: ['Loki'], hostileCount: 2 })
@@ -36,6 +52,7 @@ describe('intel relay payloads', () => {
       hostileCount: 2,
       pilots: CRIMSON_PILOTS,
       ships: ['Loki'],
+      pilotShips: [],
       channel: 'aldarin.intel',
       at: NOW_MS - MINUTE_MS,
     })
@@ -57,6 +74,7 @@ describe('intel relay payloads', () => {
       hostileCount: null,
       pilots: [],
       ships: [],
+      pilotShips: [],
       text: '',
       channel: 'delve.intel',
       reporter: '',

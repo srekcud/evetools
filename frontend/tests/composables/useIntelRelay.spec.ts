@@ -68,6 +68,7 @@ describe('intel relay sharing', () => {
       hostileCount: 1,
       pilots: ['Dras Okoye'],
       ships: ['Loki'],
+      pilotShips: [],
       channel: 'aldarin.intel',
       at: NOW_MS - 2 * MINUTE_MS,
     })
