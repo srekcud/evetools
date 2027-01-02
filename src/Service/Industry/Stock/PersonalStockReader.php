@@ -147,7 +147,11 @@ final readonly class PersonalStockReader
             );
         }
 
-        $visibleAssets = $this->visibleAssetsFinder->findVisibleAssets($corporationId, null, $user);
+        $visibleAssets = $this->visibleAssetsFinder->findVisibleContainersByItemIds(
+            $corporationId,
+            array_map(static fn (PersonalStockContainer $declaration): int => $declaration->getItemId(), $declarations),
+            $user,
+        );
         $visibleAssetsByItemId = [];
         foreach ($visibleAssets as $asset) {
             $visibleAssetsByItemId[$asset->getItemId()] = $asset;

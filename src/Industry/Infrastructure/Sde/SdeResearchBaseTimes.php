@@ -19,6 +19,7 @@ final readonly class SdeResearchBaseTimes implements ResearchBaseTimes
     public function __construct(
         private IndustryActivityProductRepository $activityProductRepository,
         private IndustryActivityRepository $activityRepository,
+        private SdeReadCache $sdeReads = new UncachedSdeReads(),
     ) {
     }
 
@@ -31,6 +32,14 @@ final readonly class SdeResearchBaseTimes implements ResearchBaseTimes
             default => throw new \InvalidArgumentException(\sprintf('%s has no base time.', $activity->name)),
         };
 
+        return $this->sdeReads->remember(
+            \sprintf('researchBaseTime.%d.%d', $productTypeId, $researchActivityId),
+            fn (): ?int => $this->readFromSde($productTypeId, $researchActivityId),
+        );
+    }
+
+    private function readFromSde(int $productTypeId, int $researchActivityId): ?int
+    {
         $blueprint = $this->activityProductRepository->findBlueprintForProduct($productTypeId, self::ACTIVITY_MANUFACTURING);
         if (null === $blueprint) {
             return null;

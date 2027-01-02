@@ -172,6 +172,24 @@ final class PersonalStockReaderTest extends TestCase
         self::assertNull($stock->unknownReason());
     }
 
+    #[Group('issue-2041')]
+    public function testDeclaredContainersAreReadWithoutLoadingTheWholeCorporationHangar(): void
+    {
+        $persoA = $this->cacheContainer(self::PERSO_A, $this->officeAtJita);
+        $this->cacheItem(self::TRITANIUM, 5, $persoA, 'Tritanium');
+        $box = $this->cacheContainer('Corp box', $this->officeAtAmarr);
+        $persoB = $this->cacheItem(self::PYERITE, 1, $box, 'Station Container', self::PERSO_B);
+        $this->cacheItem(self::ZYDRINE, 3, $persoB, 'Zydrine');
+        $this->declareContainer($this->user, self::PERSO_A, $persoA);
+        $this->declareContainer($this->user, self::PERSO_B, $persoB);
+
+        $stock = $this->personalStockReader->of($this->user);
+
+        self::assertSame(0, $this->hangarReads);
+        self::assertSame([self::TRITANIUM => 15, self::ZYDRINE => 3], $this->sortedByTypeId($stock->quantitiesByTypeId));
+        self::assertSame([self::STATION_JITA, self::STATION_AMARR], array_map(static fn (PersonalStockContainerReading $reading): ?int => $reading->stationId, $stock->containers));
+    }
+
     public function testCorporationStockOutsideTheDeclaredContainerIsNotMyStock(): void
     {
         $persoA = $this->cacheContainer(self::PERSO_A, $this->officeAtJita);

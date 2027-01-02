@@ -15,6 +15,7 @@ class VisibleCorporationAssetsFinder
 {
     private const string VISIBLE_ASSETS = 'visible-corporation-assets';
     private const string VISIBLE_NAMED_CONTAINERS = 'visible-corporation-named-containers';
+    private const string VISIBLE_CONTAINERS_BY_ITEM_ID = 'visible-corporation-containers-by-item-id';
 
     public function __construct(
         private readonly CachedAssetRepository $cachedAssetRepository,
@@ -102,12 +103,43 @@ class VisibleCorporationAssetsFinder
             static fn (CachedAsset $asset): bool => null !== $asset->getItemName() && isset($wantedKeys[IndustryProjectContainer::keyOf($asset->getItemName())]),
         );
 
-        $visible = $this->climbToVisibleHangar($corporationId, array_values($named), $divisionNumbers);
+        return $this->withParentChainAndContents($corporationId, array_values($named), $divisionNumbers);
+    }
+
+    /**
+     * @param list<int> $itemIds
+     * @return list<CachedAsset>
+     */
+    public function findVisibleContainersByItemIds(int $corporationId, array $itemIds, User $viewer): array
+    {
+        sort($itemIds);
+        $key = implode('|', [$corporationId, implode(',', $itemIds), spl_object_id($viewer)]);
+
+        return $this->memory->remember(self::VISIBLE_CONTAINERS_BY_ITEM_ID, $key, function () use ($corporationId, $itemIds, $viewer): array {
+            $allowedDivisions = $this->visibilityRepository->findByCorporationId($corporationId)?->divisionsVisibleTo($viewer) ?? [];
+            if ($itemIds === [] || $allowedDivisions === []) {
+                return [];
+            }
+
+            $asked = $this->cachedAssetRepository->findCorporationByItemIds($corporationId, $itemIds);
+
+            return $this->withParentChainAndContents($corporationId, array_values($asked), $allowedDivisions);
+        });
+    }
+
+    /**
+     * @param list<CachedAsset> $starts
+     * @param list<int> $divisionNumbers
+     * @return list<CachedAsset>
+     */
+    private function withParentChainAndContents(int $corporationId, array $starts, array $divisionNumbers): array
+    {
+        $visible = $this->climbToVisibleHangar($corporationId, $starts, $divisionNumbers);
         $found = $visible['chainAssetsByItemId'];
-        foreach ($visible['startsByDepth'] as $depth => $namedAtDepth) {
+        foreach ($visible['startsByDepth'] as $depth => $startsAtDepth) {
             $contents = $this->cachedAssetRepository->findContentsOfContainers(
                 $corporationId,
-                array_map(static fn (CachedAsset $asset): int => $asset->getItemId(), $namedAtDepth),
+                array_map(static fn (CachedAsset $asset): int => $asset->getItemId(), $startsAtDepth),
                 CachedAssetRepository::MAX_CONTAINER_DEPTH - $depth,
             );
             foreach ($contents as $content) {
