@@ -24,15 +24,13 @@ final class EftWriter
             $blocks[] = self::quantityBlock($flag, $items);
         }
 
-        $texts = array_map(
+        $body = implode("\n\n", array_map(
             static fn (array $lines): string => implode("\n", $lines),
             array_filter($blocks, static fn (array $lines): bool => [] !== $lines),
-        );
+        ));
+        $header = '['.$hullName.', '.$fitName.']';
 
-        return implode("\n", array_filter([
-            '['.$hullName.', '.$fitName.']',
-            implode("\n\n", $texts),
-        ], static fn (string $part): bool => '' !== $part));
+        return '' === $body ? $header : $header."\n".$body;
     }
 
     /**
@@ -50,19 +48,21 @@ final class EftWriter
                 continue;
             }
             if ($item['isCharge']) {
-                $chargesByFlag[$item['flag']] ??= $item['typeName'];
+                $chargesByFlag[$item['flag']] = $item['typeName'];
                 continue;
             }
-            $modulesByIndex[$index] ??= $item;
+            $modulesByIndex[$index] = $item;
         }
         ksort($modulesByIndex);
 
-        return array_values(array_map(
-            static fn (array $module): string => isset($chargesByFlag[$module['flag']])
+        $lines = [];
+        foreach ($modulesByIndex as $module) {
+            $lines[] = isset($chargesByFlag[$module['flag']])
                 ? $module['typeName'].', '.$chargesByFlag[$module['flag']]
-                : $module['typeName'],
-            $modulesByIndex,
-        ));
+                : $module['typeName'];
+        }
+
+        return $lines;
     }
 
     private static function slotIndex(string $prefix, string $flag): ?int
