@@ -7907,7 +7907,11 @@
       "title": "Hostiles signalés",
       "select": "Voir la fiche de {name}",
       "killsAndLosses": "{destroyed} détruits · {lost} perdus",
-      "closeCard": "Fermer la fiche"
+      "closeCard": "Fermer la fiche",
+      "panelLabel": "Fiche de {name}",
+      "backToReports": "Rapports",
+      "position": "pilote {index} / {total}",
+      "next": "Pilote suivant"
     },
     "map": {
       "hidden": "Carte masquée : la position du personnage est inconnue.",
