@@ -5,7 +5,7 @@ This table is generated from the code by `app:help:generate-tables`: do not edit
 | Data | Frequency |
 | --- | --- |
 | Character sell orders compared with the best price | 5 min |
-| In-game structure notifications relay (every 5 minutes) | 5 min |
+| In-game structure notifications relay, reinforcement timers and reminders before they exit (every 5 minutes) | 5 min |
 | Mining site depletion alerts | 5 min |
 | Moon chunk alerts | 5 min |
 | Wallet transactions and contract fee journal lines | 5 min |

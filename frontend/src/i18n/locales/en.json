@@ -7083,6 +7083,57 @@
         "low-fuel": "Low fuel",
         "offline-service": "Service offline",
         "unknown": "Unknown"
+      },
+      "timers": {
+        "title": "Reinforcement timers",
+        "subtitle": "Shared by the corporation. Shield and armor lost notifications add a timer by themselves, and you can add one by hand. Times are in EVE time (UTC).",
+        "loadError": "The timers could not be loaded.",
+        "empty": "No timer. A timer appears here when a member of the corporation is notified that a structure lost its shield or armor.",
+        "add": "Add a timer",
+        "columns": {
+          "kind": "Exit",
+          "structure": "Structure",
+          "system": "System",
+          "exitAt": "Exit time (UTC)",
+          "remaining": "Remaining",
+          "source": "Source",
+          "note": "Note",
+          "actions": "Actions"
+        },
+        "kind": {
+          "armor": "Armor",
+          "hull": "Hull",
+          "other": "Other"
+        },
+        "source": {
+          "notification": "Notification",
+          "manual": "By hand"
+        },
+        "remaining": {
+          "daysHours": "{days} d {hours} h",
+          "hoursMinutes": "{hours} h {minutes} min",
+          "minutes": "{minutes} min",
+          "exited": "Exited"
+        },
+        "unnamedStructure": "Structure #{id}",
+        "corporation": "Corporation {id}",
+        "delete": "Remove this timer",
+        "deleteTitle": "Remove the timer?",
+        "deleteMessage": "The timer disappears for every member of the corporation.",
+        "deleteError": "The timer could not be removed.",
+        "form": {
+          "title": "Add a timer",
+          "corporation": "Corporation",
+          "kind": "Exit",
+          "system": "System",
+          "systemNone": "No system selected",
+          "structureName": "Structure name",
+          "exitAt": "Exit time (EVE time, UTC)",
+          "note": "Note",
+          "submit": "Add",
+          "systemRequired": "Pick a solar system.",
+          "exitAtRequired": "Enter the exit time."
+        }
       }
     },
     "moons": {

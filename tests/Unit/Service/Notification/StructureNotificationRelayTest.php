@@ -12,12 +12,16 @@ use App\Entity\Notification;
 use App\Entity\Sde\InvType;
 use App\Entity\Sde\MapSolarSystem;
 use App\Entity\StructureNotificationReceipt;
+use App\Entity\StructureTimer;
 use App\Entity\User;
 use App\Entity\UserNotificationPreference;
+use App\Enum\StructureTimerKind;
+use App\Enum\StructureTimerSource;
 use App\Exception\EsiApiException;
 use App\Repository\Sde\InvTypeRepository;
 use App\Repository\Sde\MapSolarSystemRepository;
 use App\Repository\StructureNotificationReceiptRepository;
+use App\Repository\StructureTimerRepository;
 use App\Repository\UserNotificationPreferenceRepository;
 use App\Service\ESI\CharacterNotificationsService;
 use App\Service\Mercure\MercurePublisherService;
@@ -26,6 +30,7 @@ use App\Service\Notification\NotificationDispatcher;
 use App\Service\Notification\StructureNotificationRelay;
 use App\Service\Notification\StructureNotificationRelayReport;
 use App\Service\Notification\WebPushService;
+use App\Service\StructureTimer\StructureTimerRecorder;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -43,6 +48,7 @@ final class StructureNotificationRelayTest extends TestCase
 {
     private const int CORPORATION_ID = 98_211_001;
     private const int OTHER_CORPORATION_ID = 98_211_002;
+    private const int NPC_CORPORATION_ID = 1_000_035;
     private const int DODIXIE_ID = 30_002_659;
     private const string DODIXIE_NAME = 'Dodixie';
     private const int ASTRAHUS_TYPE_ID = 35_832;
@@ -58,6 +64,8 @@ final class StructureNotificationRelayTest extends TestCase
     private const string NOW = '2027-01-01 12:00:00';
     private const string RECENT = '2027-01-01T11:30:00Z';
     private const string RECENT_ATOM = '2027-01-01T11:30:00+00:00';
+    private const int TWO_DAYS_TIME_LEFT = 1_728_000_000_000;
+    private const int THIRTY_MINUTES_TIME_LEFT = 18_000_000_000;
 
     private MockClock $clock;
     private BufferingLogger $logger;
@@ -139,6 +147,23 @@ final class StructureNotificationRelayTest extends TestCase
                 : null,
         );
 
+        $timerRepository = $this->createStub(StructureTimerRepository::class);
+        $timerRepository->method('findNearby')->willReturnCallback(
+            fn (int $corporationId, StructureTimerKind $kind, ?int $structureId, ?int $structureTypeId, ?int $solarSystemId, \DateTimeImmutable $exitAt, int $toleranceSeconds): ?StructureTimer => array_values(array_filter(
+                $this->timers(),
+                static fn (StructureTimer $timer): bool => $timer->getCorporationId() === $corporationId
+                    && $timer->getKind() === $kind
+                    && $timer->getStructureId() === $structureId
+                    && abs($timer->getExitAt()->getTimestamp() - $exitAt->getTimestamp()) <= $toleranceSeconds,
+            ))[0] ?? null,
+        );
+        $timerRecorder = new StructureTimerRecorder(
+            $timerRepository,
+            $entityManager,
+            new MercurePublisherService($this->createStub(HubInterface::class), new NullLogger()),
+            $this->clock,
+        );
+
         $this->relay = new StructureNotificationRelay(
             $notificationsService,
             $receiptRepository,
@@ -146,9 +171,15 @@ final class StructureNotificationRelayTest extends TestCase
             $typeRepository,
             $solarSystemRepository,
             $entityManager,
+            $timerRecorder,
             $this->clock,
             $this->logger,
         );
+    }
+
+    protected function tearDown(): void
+    {
+        $this->logger->cleanLogs();
     }
 
     public function testStructureUnderAttackIsRelayedOnceAsACriticalAlertWithItsPayload(): void
@@ -414,6 +445,222 @@ final class StructureNotificationRelayTest extends TestCase
 
         self::assertEquals(new StructureNotificationRelayReport(characters: 1), $report);
         self::assertSame([], $this->persisted);
+    }
+
+    public function testShieldLostNotificationCreatesOneArmorTimerExitingTimeLeftAfterTheNotification(): void
+    {
+        $user = $this->user();
+        $character = $this->characterOf($user, self::CORPORATION_ID);
+        $this->esiByEveCharacterId[$character->getEveCharacterId()] = [
+            $this->notification(1_729_212_001, 'StructureLostShields', $this->reinforcementText(self::TWO_DAYS_TIME_LEFT), self::RECENT),
+        ];
+
+        $report = $this->relay->relayUser($user);
+
+        self::assertEquals(new StructureNotificationRelayReport(relayed: 1, characters: 1, timers: 1), $report);
+        $timers = $this->timers();
+        self::assertCount(1, $timers);
+        self::assertSame(
+            [self::CORPORATION_ID, StructureTimerKind::Armor, StructureTimerSource::Notification, self::STRUCTURE_ID, self::ASTRAHUS_TYPE_ID, self::DODIXIE_ID, 1_729_212_001, '2027-01-03T11:30:00+00:00'],
+            [$timers[0]->getCorporationId(), $timers[0]->getKind(), $timers[0]->getSource(), $timers[0]->getStructureId(), $timers[0]->getStructureTypeId(), $timers[0]->getSolarSystemId(), $timers[0]->getNotificationId(), $timers[0]->getExitAt()->format(\DateTimeInterface::ATOM)],
+        );
+    }
+
+    public function testArmorLostNotificationCreatesOneHullTimer(): void
+    {
+        $user = $this->user();
+        $character = $this->characterOf($user, self::CORPORATION_ID);
+        $this->esiByEveCharacterId[$character->getEveCharacterId()] = [
+            $this->notification(1_729_212_002, 'StructureLostArmor', $this->reinforcementText(self::TWO_DAYS_TIME_LEFT), self::RECENT),
+        ];
+
+        $this->relay->relayUser($user);
+
+        $timers = $this->timers();
+        self::assertCount(1, $timers);
+        self::assertSame(StructureTimerKind::Hull, $timers[0]->getKind());
+    }
+
+    public function testSameReinforcementReadByTwoMembersOfTheCorporationCreatesTheTimerOnce(): void
+    {
+        $firstMember = $this->user();
+        $secondMember = $this->user();
+        $firstCharacter = $this->characterOf($firstMember, self::CORPORATION_ID);
+        $secondCharacter = $this->characterOf($secondMember, self::CORPORATION_ID);
+        $this->esiByEveCharacterId[$firstCharacter->getEveCharacterId()] = [
+            $this->notification(1_729_212_003, 'StructureLostShields', $this->reinforcementText(self::TWO_DAYS_TIME_LEFT), self::RECENT),
+        ];
+        $this->esiByEveCharacterId[$secondCharacter->getEveCharacterId()] = [
+            $this->notification(1_729_212_903, 'StructureLostShields', $this->reinforcementText(self::TWO_DAYS_TIME_LEFT), self::RECENT),
+        ];
+
+        $firstReport = $this->relay->relayUser($firstMember);
+        $secondReport = $this->relay->relayUser($secondMember);
+
+        self::assertSame([1, 0], [$firstReport->timers, $secondReport->timers]);
+        self::assertSame([1, 1], [$firstReport->relayed, $secondReport->relayed]);
+        self::assertCount(1, $this->timers());
+    }
+
+    public function testTheSameStructureReinforcedInTwoCorporationsKeepsOneTimerPerCorporation(): void
+    {
+        $firstMember = $this->user();
+        $otherMember = $this->user();
+        $firstCharacter = $this->characterOf($firstMember, self::CORPORATION_ID);
+        $otherCharacter = $this->characterOf($otherMember, self::OTHER_CORPORATION_ID);
+        $row = $this->notification(1_729_212_004, 'StructureLostShields', $this->reinforcementText(self::TWO_DAYS_TIME_LEFT), self::RECENT);
+        $this->esiByEveCharacterId[$firstCharacter->getEveCharacterId()] = [$row];
+        $this->esiByEveCharacterId[$otherCharacter->getEveCharacterId()] = [$row];
+
+        $this->relay->relayUser($firstMember);
+        $this->relay->relayUser($otherMember);
+
+        self::assertSame([self::CORPORATION_ID, self::OTHER_CORPORATION_ID], array_map(static fn (StructureTimer $timer): int => $timer->getCorporationId(), $this->timers()));
+    }
+
+    public function testTimerIsCreatedEvenWhenTheUserDisabledTheStructureAlertPreference(): void
+    {
+        $this->preference = (new UserNotificationPreference())->setEnabled(false);
+        $user = $this->user();
+        $character = $this->characterOf($user, self::CORPORATION_ID);
+        $this->esiByEveCharacterId[$character->getEveCharacterId()] = [
+            $this->notification(1_729_212_005, 'StructureLostShields', $this->reinforcementText(self::TWO_DAYS_TIME_LEFT), self::RECENT),
+        ];
+
+        $this->relay->relayUser($user);
+
+        self::assertCount(0, $this->notifications());
+        self::assertCount(1, $this->timers());
+    }
+
+    public function testOtherStructureNotificationsNeverCreateATimerEvenWithATimeLeft(): void
+    {
+        $user = $this->user();
+        $character = $this->characterOf($user, self::CORPORATION_ID);
+        $this->esiByEveCharacterId[$character->getEveCharacterId()] = [
+            $this->notification(1_729_212_006, 'StructureUnderAttack', $this->reinforcementText(self::TWO_DAYS_TIME_LEFT), self::RECENT),
+        ];
+
+        $report = $this->relay->relayUser($user);
+
+        self::assertSame([1, 0], [$report->relayed, $report->timers]);
+        self::assertSame([], $this->timers());
+    }
+
+    public function testReinforcementWithoutAnExitTimeIsAlertedButCreatesNoTimerAndIsLogged(): void
+    {
+        $user = $this->user();
+        $character = $this->characterOf($user, self::CORPORATION_ID);
+        $this->esiByEveCharacterId[$character->getEveCharacterId()] = [
+            $this->notification(1_729_212_007, 'StructureLostShields', $this->text(self::ASTRAHUS_TYPE_ID, self::STRUCTURE_ID), self::RECENT),
+        ];
+
+        $report = $this->relay->relayUser($user);
+
+        self::assertSame([1, 0], [$report->relayed, $report->timers]);
+        self::assertSame([], $this->timers());
+        self::assertTrue($this->logged('1729212007'));
+    }
+
+    public static function unusableTimeLefts(): iterable
+    {
+        yield 'zero' => [0];
+        yield 'negative' => [-10_000_000];
+        yield 'under one second' => [9_999_999];
+        yield 'more than thirty days' => [25_920_010_000_000];
+    }
+
+    #[DataProvider('unusableTimeLefts')]
+    public function testUnusableTimeLeftCreatesNoTimer(int $timeLeft): void
+    {
+        $user = $this->user();
+        $character = $this->characterOf($user, self::CORPORATION_ID);
+        $this->esiByEveCharacterId[$character->getEveCharacterId()] = [
+            $this->notification(1_729_212_008, 'StructureLostArmor', $this->reinforcementText($timeLeft), self::RECENT),
+        ];
+
+        $this->relay->relayUser($user);
+
+        self::assertSame([], $this->timers());
+    }
+
+    public function testExitTimeAlreadyPassedCreatesNoTimer(): void
+    {
+        $user = $this->user();
+        $character = $this->characterOf($user, self::CORPORATION_ID);
+        $this->esiByEveCharacterId[$character->getEveCharacterId()] = [
+            $this->notification(1_729_212_009, 'StructureLostShields', $this->reinforcementText(self::THIRTY_MINUTES_TIME_LEFT), self::RECENT),
+        ];
+
+        $report = $this->relay->relayUser($user);
+
+        self::assertSame([1, 0], [$report->relayed, $report->timers]);
+        self::assertSame([], $this->timers());
+    }
+
+    public function testReadingTheSameReinforcementAgainOnTheNextPollKeepsOneTimer(): void
+    {
+        $user = $this->user();
+        $character = $this->characterOf($user, self::CORPORATION_ID);
+        $this->esiByEveCharacterId[$character->getEveCharacterId()] = [
+            $this->notification(1_729_212_010, 'StructureLostShields', $this->reinforcementText(self::TWO_DAYS_TIME_LEFT), self::RECENT),
+        ];
+
+        $this->relay->relayUser($user);
+        $this->relay->relayUser($user);
+
+        self::assertCount(1, $this->timers());
+    }
+
+    public function testReinforcementReadByACharacterOfAnNpcCorporationIsAlertedButCreatesNoTimer(): void
+    {
+        $user = $this->user();
+        $character = $this->characterOf($user, self::NPC_CORPORATION_ID);
+        $this->esiByEveCharacterId[$character->getEveCharacterId()] = [
+            $this->notification(1_729_212_011, 'StructureLostShields', $this->reinforcementText(self::TWO_DAYS_TIME_LEFT), self::RECENT),
+        ];
+
+        $report = $this->relay->relayUser($user);
+
+        self::assertSame([1, 0], [$report->relayed, $report->timers]);
+        self::assertSame([], $this->timers());
+    }
+
+    public static function outOfRangeColumnValues(): iterable
+    {
+        yield 'solar system beyond int4' => ["solarsystemID: 2147483648\nstructureTypeID: 35832\nstructureID: 1035000000101\n", null, 35_832];
+        yield 'structure type beyond int4' => ["solarsystemID: 30002659\nstructureTypeID: 2147483648\nstructureID: 1035000000101\n", 30_002_659, null];
+        yield 'structure type zero' => ["solarsystemID: 30002659\nstructureTypeID: 0\nstructureID: 1035000000101\n", 30_002_659, null];
+        yield 'largest int4 solar system' => ["solarsystemID: 2147483647\nstructureTypeID: 35832\nstructureID: 1035000000101\n", 2_147_483_647, 35_832];
+    }
+
+    #[DataProvider('outOfRangeColumnValues')]
+    public function testSolarSystemOrTypeOutsideTheIntegerColumnRangeIsReadAsMissingInTheTimer(string $text, ?int $expectedSolarSystemId, ?int $expectedStructureTypeId): void
+    {
+        $user = $this->user();
+        $character = $this->characterOf($user, self::CORPORATION_ID);
+        $this->esiByEveCharacterId[$character->getEveCharacterId()] = [
+            $this->notification(1_729_212_012, 'StructureLostShields', $text . "timeLeft: 1728000000000\n", self::RECENT),
+        ];
+
+        $this->relay->relayUser($user);
+
+        $timers = $this->timers();
+        self::assertCount(1, $timers);
+        self::assertSame([$expectedSolarSystemId, $expectedStructureTypeId], [$timers[0]->getSolarSystemId(), $timers[0]->getStructureTypeId()]);
+    }
+
+    private function reinforcementText(int $timeLeft): string
+    {
+        return $this->text(self::ASTRAHUS_TYPE_ID, self::STRUCTURE_ID) . \sprintf("timeLeft: %d\n", $timeLeft);
+    }
+
+    /**
+     * @return list<StructureTimer>
+     */
+    private function timers(): array
+    {
+        return array_values(array_filter($this->persisted, static fn (object $entity): bool => $entity instanceof StructureTimer));
     }
 
     private function user(): User

@@ -42493,6 +42493,270 @@
                 }
             }
         },
+        "/api/structure-timers": {
+            "get": {
+                "operationId": "api_structure-timers_get_collection",
+                "tags": [
+                    "Structures - Timers"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "StructureTimer collection",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "description": "StructureTimer.jsonld collection.",
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/HydraCollectionBaseSchema"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "required": [
+                                                "member"
+                                            ],
+                                            "properties": {
+                                                "member": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/StructureTimer.jsonld"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/StructureTimer"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "List the structure timers of the corporations of my characters",
+                "description": "List the structure timers of the corporations of my characters",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The collection page number",
+                        "required": false,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        },
+                        "style": "form",
+                        "explode": true
+                    }
+                ]
+            },
+            "post": {
+                "operationId": "api_structure-timers_post",
+                "tags": [
+                    "Structures - Timers"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "StructureTimer resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StructureTimer.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StructureTimer"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Add a structure timer by hand",
+                "description": "Add a structure timer by hand",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new StructureTimer resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StructureTimer.CreateStructureTimerInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StructureTimer.CreateStructureTimerInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/structure-timers/{id}": {
+            "delete": {
+                "operationId": "api_structure-timers_id_delete",
+                "tags": [
+                    "Structures - Timers"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "StructureTimer resource deleted"
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "404": {
+                        "description": "Not found",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Remove a structure timer",
+                "description": "Remove a structure timer",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "StructureTimer identifier",
+                        "required": true,
+                        "deprecated": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "style": "simple",
+                        "explode": false
+                    }
+                ]
+            }
+        },
         "/api/data-freshness": {
             "get": {
                 "operationId": "api_data-freshness_get_collection",
@@ -108122,6 +108386,192 @@
                     }
                 }
             },
+            "StructureTimer": {
+                "type": "object",
+                "description": "Corporation structure timer board",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "corporationId": {
+                        "type": "integer"
+                    },
+                    "structureId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "structureTypeId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "structureTypeName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "solarSystemId": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "solarSystemName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "structureName": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "exitAt": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    }
+                }
+            },
+            "StructureTimer.CreateStructureTimerInput": {
+                "type": "object",
+                "description": "Corporation structure timer board",
+                "properties": {
+                    "corporationId": {
+                        "minimum": 0,
+                        "exclusiveMinimum": 0,
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "enum": [
+                            "armor",
+                            "hull",
+                            "other"
+                        ],
+                        "type": "string"
+                    },
+                    "solarSystemId": {
+                        "minimum": 0,
+                        "exclusiveMinimum": 0,
+                        "type": "integer"
+                    },
+                    "structureName": {
+                        "maxLength": 120,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "exitAt": {
+                        "externalDocs": {
+                            "url": "https://schema.org/DateTime"
+                        },
+                        "type": "string"
+                    },
+                    "note": {
+                        "maxLength": 255,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "exitAt"
+                ]
+            },
+            "StructureTimer.jsonld": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HydraItemBaseSchema"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "corporationId": {
+                                "type": "integer"
+                            },
+                            "structureId": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "structureTypeId": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "structureTypeName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "solarSystemId": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "solarSystemName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "structureName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "kind": {
+                                "type": "string"
+                            },
+                            "source": {
+                                "type": "string"
+                            },
+                            "exitAt": {
+                                "type": "string"
+                            },
+                            "note": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "createdAt": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "description": "Corporation structure timer board"
+            },
             "SyncStatsDto": {
                 "type": "object",
                 "properties": {
@@ -109285,6 +109735,10 @@
         {
             "name": "Shopping List",
             "description": "Sync structure market data"
+        },
+        {
+            "name": "Structures - Timers",
+            "description": "Corporation structure timer board"
         }
     ],
     "webhooks": {}
