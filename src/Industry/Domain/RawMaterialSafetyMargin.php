@@ -8,6 +8,7 @@ final readonly class RawMaterialSafetyMargin
 {
     private const int NO_MARGIN_PERCENT = 0;
     private const int HUNDRED_PERCENT = 100;
+    private const int NO_QUANTITY = 0;
 
     public function __construct(public int $percent)
     {
@@ -23,10 +24,6 @@ final readonly class RawMaterialSafetyMargin
 
     public function extraQuantityOn(int $requiredQuantity): int
     {
-        if ($requiredQuantity <= 0) {
-            return 0;
-        }
-
-        return intdiv($requiredQuantity * $this->percent + self::HUNDRED_PERCENT - 1, self::HUNDRED_PERCENT);
+        return intdiv(max($requiredQuantity, self::NO_QUANTITY) * $this->percent + self::HUNDRED_PERCENT - 1, self::HUNDRED_PERCENT);
     }
 }
