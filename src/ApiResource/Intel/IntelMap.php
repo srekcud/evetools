@@ -33,7 +33,7 @@ final class IntelMap
 {
     private const array SYSTEM_SCHEMA = [
         'type' => 'object',
-        'required' => ['solarSystemId', 'solarSystemName', 'security', 'regionId', 'regionName', 'x', 'z', 'jumps'],
+        'required' => ['solarSystemId', 'solarSystemName', 'security', 'regionId', 'regionName', 'x', 'z', 'x2d', 'y2d', 'jumps'],
         'properties' => [
             'solarSystemId' => ['type' => 'integer'],
             'solarSystemName' => ['type' => 'string'],
@@ -42,6 +42,8 @@ final class IntelMap
             'regionName' => ['type' => 'string'],
             'x' => ['type' => ['number', 'null']],
             'z' => ['type' => ['number', 'null']],
+            'x2d' => ['type' => ['number', 'null']],
+            'y2d' => ['type' => ['number', 'null']],
             'jumps' => ['type' => 'integer'],
         ],
     ];
@@ -59,7 +61,7 @@ final class IntelMap
     #[ApiProperty(identifier: true)]
     public string $id = 'map';
 
-    /** @var list<array{solarSystemId: int, solarSystemName: string, security: float, regionId: int, regionName: string, x: float|null, z: float|null, jumps: int}> */
+    /** @var list<array{solarSystemId: int, solarSystemName: string, security: float, regionId: int, regionName: string, x: float|null, z: float|null, x2d: float|null, y2d: float|null, jumps: int}> */
     #[ApiProperty(required: true, schema: ['type' => 'array', 'items' => self::SYSTEM_SCHEMA])]
     public array $systems = [];
 
