@@ -59,7 +59,6 @@ final class ProjectServiceFactory
             $activityProductRepository,
             $activityRepository,
             $contributionRepository,
-            $originalBlueprintFinder,
             $decryptors,
             $blueprintCatalog,
             $inventorSkills,

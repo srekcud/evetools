@@ -44,7 +44,6 @@ use App\Industry\Domain\TimeEfficiency;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Repository\Sde\IndustryActivityRepository;
-use App\Service\Industry\Blueprint\OriginalBlueprintFinder;
 use App\Service\JitaMarketService;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -66,7 +65,6 @@ class ProjectBomBuilder
         private readonly IndustryActivityProductRepository $activityProductRepository,
         private readonly IndustryActivityRepository $activityRepository,
         private readonly IndustryProjectContributionRepository $contributionRepository,
-        private readonly OriginalBlueprintFinder $originalBlueprintFinder,
         private readonly Decryptors $decryptors,
         private readonly BlueprintCatalog $blueprintCatalog,
         private readonly ProjectInventorSkills $inventorSkills,
@@ -100,7 +98,7 @@ class ProjectBomBuilder
         foreach ($plan->leaves as $typeId => $quantity) {
             $materialAggregation[$typeId] = ['typeName' => $typeNames[$typeId], 'quantity' => $quantity->value];
         }
-        $jobAggregation = $this->jobLinesOf($plannedProduction, $producers, $typeNames, $owner);
+        $jobAggregation = $this->jobLinesOf($plannedProduction, $producers, $typeNames);
 
         $this->replaceT2BlueprintCopiesByInventions($materialAggregation, $jobAggregation, $plannedProduction->copyStructureChoice ?? throw new \LogicException('A planned production has no copy structure choice.'), $project->declaredRunsByProductTypeId(), $project->isExcludesInvention(), $project->inventionDecryptorsByProductTypeId(), $project->inventionSourcesByProductTypeId(), $project->getInventionInventor());
 
@@ -359,7 +357,7 @@ class ProjectBomBuilder
      * @param array<int, string>                  $typeNames
      * @return array<int|string, JobLine>
      */
-    private function jobLinesOf(PlannedProduction $plannedProduction, array $producers, array $typeNames, User $owner): array
+    private function jobLinesOf(PlannedProduction $plannedProduction, array $producers, array $typeNames): array
     {
         $plan = $plannedProduction->plan;
         $componentJobIds = [];
@@ -394,7 +392,7 @@ class ProjectBomBuilder
             ];
         }
 
-        return $lines + $this->copyLinesOf($lines, $producers, $owner, $plannedProduction->copyStructureChoice ?? throw new \LogicException('A planned production has no copy structure choice.'));
+        return $lines + $this->copyLinesOf($lines, $producers, $plannedProduction->copyStructureChoice ?? throw new \LogicException('A planned production has no copy structure choice.'));
     }
 
     /**
@@ -546,9 +544,8 @@ class ProjectBomBuilder
      * @param array<int, IndustryActivityProduct> $producers
      * @return array<string, JobLine>
      */
-    private function copyLinesOf(array $jobLines, array $producers, User $owner, StructureChoice $copyStructureChoice): array
+    private function copyLinesOf(array $jobLines, array $producers, StructureChoice $copyStructureChoice): array
     {
-        $ownedOriginalTypeIds = array_flip($this->originalBlueprintFinder->typeIdsOwnedBy($owner));
         $blueprintTypeIds = array_map(static fn (IndustryActivityProduct $producer): int => $producer->getTypeId(), $producers);
         $copying = IndustryActivityType::Copying->value;
         $copyActivities = $this->activityRepository->findByTypeIdsAndActivityIds(array_values($blueprintTypeIds), [$copying]);
@@ -556,7 +553,7 @@ class ProjectBomBuilder
         $jobLinesByProduct = [];
         foreach ($jobLines as $jobLine) {
             $productTypeId = $jobLine['typeId'];
-            if (!isset($copyActivities[$blueprintTypeIds[$productTypeId] . '-' . $copying]) || isset($ownedOriginalTypeIds[$blueprintTypeIds[$productTypeId]])) {
+            if (!isset($copyActivities[$blueprintTypeIds[$productTypeId] . '-' . $copying])) {
                 continue;
             }
             $jobLinesByProduct[$productTypeId][] = $jobLine;
