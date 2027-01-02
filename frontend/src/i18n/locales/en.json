@@ -2289,6 +2289,9 @@
       "noProjectsDescription": "Create your first industry project to get started"
     },
     "config": {
+      "safetyMargin": "Raw material safety margin (%)",
+      "safetyMarginHint": "Added to the raw materials to buy, rounded up. From 0 to 50 %.",
+      "safetyMarginError": "The safety margin could not be saved.",
       "maxJobDuration": "Max job duration",
       "maxJobDurationHint": "Jobs exceeding this duration will be split automatically",
       "maxJobDurationError": "Failed to save the max job duration.",
@@ -6208,6 +6211,15 @@
       "defaultHint": "Your industry settings value. Jobs longer than this are split.",
       "projectHint": "Set for this project. Jobs longer than this are split."
     },
+    "safetyMargin": {
+      "defaultHint": "Value from your industry settings. Added to the raw materials to buy.",
+      "projectHint": "Specific to this project (account default: {percent} %). Added to the raw materials to buy.",
+      "badgeProject": "Safety margin {percent} % · this project",
+      "badgeAccount": "Safety margin {percent} % · account default",
+      "line": "+{quantity} margin",
+      "lineTitle": "{required} required, {total} with the safety margin, rounded up",
+      "included": "incl. +{quantity} margin"
+    },
     "sellStructure": {
       "label": "Sell structure",
       "none": "No market structure configured",
@@ -7049,7 +7061,9 @@
     },
     "splitOverhead": {
       "title": "Extra in {jobs} jobs instead of {bomJobs}",
-      "percent": "(+{percent}%)"
+      "percent": "(+{percent}%)",
+      "coveredBySafetyMargin": "covered by the safety margin",
+      "coveredByMargin": "covered by the margin"
     },
     "accessCheck": {
       "button": "Check access",

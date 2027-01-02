@@ -25,6 +25,7 @@ export type CreateGroupProjectInput = {
   minimumOutsideSaving: number
   producerCharacterIds?: number[]
   maxJobDurationDays?: number
+  rawMaterialSafetyMarginPercent?: number
   fixedRuns?: boolean
   templateId?: string
   sellStructureId?: number

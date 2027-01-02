@@ -100,6 +100,8 @@ export function companionProject(overrides: Partial<GroupProject> = {}): GroupPr
     excludesInvention: false,
     minimumOutsideSaving: 5,
     maxJobDurationDays: null,
+    rawMaterialSafetyMarginPercent: null,
+    effectiveRawMaterialSafetyMarginPercent: null,
     fixedRuns: false,
     sellStructureId: null,
     sellStructureName: null,

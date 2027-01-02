@@ -11,6 +11,7 @@ export const BOM_LINE_DEFAULTS = {
   expectedBlueprintCopies: null,
   inventionConfidence: null,
   deliveredRuns: 0,
+  safetyMarginQuantity: 0,
 } as const satisfies Partial<BomItem>
 
 export const JOB_MATCH_DEFAULTS = {

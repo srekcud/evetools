@@ -97,6 +97,8 @@ export function nyxProject(status: GroupProjectStatus, myRole: GroupMemberRole =
     excludesInvention: false,
     minimumOutsideSaving: 5,
     maxJobDurationDays: null,
+    rawMaterialSafetyMarginPercent: null,
+    effectiveRawMaterialSafetyMarginPercent: null,
     fixedRuns: false,
     sellStructureId: null,
     sellStructureName: null,

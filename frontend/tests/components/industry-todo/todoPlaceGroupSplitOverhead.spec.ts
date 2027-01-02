@@ -16,16 +16,16 @@ const JOBS = [{ characterName: 'Alpha', runs: 1, count: 10 }]
 const ONE_MATERIAL: SplitOverhead = {
   jobCount: 10,
   bomJobCount: 1,
-  materials: [{ typeId: 101, typeName: 'Self-Harmonizing Power Core', extraQuantity: 3, bomQuantity: 27 }],
+  materials: [{ typeId: 101, typeName: 'Self-Harmonizing Power Core', extraQuantity: 3, bomQuantity: 27, coveredBySafetyMargin: false }],
 }
 
 const THREE_MATERIALS: SplitOverhead = {
   jobCount: 7,
   bomJobCount: 1,
   materials: [
-    { typeId: 101, typeName: 'Self-Harmonizing Power Core', extraQuantity: 6, bomQuantity: 54 },
-    { typeId: 102, typeName: 'Fulleroferrocene Power Conduits', extraQuantity: 3, bomQuantity: 90 },
-    { typeId: 103, typeName: 'Electromechanical Interface Nexus', extraQuantity: 1, bomQuantity: 126 },
+    { typeId: 101, typeName: 'Self-Harmonizing Power Core', extraQuantity: 6, bomQuantity: 54, coveredBySafetyMargin: false },
+    { typeId: 102, typeName: 'Fulleroferrocene Power Conduits', extraQuantity: 3, bomQuantity: 90, coveredBySafetyMargin: false },
+    { typeId: 103, typeName: 'Electromechanical Interface Nexus', extraQuantity: 1, bomQuantity: 126, coveredBySafetyMargin: false },
   ],
 }
 
@@ -74,7 +74,7 @@ describe('TodoPlaceGroup split overhead', () => {
   })
 
   it('never shows a zero percent for an extra unit', () => {
-    const lines = mountGroup(launchWith({ jobCount: 4, bomJobCount: 1, materials: [{ typeId: 104, typeName: 'Hull Plate', extraQuantity: 1, bomQuantity: 900 }] }))
+    const lines = mountGroup(launchWith({ jobCount: 4, bomJobCount: 1, materials: [{ typeId: 104, typeName: 'Hull Plate', extraQuantity: 1, bomQuantity: 900, coveredBySafetyMargin: false }] }))
       .findAll('[data-testid="todo-split-overhead-material"]')
 
     expect(lines[0].text()).toBe('+1 Hull Plate (+1 %)')
@@ -95,5 +95,31 @@ describe('TodoPlaceGroup split overhead', () => {
 
   it('shows nothing without an extra cost', () => {
     expect(mountGroup(launchWith(null)).find('[data-testid="todo-split-overhead"]').exists()).toBe(false)
+  })
+
+  it('marks the whole block covered when the safety margin covers every material', () => {
+    const covered: SplitOverhead = { ...ONE_MATERIAL, materials: ONE_MATERIAL.materials.map(material => ({ ...material, coveredBySafetyMargin: true })) }
+    const wrapper = mountGroup(launchWith(covered))
+
+    expect(wrapper.get('[data-testid="todo-split-overhead-title"]').classes()).toContain('text-slate-400')
+    expect(wrapper.get('[data-testid="todo-split-overhead-covered"]').text()).toBe('couvert par la marge de sécurité')
+    expect(wrapper.find('[data-testid="todo-split-overhead-material-covered"]').exists()).toBe(false)
+  })
+
+  it('marks each covered material apart when the safety margin covers only some of them', () => {
+    const partial: SplitOverhead = { ...THREE_MATERIALS, materials: THREE_MATERIALS.materials.map(material => ({ ...material, coveredBySafetyMargin: material.typeId !== 101 })) }
+    const wrapper = mountGroup(launchWith(partial))
+
+    expect(wrapper.get('[data-testid="todo-split-overhead-title"]').classes()).toContain('text-amber-400')
+    expect(wrapper.find('[data-testid="todo-split-overhead-covered"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-testid="todo-split-overhead-material"]').map(line => line.find('[data-testid="todo-split-overhead-material-covered"]').exists())).toEqual([false, true, true])
+    expect(wrapper.findAll('[data-testid="todo-split-overhead-material-covered"]')[0].text()).toBe('couvert par la marge')
+  })
+
+  it('shows no covered mention without a safety margin', () => {
+    const wrapper = mountGroup(launchWith(ONE_MATERIAL))
+
+    expect(wrapper.find('[data-testid="todo-split-overhead-covered"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="todo-split-overhead-material-covered"]').exists()).toBe(false)
   })
 })

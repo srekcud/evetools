@@ -26,6 +26,8 @@ function groupProject(id: string, name: string, status: GroupProjectStatus): Gro
     excludesInvention: false,
     minimumOutsideSaving: 500000,
     maxJobDurationDays: null,
+    rawMaterialSafetyMarginPercent: null,
+    effectiveRawMaterialSafetyMarginPercent: null,
     fixedRuns: false,
     sellStructureId: null,
     sellStructureName: null,
