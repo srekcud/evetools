@@ -10,8 +10,12 @@ export type FleetDoctrineSummary = Omit<components['schemas']['FleetDoctrineSumm
 export type FleetDoctrinePilot = FleetDoctrineFit['pilots'][number]
 export type FlyingVerdict = FleetDoctrinePilot['verdict']
 export type CreateFleetDoctrineInput = { name: string, eft: string }
+export type CharacterFittings = components['schemas']['CharacterFittings']['characters'][number]
+export type GameFitting = CharacterFittings['fittings'][number]
+export type CharacterFittingsStatus = CharacterFittings['status']
 
 const DOCTRINES_PATH = '/industry/doctrines'
+const CHARACTER_FITTINGS_PATH = '/industry/character-fittings'
 
 function messageOf(cause: unknown, fallback: string): string {
   return cause instanceof Error ? cause.message : fallback
@@ -38,6 +42,22 @@ export const useDoctrinesStore = defineStore('industry-doctrines', () => {
   const error = ref<string | null>(null)
   const detailLoading = ref(false)
   const detailError = ref<string | null>(null)
+  const characterFittings = ref<CharacterFittings[]>([])
+  const characterFittingsLoading = ref(false)
+  const characterFittingsError = ref<string | null>(null)
+
+  async function fetchCharacterFittings(): Promise<void> {
+    characterFittingsLoading.value = true
+    characterFittingsError.value = null
+    try {
+      const response = await apiRequest<components['schemas']['CharacterFittings']>(CHARACTER_FITTINGS_PATH)
+      characterFittings.value = response.characters
+    } catch (cause) {
+      characterFittingsError.value = messageOf(cause, 'Failed to read the fittings saved in game')
+    } finally {
+      characterFittingsLoading.value = false
+    }
+  }
 
   let latestDetailRequest = 0
 
@@ -114,6 +134,7 @@ export const useDoctrinesStore = defineStore('industry-doctrines', () => {
 
   return {
     doctrines, selected, loading, error, detailLoading, detailError,
+    characterFittings, characterFittingsLoading, characterFittingsError, fetchCharacterFittings,
     fetchDoctrines, fetchDoctrine, createDoctrine, addFits, deleteFit, deleteDoctrine, closeDoctrine,
   }
 })

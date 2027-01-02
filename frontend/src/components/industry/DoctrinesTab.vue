@@ -6,6 +6,7 @@ import ErrorBanner from '@/components/common/ErrorBanner.vue'
 import SkeletonRows from '@/components/common/SkeletonRows.vue'
 import UnknownValue from '@/components/common/UnknownValue.vue'
 import CharacterSyncFailuresAlert from '@/components/industry/CharacterSyncFailuresAlert.vue'
+import DoctrineCharacterFittings from '@/components/industry/DoctrineCharacterFittings.vue'
 import DoctrineCorporationPanel from '@/components/industry/DoctrineCorporationPanel.vue'
 import DoctrineLossesPanel from '@/components/industry/DoctrineLossesPanel.vue'
 import { VERDICT_BADGE_CLASSES, VERDICT_COUNT_CLASSES, VERDICTS } from '@/components/industry/doctrineVerdictClasses'
@@ -37,6 +38,7 @@ interface MatrixRow {
 
 const MAXIMUM_NAME_LENGTH = 80
 const MAXIMUM_EFT_LENGTH = 20_000
+const EFT_SEPARATOR = '\n\n'
 
 const { t } = useI18n()
 const store = useDoctrinesStore()
@@ -133,6 +135,15 @@ async function submitDoctrine(): Promise<void> {
   } finally {
     creating.value = false
   }
+}
+
+function withAppendedEft(current: string, appended: string): string {
+  return current.trim() === '' ? appended : `${current.trimEnd()}${EFT_SEPARATOR}${appended}`
+}
+
+function useGameFits(gameEft: string): void {
+  eft.value = withAppendedEft(eft.value, gameEft)
+  if (store.selected !== null) addedEft.value = withAppendedEft(addedEft.value, gameEft)
 }
 
 async function submitAddedFits(): Promise<void> {
@@ -256,6 +267,8 @@ onMounted(() => {
         :disabled="creating || name.trim() === '' || eft.trim() === ''"
       >{{ creating ? t('industry.doctrines.form.creating') : t('industry.doctrines.form.submit') }}</button>
     </form>
+
+    <DoctrineCharacterFittings @use="useGameFits" />
 
     <ErrorBanner v-if="actionError" data-testid="doctrine-action-error" :message="actionError" dismissible @dismiss="actionError = null" />
 
