@@ -19,6 +19,7 @@ use App\Service\Industry\Project\IndustryProjectService;
 use App\Service\Industry\Project\ProjectBomBuilder;
 use App\Service\Industry\Project\ProjectInventorSkills;
 use App\Service\Industry\Project\ProjectProductionPlanning;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 use App\Service\JitaMarketService;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -63,6 +64,7 @@ final class ProjectServiceFactory
             $blueprintCatalog,
             $inventorSkills,
             new BomReconciliation(),
+            new ProjectRawMaterialSafetyMargins($settingsRepository),
         );
 
         return new IndustryProjectService(

@@ -14,6 +14,7 @@ use App\Service\Industry\Project\ProjectLaunchPriceFreezer;
 use App\ApiResource\Industry\Project\IndustryProjectResource;
 use App\ApiResource\Input\Industry\Project\UpdateProjectInput;
 use App\Entity\IndustryProject;
+use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryProjectParticipant;
 use App\Entity\ProjectProductionSettings;
 use App\Entity\ProjectSaleSettings;
@@ -44,6 +45,8 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
 use Symfony\Component\Uid\Uuid;
+use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(UpdateProjectProcessor::class)]
 #[AllowMockObjectsWithoutExpectations]
@@ -95,6 +98,38 @@ class UpdateProjectProcessorTest extends TestCase
         }
 
         self::assertSame([7.0, 3.0, null], $days);
+    }
+
+    #[Group('issue-2245')]
+    public function testTheRawMaterialSafetyMarginIsChangedOnlyWhenSentAndAppliedToTheRawMaterials(): void
+    {
+        $this->project->addBomLine((new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setIsJob(false)->setRequiredQuantity(1_250));
+        $rename = new UpdateProjectInput();
+        $rename->name = 'Rorqual batch';
+        $change = new UpdateProjectInput();
+        $change->setRawMaterialSafetyMarginPercent(10);
+        $clear = new UpdateProjectInput();
+        $clear->setRawMaterialSafetyMarginPercent(null);
+        $states = [];
+
+        foreach ([$rename, $change, $clear] as $input) {
+            $this->update($input);
+            $states[] = [$this->project->getRawMaterialSafetyMarginPercent(), $this->project->getBomItems()->first()->getRequiredQuantity()];
+        }
+
+        self::assertSame([[null, 1_250], [10, 1_375], [null, 1_250]], $states);
+    }
+
+    #[Group('issue-2245')]
+    public function testTheRawMaterialSafetyMarginOfACompletedProjectCannotBeChanged(): void
+    {
+        $this->project->changeLifecycle(ProjectLifecycle::reaching(ProjectStatus::Completed));
+        $input = new UpdateProjectInput();
+        $input->setRawMaterialSafetyMarginPercent(10);
+
+        $this->expectException(BadRequestHttpException::class);
+
+        $this->update($input);
     }
 
     #[Group('issue-50')]
@@ -1545,7 +1580,8 @@ class UpdateProjectProcessorTest extends TestCase
             new ProjectSellStructures(),
             $this->createStub(LineReservationService::class),
             $this->launchPrices,
-            $this->characterActiveProject);
+            $this->characterActiveProject,
+            new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class)));
     }
 
     private function membershipOf(User $user, ParticipantRole $role, ParticipantStatus $status = ParticipantStatus::Accepted): IndustryProjectParticipant

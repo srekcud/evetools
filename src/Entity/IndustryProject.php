@@ -542,6 +542,11 @@ class IndustryProject
         return $this->productionSettings->getMaxJobDurationDays();
     }
 
+    public function getRawMaterialSafetyMarginPercent(): ?int
+    {
+        return $this->productionSettings->getRawMaterialSafetyMarginPercent();
+    }
+
     public function getSaleSettings(): ProjectSaleSettings
     {
         return $this->saleSettings;

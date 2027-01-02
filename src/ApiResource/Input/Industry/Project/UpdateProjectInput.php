@@ -89,6 +89,11 @@ class UpdateProjectInput
 
     private bool $maxJobDurationDaysSent = false;
 
+    #[Assert\Range(min: IndustryUserSettings::MINIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT, max: IndustryUserSettings::MAXIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT)]
+    private ?int $rawMaterialSafetyMarginPercent = null;
+
+    private bool $rawMaterialSafetyMarginPercentSent = false;
+
     public function getMaxJobDurationDays(): ?float
     {
         return $this->maxJobDurationDays;
@@ -103,6 +108,22 @@ class UpdateProjectInput
     public function sendsMaxJobDurationDays(): bool
     {
         return $this->maxJobDurationDaysSent;
+    }
+
+    public function getRawMaterialSafetyMarginPercent(): ?int
+    {
+        return $this->rawMaterialSafetyMarginPercent;
+    }
+
+    public function setRawMaterialSafetyMarginPercent(?int $rawMaterialSafetyMarginPercent): void
+    {
+        $this->rawMaterialSafetyMarginPercent = $rawMaterialSafetyMarginPercent;
+        $this->rawMaterialSafetyMarginPercentSent = true;
+    }
+
+    public function sendsRawMaterialSafetyMarginPercent(): bool
+    {
+        return $this->rawMaterialSafetyMarginPercentSent;
     }
 
     #[Assert\Callback]

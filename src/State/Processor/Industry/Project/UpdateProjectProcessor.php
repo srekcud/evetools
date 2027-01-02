@@ -34,6 +34,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Uid\Uuid;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 /**
  * @implements ProcessorInterface<UpdateProjectInput, IndustryProjectResource>
@@ -53,6 +54,7 @@ class UpdateProjectProcessor implements ProcessorInterface
         private readonly LineReservationService $lineReservations,
         private readonly ProjectLaunchPriceFreezer $launchPrices,
         private readonly CharacterActiveProject $characterActiveProject,
+        private readonly ProjectRawMaterialSafetyMargins $safetyMargins,
         private readonly ?ProjectWorkStationChoices $workStationChoices = null,
         private readonly ?ProjectInventionDecryptorChoices $inventionDecryptorChoices = null,
         private readonly ?ProjectInventionInventorChoice $inventionInventorChoice = null,
@@ -100,6 +102,7 @@ class UpdateProjectProcessor implements ProcessorInterface
         $this->changeTheSellStructure($user, $project, $data);
         $this->changeTheProducerCharacters($project, $data);
         $this->changeTheMaxJobDuration($project, $data);
+        $this->changeTheRawMaterialSafetyMargin($project, $data);
         $this->changeTheFixedRuns($project, $data);
 
         if ($data->name !== null) {
@@ -189,7 +192,7 @@ class UpdateProjectProcessor implements ProcessorInterface
             'user' => $user,
         ]);
 
-        return $this->mapper->projectToResource($project, $membership);
+        return $this->mapper->projectToResource($project, $membership, effectiveRawMaterialSafetyMarginPercent: $this->safetyMargins->effectivePercentOf($project));
     }
 
     private function changeTheSellStructure(User $user, IndustryProject $project, UpdateProjectInput $data): void
@@ -241,6 +244,20 @@ class UpdateProjectProcessor implements ProcessorInterface
         }
 
         $project->changeProductionSettings($project->getProductionSettings()->withMaxJobDurationDays($data->getMaxJobDurationDays()));
+    }
+
+    private function changeTheRawMaterialSafetyMargin(IndustryProject $project, UpdateProjectInput $data): void
+    {
+        if (!$data->sendsRawMaterialSafetyMarginPercent()) {
+            return;
+        }
+
+        if ($project->isCompleted()) {
+            throw new BadRequestHttpException('The raw material safety margin of a completed project cannot be changed');
+        }
+
+        $project->changeProductionSettings($project->getProductionSettings()->withRawMaterialSafetyMarginPercent($data->getRawMaterialSafetyMarginPercent()));
+        $this->safetyMargins->applyTo($project);
     }
 
     private function changeTheFixedRuns(IndustryProject $project, UpdateProjectInput $data): void

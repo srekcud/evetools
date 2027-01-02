@@ -34,6 +34,7 @@ class ProjectResourceMapper
         ?float $approvedContributionValue = null,
         bool $approvedContributionValueIsPrecomputed = false,
         ?int $contributionsCount = null,
+        ?int $effectiveRawMaterialSafetyMarginPercent = null,
     ): IndustryProjectResource
     {
         $resource = new IndustryProjectResource();
@@ -54,6 +55,8 @@ class ProjectResourceMapper
         $resource->producerCharacterIds = $project->getProducerCharacterIds();
         $resource->minimumOutsideSaving = $project->getMinimumOutsideSaving();
         $resource->maxJobDurationDays = ParticipantStatus::Accepted === $myMembership?->getStatus() ? $project->getMaxJobDurationDays() : null;
+        $resource->rawMaterialSafetyMarginPercent = ParticipantStatus::Accepted === $myMembership?->getStatus() ? $project->getRawMaterialSafetyMarginPercent() : null;
+        $resource->effectiveRawMaterialSafetyMarginPercent = ParticipantStatus::Accepted === $myMembership?->getStatus() ? $effectiveRawMaterialSafetyMarginPercent : null;
         $resource->notes = $project->getNotes();
         $resource->sellStructureId = $project->getSellStructureId();
         $resource->sellStructureName = $project->getSellStructureName();

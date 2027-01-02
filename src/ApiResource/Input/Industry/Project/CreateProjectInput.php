@@ -90,6 +90,9 @@ class CreateProjectInput
     #[Assert\LessThanOrEqual(IndustryUserSettings::MAXIMUM_MAX_JOB_DURATION_DAYS)]
     public ?float $maxJobDurationDays = null;
 
+    #[Assert\Range(min: IndustryUserSettings::MINIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT, max: IndustryUserSettings::MAXIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT)]
+    public ?int $rawMaterialSafetyMarginPercent = null;
+
     public bool $fixedRuns = false;
 
     #[Assert\Uuid]

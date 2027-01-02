@@ -98,7 +98,7 @@ class PlacedActionResource
     public array $jobs = [];
 
     /**
-     * @var array{jobCount: int, bomJobCount: int, materials: list<array{typeId: int, typeName: ?string, extraQuantity: int, bomQuantity: int}>}|null
+     * @var array{jobCount: int, bomJobCount: int, materials: list<array{typeId: int, typeName: ?string, extraQuantity: int, bomQuantity: int, coveredBySafetyMargin: bool}>}|null
      */
     #[ApiProperty(required: true, schema: ProjectOperationSchema::PLACED_ACTION_SPLIT_OVERHEAD)]
     public ?array $splitOverhead = null;

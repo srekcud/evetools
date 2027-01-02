@@ -36,6 +36,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(CreateProjectProcessor::class)]
 #[AllowMockObjectsWithoutExpectations]
@@ -79,6 +80,7 @@ final class CreateProjectProcessorSdeReadsTest extends TestCase
                 $this->createStub(IndustryUserSettingsRepository::class),
             ),
             new ReadScopeMemory(),
+            new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class)),
         );
     }
 

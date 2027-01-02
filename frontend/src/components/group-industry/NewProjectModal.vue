@@ -14,6 +14,7 @@ import BaseModal from '@/components/common/BaseModal.vue'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ProjectTemplatesPanel from '@/components/group-industry/ProjectTemplatesPanel.vue'
 import MaxJobDurationField from '@/components/group-industry/MaxJobDurationField.vue'
+import SafetyMarginField from '@/components/group-industry/SafetyMarginField.vue'
 import ProjectFixedRunsField from '@/components/group-industry/ProjectFixedRunsField.vue'
 import ProducerCharactersSelect from '@/components/group-industry/ProducerCharactersSelect.vue'
 import SellStructureSelect from '@/components/group-industry/SellStructureSelect.vue'
@@ -62,6 +63,7 @@ const sellStructureId = ref<number | null>(null)
 const selectableSellStructureIds = ref<number[]>([])
 const producerCharacterIds = ref<number[] | null>(null)
 const maxJobDurationDays = ref<number | null>(null)
+const rawMaterialSafetyMarginPercent = ref<number | null>(null)
 const fixedRuns = ref(false)
 const acceptsOutsideFavoriteSystem = ref(false)
 const excludesInvention = ref(false)
@@ -149,6 +151,7 @@ function resetForm() {
   isPersonalUse.value = false
   producerCharacterIds.value = null
   maxJobDurationDays.value = null
+  rawMaterialSafetyMarginPercent.value = null
   fixedRuns.value = false
   acceptsOutsideFavoriteSystem.value = false
   excludesInvention.value = false
@@ -215,6 +218,7 @@ async function handleCreate() {
     minimumOutsideSaving: minimumOutsideSaving.value,
     producerCharacterIds: producerCharacterIds.value ?? undefined,
     maxJobDurationDays: maxJobDurationDays.value ?? undefined,
+    rawMaterialSafetyMarginPercent: rawMaterialSafetyMarginPercent.value ?? undefined,
     fixedRuns: fixedRuns.value,
     templateId: usedTemplateId.value ?? undefined,
     sellStructureId: sellStructureId.value ?? undefined,
@@ -340,6 +344,7 @@ function handleClose() {
       <ProducerCharactersSelect v-model="producerCharacterIds" />
 
       <MaxJobDurationField v-model="maxJobDurationDays" />
+      <SafetyMarginField v-model="rawMaterialSafetyMarginPercent" />
 
       <ProjectFixedRunsField v-model="fixedRuns" />
 

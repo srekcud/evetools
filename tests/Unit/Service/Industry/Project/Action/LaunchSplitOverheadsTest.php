@@ -11,6 +11,7 @@ use App\Industry\Domain\ActivityKind;
 use App\Industry\Domain\LaunchJobGroup;
 use App\Industry\Domain\OutputPerRun;
 use App\Industry\Domain\Quantity;
+use App\Industry\Domain\RawMaterialSafetyMargin;
 use App\Industry\Domain\Recipe;
 use App\Industry\Domain\RecipeMaterial;
 use App\Industry\Domain\Runs;
@@ -18,6 +19,7 @@ use App\Repository\Sde\InvTypeRepository;
 use App\Service\Industry\Project\Action\LaunchSplitOverhead;
 use App\Service\Industry\Project\Action\LaunchSplitOverheads;
 use App\Service\Industry\Project\LaunchedJobNeeds;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 use App\Tests\Unit\Industry\Application\Double\InMemoryRigCategories;
 use App\Tests\Unit\Industry\Application\Double\InMemoryUserProductionStructures;
 use App\Tests\Unit\Industry\Domain\Double\InMemoryBlueprintCatalog;
@@ -45,14 +47,14 @@ final class LaunchSplitOverheadsTest extends TestCase
     {
         $overhead = $this->overheadOf(10, 1_000, [new LaunchJobGroup('Alpha', 1, 10)], [self::TRITANIUM => 3]);
 
-        self::assertEquals(new LaunchSplitOverhead(10, 1, [['typeId' => self::TRITANIUM, 'typeName' => 'Tritanium', 'extraQuantity' => 3, 'bomQuantity' => 27]]), $overhead);
+        self::assertEquals(new LaunchSplitOverhead(10, 1, [['typeId' => self::TRITANIUM, 'typeName' => 'Tritanium', 'extraQuantity' => 3, 'bomQuantity' => 27, 'coveredBySafetyMargin' => false]]), $overhead);
     }
 
     public function testTheBomJobCountIsTheSplitUnderTheMaxRunsOfTheBlueprint(): void
     {
         $overhead = $this->overheadOf(10, 4, [new LaunchJobGroup('Alpha', 1, 10)], [self::TRITANIUM => 3]);
 
-        self::assertEquals(new LaunchSplitOverhead(10, 3, [['typeId' => self::TRITANIUM, 'typeName' => 'Tritanium', 'extraQuantity' => 1, 'bomQuantity' => 29]]), $overhead);
+        self::assertEquals(new LaunchSplitOverhead(10, 3, [['typeId' => self::TRITANIUM, 'typeName' => 'Tritanium', 'extraQuantity' => 1, 'bomQuantity' => 29, 'coveredBySafetyMargin' => false]]), $overhead);
     }
 
     public function testOnlyTheMaterialsWithExtraUnitsAreListedSortedByRelativeOverhead(): void
@@ -86,6 +88,30 @@ final class LaunchSplitOverheadsTest extends TestCase
         self::assertSame([self::TRITANIUM => 'Tritanium', self::PYERITE => 'Pyerite'], array_column($overhead?->materials ?? [], 'typeName', 'typeId'));
     }
 
+    #[Group('issue-2245')]
+    public function testExtraUnitsWithinTheSafetyMarginOfTheRawMaterialAreCovered(): void
+    {
+        $overhead = $this->overheadOf(10, 1_000, [new LaunchJobGroup('Alpha', 1, 10)], [self::TRITANIUM => 3], safetyMarginPercent: 10);
+
+        self::assertSame([true], array_column($overhead?->materials ?? [], 'coveredBySafetyMargin'));
+    }
+
+    #[Group('issue-2245')]
+    public function testExtraUnitsBeyondTheSafetyMarginOfTheRawMaterialAreNotCovered(): void
+    {
+        $overhead = $this->overheadOf(10, 1_000, [new LaunchJobGroup('Alpha', 1, 10)], [self::TRITANIUM => 3], safetyMarginPercent: 5);
+
+        self::assertSame([false], array_column($overhead?->materials ?? [], 'coveredBySafetyMargin'));
+    }
+
+    #[Group('issue-2245')]
+    public function testAManufacturedComponentIsNeverCoveredByTheSafetyMargin(): void
+    {
+        $overhead = $this->overheadOf(10, 1_000, [new LaunchJobGroup('Alpha', 1, 10)], [self::TRITANIUM => 3], safetyMarginPercent: 50, tritaniumIsManufactured: true);
+
+        self::assertSame([false], array_column($overhead?->materials ?? [], 'coveredBySafetyMargin'));
+    }
+
     public function testSplitWithoutAnyExtraUnitAnnouncesNothing(): void
     {
         self::assertNull($this->overheadOf(10, 1_000, [new LaunchJobGroup('Alpha', 1, 10)], [self::TRITANIUM => 1]));
@@ -100,7 +126,7 @@ final class LaunchSplitOverheadsTest extends TestCase
      * @param list<LaunchJobGroup> $groups
      * @param array<int, int>      $baseQuantities
      */
-    private function overheadOf(int $runs, int $maxRuns, array $groups, array $baseQuantities, ?int $meLevel = 10, ?int $recipeProduct = null): ?LaunchSplitOverhead
+    private function overheadOf(int $runs, int $maxRuns, array $groups, array $baseQuantities, ?int $meLevel = 10, ?int $recipeProduct = null, int $safetyMarginPercent = 0, bool $tritaniumIsManufactured = false): ?LaunchSplitOverhead
     {
         $owner = new User();
         (new \ReflectionProperty(User::class, 'id'))->setValue($owner, Uuid::fromString(self::OWNER_ID));
@@ -115,6 +141,13 @@ final class LaunchSplitOverheadsTest extends TestCase
         $this->structures = new InMemoryUserProductionStructures([self::OWNER_ID => []]);
         $jobNeeds = new LaunchedJobNeeds($catalog, $this->structures, new InMemoryRigCategories());
 
-        return (new LaunchSplitOverheads($catalog, $jobNeeds, $types))->of(new IndustryProject($owner), $line, $runs, $groups);
+        $project = new IndustryProject($owner);
+        $tritaniumLine = $tritaniumIsManufactured
+            ? $this->jobLine(self::TRITANIUM, 'Tritanium', 'component', self::PRODUCT, 27, 'manufacturing', 10)
+            : (new IndustryProjectBomLine())->setTypeId(self::TRITANIUM)->setTypeName('Tritanium')->setRequiredQuantity(27)->setIsJob(false);
+        $project->addBomLine($tritaniumLine);
+        ProjectRawMaterialSafetyMargins::applyToLine($tritaniumLine, new RawMaterialSafetyMargin($safetyMarginPercent));
+
+        return (new LaunchSplitOverheads($catalog, $jobNeeds, $types))->of($project, $line, $runs, $groups);
     }
 }

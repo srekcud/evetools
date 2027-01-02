@@ -38,6 +38,7 @@ class UserSettingsProvider implements ProviderInterface
             $resource->courierHubSolarSystemId = $settings->getCourierHubSolarSystemId();
             $resource->jumpBridgeCostPerM3 = $settings->getJumpBridgeCostPerM3();
             $resource->maxJobDurationDays = $settings->getMaxJobDurationDays();
+            $resource->rawMaterialSafetyMarginPercent = $settings->getRawMaterialSafetyMarginPercent();
 
             if ($resource->favoriteManufacturingSystemId !== null) {
                 $system = $this->solarSystemRepository->find($resource->favoriteManufacturingSystemId);

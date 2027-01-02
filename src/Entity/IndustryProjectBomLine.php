@@ -54,6 +54,9 @@ class IndustryProjectBomLine
     #[ORM\Column(type: 'integer')]
     private int $fulfilledQuantity = 0;
 
+    #[ORM\Column(type: 'integer', options: ['default' => 0])]
+    private int $safetyMarginQuantity = 0;
+
     #[ORM\Column(type: 'float', nullable: true)]
     private ?float $estimatedPrice = null;
 
@@ -168,6 +171,48 @@ class IndustryProjectBomLine
     public function setRequiredQuantity(int $requiredQuantity): static
     {
         $this->requiredQuantity = $requiredQuantity;
+        return $this;
+    }
+
+    public function getSafetyMarginQuantity(): int
+    {
+        return $this->safetyMarginQuantity;
+    }
+
+    public function getExactRequiredQuantity(): int
+    {
+        return $this->requiredQuantity - $this->safetyMarginQuantity;
+    }
+
+    public function changeSafetyMarginQuantity(int $safetyMarginQuantity): static
+    {
+        if ($this->isJob) {
+            throw new \LogicException('A job line keeps its exact quantity: the safety margin applies to raw materials only.');
+        }
+
+        if ($safetyMarginQuantity < 0) {
+            throw new \InvalidArgumentException('The safety margin quantity cannot be negative.');
+        }
+
+        $this->requiredQuantity = $this->getExactRequiredQuantity() + $safetyMarginQuantity;
+        $this->safetyMarginQuantity = $safetyMarginQuantity;
+
+        return $this;
+    }
+
+    public function takeRequirementFrom(self $plannedLine): static
+    {
+        $this->requiredQuantity = $plannedLine->requiredQuantity;
+        $this->safetyMarginQuantity = $plannedLine->safetyMarginQuantity;
+
+        return $this;
+    }
+
+    public function releaseRequirement(): static
+    {
+        $this->requiredQuantity = 0;
+        $this->safetyMarginQuantity = 0;
+
         return $this;
     }
 

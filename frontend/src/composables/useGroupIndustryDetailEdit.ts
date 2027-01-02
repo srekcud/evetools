@@ -14,6 +14,7 @@ export interface ProjectEditForm {
   sellStructureId: number | null
   producerCharacterIds: number[] | null
   maxJobDurationDays: number | null
+  rawMaterialSafetyMarginPercent: number | null
   fixedRuns: boolean
 }
 
@@ -37,6 +38,7 @@ export function useGroupIndustryDetailEdit(projectId: Readonly<Ref<string>>, pro
     sellStructureId: null,
     producerCharacterIds: null,
     maxJobDurationDays: null,
+    rawMaterialSafetyMarginPercent: null,
     fixedRuns: false,
   })
   const isEditSaving = ref(false)
@@ -70,6 +72,7 @@ export function useGroupIndustryDetailEdit(projectId: Readonly<Ref<string>>, pro
       sellStructureId: project.value.sellStructureId,
       producerCharacterIds: project.value.producerCharacterIds ?? null,
       maxJobDurationDays: project.value.maxJobDurationDays ?? null,
+      rawMaterialSafetyMarginPercent: project.value.rawMaterialSafetyMarginPercent ?? null,
       fixedRuns: project.value.fixedRuns,
     }
     editError.value = null
@@ -80,6 +83,7 @@ export function useGroupIndustryDetailEdit(projectId: Readonly<Ref<string>>, pro
   async function handleEditSave(): Promise<void> {
     const durationChanged = editForm.value.maxJobDurationDays !== (project.value?.maxJobDurationDays ?? null)
     const fixedRunsChanged = editForm.value.fixedRuns !== project.value?.fixedRuns
+    const safetyMarginChanged = editForm.value.rawMaterialSafetyMarginPercent !== (project.value?.rawMaterialSafetyMarginPercent ?? null)
     isEditSaving.value = true
     editError.value = null
     try {
@@ -93,8 +97,9 @@ export function useGroupIndustryDetailEdit(projectId: Readonly<Ref<string>>, pro
         ...(producerCharactersChanged.value ? { producerCharacterIds: editForm.value.producerCharacterIds } : {}),
         ...(durationChanged ? { maxJobDurationDays: editForm.value.maxJobDurationDays } : {}),
         ...(fixedRunsChanged ? { fixedRuns: editForm.value.fixedRuns } : {}),
+        ...(safetyMarginChanged ? { rawMaterialSafetyMarginPercent: editForm.value.rawMaterialSafetyMarginPercent } : {}),
       } as Partial<GroupProject>)
-      if (durationChanged || fixedRunsChanged) onPlanSettingSaved()
+      if (durationChanged || fixedRunsChanged || safetyMarginChanged) onPlanSettingSaved()
       showEditModal.value = false
       announce(t('groupIndustry.toasts.projectSaved'))
     } catch (e) {

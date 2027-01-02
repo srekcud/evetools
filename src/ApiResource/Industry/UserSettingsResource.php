@@ -63,4 +63,7 @@ class UserSettingsResource
 
     #[ApiProperty(required: true)]
     public float $maxJobDurationDays = IndustryUserSettings::DEFAULT_MAX_JOB_DURATION_DAYS;
+
+    #[ApiProperty(required: true)]
+    public int $rawMaterialSafetyMarginPercent = IndustryUserSettings::MINIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT;
 }

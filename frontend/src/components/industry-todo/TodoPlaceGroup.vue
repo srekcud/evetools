@@ -171,6 +171,10 @@ function jobSplitRowsOf(action: PlacedAction): LaunchJobSplitRow[] {
   return launchJobSplitOf(action.jobs)
 }
 
+function allCoveredBySafetyMargin(materials: SplitOverheadMaterial[]): boolean {
+  return materials.every(material => material.coveredBySafetyMargin)
+}
+
 function overheadPercentOf(material: SplitOverheadMaterial): number {
   return Math.max(SMALLEST_SHOWN_PERCENT, Math.round(material.extraQuantity / material.bomQuantity * PERCENT))
 }
@@ -332,12 +336,23 @@ onBeforeUnmount(() => {
       data-testid="todo-split-overhead"
       class="px-3 pb-1.5 pl-[7.75rem] text-xs"
     >
-      <p data-testid="todo-split-overhead-title" class="text-amber-400">{{ t('industryTodo.splitOverhead.title', { jobs: n(displayed.action.splitOverhead.jobCount), bomJobs: n(displayed.action.splitOverhead.bomJobCount) }) }}</p>
+      <p data-testid="todo-split-overhead-title" :class="allCoveredBySafetyMargin(displayed.action.splitOverhead.materials) ? 'text-slate-400' : 'text-amber-400'">{{ t('industryTodo.splitOverhead.title', { jobs: n(displayed.action.splitOverhead.jobCount), bomJobs: n(displayed.action.splitOverhead.bomJobCount) }) }}</p>
       <ul class="mt-0.5 space-y-0.5">
-        <li v-for="material in displayed.action.splitOverhead.materials" :key="material.typeId" data-testid="todo-split-overhead-material" class="break-words">
-          <span class="tabular-nums text-amber-400">+{{ n(material.extraQuantity) }}</span> <span class="text-slate-300">{{ material.typeName ?? t('industryTodo.unnamedType') }}</span> <span class="tabular-nums text-slate-500">{{ t('industryTodo.splitOverhead.percent', { percent: n(overheadPercentOf(material)) }) }}</span>
+        <li v-for="material in displayed.action.splitOverhead.materials" :key="material.typeId" data-testid="todo-split-overhead-material" class="break-words" :class="{ 'text-slate-500': material.coveredBySafetyMargin }">
+          <template v-if="material.coveredBySafetyMargin">
+            <span class="tabular-nums">+{{ n(material.extraQuantity) }}</span> {{ material.typeName ?? t('industryTodo.unnamedType') }} <span class="tabular-nums">{{ t('industryTodo.splitOverhead.percent', { percent: n(overheadPercentOf(material)) }) }}</span>
+            <span v-if="!allCoveredBySafetyMargin(displayed.action.splitOverhead.materials)" data-testid="todo-split-overhead-material-covered" class="inline-block rounded-sm border border-emerald-400/30 px-1 text-[10.5px] text-emerald-400">{{ t('industryTodo.splitOverhead.coveredByMargin') }}</span>
+          </template>
+          <template v-else>
+            <span class="tabular-nums text-amber-400">+{{ n(material.extraQuantity) }}</span> <span class="text-slate-300">{{ material.typeName ?? t('industryTodo.unnamedType') }}</span> <span class="tabular-nums text-slate-500">{{ t('industryTodo.splitOverhead.percent', { percent: n(overheadPercentOf(material)) }) }}</span>
+          </template>
         </li>
       </ul>
+      <span
+        v-if="allCoveredBySafetyMargin(displayed.action.splitOverhead.materials)"
+        data-testid="todo-split-overhead-covered"
+        class="mt-0.5 inline-block rounded-sm border border-emerald-400/30 px-1 text-[10.5px] text-emerald-400"
+      >{{ t('industryTodo.splitOverhead.coveredBySafetyMargin') }}</span>
     </div>
     <button
       v-if="projectScoped === true && displayed.splitRows.length > 0"

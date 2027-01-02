@@ -8,7 +8,11 @@ use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Validator\Exception\ValidationException;
 use App\ApiResource\Industry\UserSettingsResource;
 use App\ApiResource\Input\Industry\UpdateUserSettingsInput;
+use App\Entity\IndustryProject;
+use App\Entity\IndustryProjectBomLine;
 use App\Entity\IndustryUserSettings;
+use App\Industry\Domain\RawMaterialSafetyMargin;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 use App\Entity\Sde\MapSolarSystem;
 use App\Entity\User;
 use App\Repository\IndustryUserSettingsRepository;
@@ -21,6 +25,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
+use App\Repository\IndustryProjectRepository;
 
 #[CoversClass(UpdateUserSettingsProcessor::class)]
 #[Group('issue-200')]
@@ -36,6 +41,9 @@ final class UpdateUserSettingsProcessorTest extends TestCase
 
     private User $user;
     private IndustryUserSettings $settings;
+
+    /** @var list<IndustryProject> */
+    private array $openProjects = [];
 
     protected function setUp(): void
     {
@@ -80,6 +88,54 @@ final class UpdateUserSettingsProcessorTest extends TestCase
         self::assertSame(7.0, $this->settings->getMaxJobDurationDays());
     }
 
+    #[Group('issue-2245')]
+    public function testTheRawMaterialSafetyMarginIsStoredAndReturned(): void
+    {
+        $input = new UpdateUserSettingsInput();
+        $input->rawMaterialSafetyMarginPercent = 5;
+
+        $resource = $this->patch($input);
+
+        self::assertSame([5, 5], [$this->settings->getRawMaterialSafetyMarginPercent(), $resource->rawMaterialSafetyMarginPercent]);
+    }
+
+    #[Group('issue-2245')]
+    public function testAPatchWithoutRawMaterialSafetyMarginKeepsTheStoredOne(): void
+    {
+        $this->settings->setRawMaterialSafetyMarginPercent(7);
+        $input = new UpdateUserSettingsInput();
+        $input->exportCostPerM3 = 640.0;
+
+        $this->patch($input);
+
+        self::assertSame(7, $this->settings->getRawMaterialSafetyMarginPercent());
+    }
+
+    #[Group('issue-2245')]
+    public function testANewAccountMarginIsAppliedToTheOpenProjectsThatFollowTheAccountDefaultOnly(): void
+    {
+        $following = $this->projectWithTritanium(1_250, null);
+        $overridden = $this->projectWithTritanium(1_250, 20);
+        $this->openProjects = [$following, $overridden];
+        $input = new UpdateUserSettingsInput();
+        $input->rawMaterialSafetyMarginPercent = 10;
+
+        $this->patch($input);
+
+        self::assertSame([1_375, 1_500], [$following->getBomItems()->first()->getRequiredQuantity(), $overridden->getBomItems()->first()->getRequiredQuantity()]);
+    }
+
+    private function projectWithTritanium(int $requiredQuantity, ?int $overridePercent): IndustryProject
+    {
+        $project = new IndustryProject($this->user);
+        $project->changeProductionSettings($project->getProductionSettings()->withRawMaterialSafetyMarginPercent($overridePercent));
+        $line = (new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setIsJob(false)->setRequiredQuantity($requiredQuantity);
+        $project->addBomLine($line);
+        ProjectRawMaterialSafetyMargins::applyToLine($line, new RawMaterialSafetyMargin($overridePercent ?? 0));
+
+        return $project;
+    }
+
     public function testSettingsAbsentFromThePatchAreUnchanged(): void
     {
         $input = new UpdateUserSettingsInput();
@@ -117,6 +173,7 @@ final class UpdateUserSettingsProcessorTest extends TestCase
                 'courierHubSolarSystemName' => 'C-J6MT',
                 'jumpBridgeCostPerM3' => 0.0,
                 'maxJobDurationDays' => 2.0,
+                'rawMaterialSafetyMarginPercent' => 0,
             ],
             get_object_vars($resource),
         );
@@ -331,7 +388,7 @@ final class UpdateUserSettingsProcessorTest extends TestCase
         $input = new UpdateUserSettingsInput();
         $input->exportCostPerM3 = 700.0;
 
-        $resource = (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager))
+        $resource = (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager, $this->createStub(IndustryProjectRepository::class), new ProjectRawMaterialSafetyMargins($settingsRepository)))
             ->process($input, new Patch());
 
         self::assertSame(
@@ -365,7 +422,7 @@ final class UpdateUserSettingsProcessorTest extends TestCase
         $entityManager->expects($this->never())->method('flush');
 
         try {
-            (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager))
+            (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager, $this->createStub(IndustryProjectRepository::class), new ProjectRawMaterialSafetyMargins($settingsRepository)))
                 ->process($input, new Patch());
         } catch (ValidationException $refusal) {
             return $refusal;
@@ -406,7 +463,10 @@ final class UpdateUserSettingsProcessorTest extends TestCase
         $entityManager->expects($this->never())->method('persist');
         $entityManager->expects($this->once())->method('flush');
 
-        return (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager))
+        $projectRepository = $this->createStub(IndustryProjectRepository::class);
+        $projectRepository->method('findOpenOwnedBy')->willReturnCallback(fn (User $owner): array => $owner === $this->user ? $this->openProjects : []);
+
+        return (new UpdateUserSettingsProcessor(new AuthenticatedUser($security), $settingsRepository, $this->solarSystemRepository(), $entityManager, $projectRepository, new ProjectRawMaterialSafetyMargins($settingsRepository)))
             ->process($input, new Patch());
     }
 

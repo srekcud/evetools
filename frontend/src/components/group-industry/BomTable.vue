@@ -18,6 +18,7 @@ import UnclaimedStockBadge from './UnclaimedStockBadge.vue'
 import { itemIdsNotAtJobStation, LINE_VERIFICATION_STATUSES, MATERIAL_FILTERS, materialNeedsAction, materialsOfFilter, type MaterialFilter } from './sourcingToAct'
 import LinePurchases from './LinePurchases.vue'
 import LineReservation from './LineReservation.vue'
+import SafetyMarginBadge from './SafetyMarginBadge.vue'
 import type { BomItem, ContainerVerification, TypeStationQuantities } from '@/stores/group-industry/types'
 import { CHART_COLORS } from '@/utils/chartColors'
 import type { SkeletonColumn } from '@/utils/skeleton'
@@ -162,9 +163,12 @@ function ringStrokeColor(percent: number): string {
   <!-- Materials to Source -->
   <div id="sourcing-materials" class="mb-6 scroll-mt-16">
     <div class="flex items-center justify-between gap-3 mb-3">
-      <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">
-        {{ t('groupIndustry.bom.materialsToSource') }}
-      </h2>
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider">
+          {{ t('groupIndustry.bom.materialsToSource') }}
+        </h2>
+        <SafetyMarginBadge />
+      </div>
       <MultibuyBridgeActions :lines="multibuyLines" :show-copy="false" />
     </div>
     <div v-if="materials.length > 0" data-testid="bom-filters" class="mb-2 flex flex-wrap gap-1">
@@ -248,8 +252,13 @@ function ringStrokeColor(percent: number): string {
                 </span>
               </td>
 
-              <td class="py-2.5 px-3 text-right font-mono text-slate-300" style="font-variant-numeric: tabular-nums;">
-                {{ formatNumber(item.requiredQuantity, 0) }}
+              <td :data-testid="`bom-required-${item.id}`" class="py-2.5 px-3 text-right font-mono text-slate-300 whitespace-nowrap" style="font-variant-numeric: tabular-nums;">
+                {{ formatNumber(item.requiredQuantity - item.safetyMarginQuantity, 0) }}<span
+                  v-if="item.safetyMarginQuantity > 0"
+                  :data-testid="`bom-safety-margin-${item.id}`"
+                  class="ml-1.5 text-xs font-sans text-cyan-400"
+                  :title="t('groupIndustry.safetyMargin.lineTitle', { required: formatNumber(item.requiredQuantity - item.safetyMarginQuantity, 0), total: formatNumber(item.requiredQuantity, 0) })"
+                >{{ t('groupIndustry.safetyMargin.line', { quantity: formatNumber(item.safetyMarginQuantity, 0) }) }}</span>
               </td>
 
               <td data-testid="fulfilled-quantity" class="py-2.5 px-3 text-right font-mono whitespace-nowrap" :class="fulfillmentTextClass(item.fulfillmentPercent)" style="font-variant-numeric: tabular-nums;">

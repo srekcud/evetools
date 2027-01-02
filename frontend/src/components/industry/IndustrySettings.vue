@@ -6,6 +6,7 @@ import BlacklistConfig from '@/components/industry/BlacklistConfig.vue'
 import StructureConfig from '@/components/industry/StructureConfig.vue'
 import SkillsConfig from '@/components/industry/SkillsConfig.vue'
 import FeesConfig from '@/components/industry/FeesConfig.vue'
+import { boundedSafetyMarginPercent, MAXIMUM_SAFETY_MARGIN_PERCENT, MINIMUM_SAFETY_MARGIN_PERCENT } from '@/utils/rawMaterialSafetyMargin'
 
 export type IndustryConfigSection = 'fees' | 'skills' | 'structures' | 'blacklist'
 
@@ -23,6 +24,7 @@ const CONFIG_SECTIONS: { id: IndustryConfigSection, labelKey: string }[] = [
 const { t } = useI18n()
 const structuresStore = useStructuresStore()
 const maxJobDurationFieldId = useId()
+const safetyMarginFieldId = useId()
 const expandedSection = defineModel<IndustryConfigSection | null>('expandedSection', { default: DEFAULT_EXPANDED_SECTION })
 
 function toggleSection(section: IndustryConfigSection): void {
@@ -36,7 +38,22 @@ const shownMaxJobDuration = computed(() => {
   return Number.isInteger(days * 10) ? days.toFixed(1) : String(days)
 })
 
+const safetyMarginFailed = ref(false)
+const shownSafetyMargin = computed(() => String(structuresStore.userSettings?.rawMaterialSafetyMarginPercent ?? ''))
+
 onMounted(() => structuresStore.fetchUserSettings())
+
+async function onSafetyMarginChange(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const percent = boundedSafetyMarginPercent(input.value) ?? MINIMUM_SAFETY_MARGIN_PERCENT
+  safetyMarginFailed.value = false
+  try {
+    await structuresStore.updateUserSettings({ rawMaterialSafetyMarginPercent: percent })
+  } catch {
+    safetyMarginFailed.value = true
+  }
+  input.value = shownSafetyMargin.value
+}
 
 async function onMaxJobDurationChange(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement
@@ -69,6 +86,26 @@ async function onMaxJobDurationChange(event: Event): Promise<void> {
         <p class="text-xs text-slate-500">{{ t('industry.config.maxJobDurationHint') }}</p>
       </div>
       <p v-if="maxJobDurationFailed" role="alert" class="mt-1.5 text-xs text-red-400">{{ t('industry.config.maxJobDurationError') }}</p>
+    </div>
+
+    <div class="px-6 py-4 border-b border-slate-800">
+      <label :for="safetyMarginFieldId" class="block text-xs text-slate-500 mb-1.5">{{ t('industry.config.safetyMargin') }}</label>
+      <div class="flex items-center gap-3">
+        <input
+          :id="safetyMarginFieldId"
+          data-testid="settings-safety-margin"
+          :value="shownSafetyMargin"
+          :disabled="!structuresStore.userSettings"
+          @change="onSafetyMarginChange"
+          type="number"
+          :min="MINIMUM_SAFETY_MARGIN_PERCENT"
+          :max="MAXIMUM_SAFETY_MARGIN_PERCENT"
+          step="1"
+          class="w-32 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:border-cyan-500"
+        />
+        <p class="text-xs text-slate-500">{{ t('industry.config.safetyMarginHint') }}</p>
+      </div>
+      <p v-if="safetyMarginFailed" role="alert" data-testid="settings-safety-margin-error" class="mt-1.5 text-xs text-red-400">{{ t('industry.config.safetyMarginError') }}</p>
     </div>
 
     <div class="divide-y divide-slate-800">

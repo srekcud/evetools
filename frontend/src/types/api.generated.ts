@@ -11578,6 +11578,7 @@ export type components = {
             /** @default 0 */
             contributionsCount: number;
             createdAt: string;
+            effectiveRawMaterialSafetyMarginPercent: number | null;
             /** @default false */
             excludesInvention: boolean;
             /** @default false */
@@ -11616,6 +11617,7 @@ export type components = {
             /** @default true */
             private: boolean;
             producerCharacterIds: number[] | null;
+            rawMaterialSafetyMarginPercent: number | null;
             salesTaxPercent: number | null;
             sellStructureId: number | null;
             sellStructureName: string | null;
@@ -11665,6 +11667,7 @@ export type components = {
             /** @default true */
             private: boolean;
             producerCharacterIds?: number[] | null;
+            rawMaterialSafetyMarginPercent?: number | null;
             salesTaxPercent?: number | null;
             sellStructureId?: number | null;
             /** Format: uuid */
@@ -11685,6 +11688,7 @@ export type components = {
             /** @default 0 */
             contributionsCount: number;
             createdAt: string;
+            effectiveRawMaterialSafetyMarginPercent: number | null;
             /** @default false */
             excludesInvention: boolean;
             /** @default false */
@@ -11723,6 +11727,7 @@ export type components = {
             /** @default true */
             private: boolean;
             producerCharacterIds: number[] | null;
+            rawMaterialSafetyMarginPercent: number | null;
             salesTaxPercent: number | null;
             sellStructureId: number | null;
             sellStructureName: string | null;
@@ -11758,6 +11763,7 @@ export type components = {
             notes?: string | null;
             private?: boolean | null;
             producerCharacterIds?: number[] | null;
+            rawMaterialSafetyMarginPercent?: number | null;
             salesTaxPercent?: number | null;
             sellStructureId?: number | null;
             /** @enum {string|null} */
@@ -12673,6 +12679,8 @@ export type components = {
             jumpBridgeCostPerM3: number;
             /** @default 2 */
             maxJobDurationDays: number;
+            /** @default 0 */
+            rawMaterialSafetyMarginPercent: number;
         };
         /** @description Industry user settings (favorite systems) */
         "IndustryUserSettings.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -12689,6 +12697,8 @@ export type components = {
             jumpBridgeCostPerM3: number;
             /** @default 2 */
             maxJobDurationDays: number;
+            /** @default 0 */
+            rawMaterialSafetyMarginPercent: number;
         };
         /** @description Industry user settings (favorite systems) */
         "IndustryUserSettings.UpdateUserSettingsInput.jsonMergePatch": {
@@ -12698,6 +12708,7 @@ export type components = {
             favoriteReactionSystemId?: number | null;
             jumpBridgeCostPerM3?: number | null;
             maxJobDurationDays?: number | null;
+            rawMaterialSafetyMarginPercent?: number | null;
         };
         /** @description Team, lifecycle phases, profit and engaged capital of each industry project of the connected pilot */
         IndustryWorkshopProject: {
@@ -15987,6 +15998,7 @@ export type components = {
                 jobCount: number;
                 materials: {
                     bomQuantity: number;
+                    coveredBySafetyMargin: boolean;
                     extraQuantity: number;
                     typeId: number;
                     typeName: string | null;
@@ -16033,6 +16045,7 @@ export type components = {
                 jobCount: number;
                 materials: {
                     bomQuantity: number;
+                    coveredBySafetyMargin: boolean;
                     extraQuantity: number;
                     typeId: number;
                     typeName: string | null;
@@ -17502,6 +17515,8 @@ export type components = {
             /** @default 0 */
             reservedQuantity: number;
             runs: number | null;
+            /** @default 0 */
+            safetyMarginQuantity: number;
             teLevel: number | null;
             typeId: number;
             typeName: string;
@@ -17623,6 +17638,8 @@ export type components = {
             /** @default 0 */
             reservedQuantity: number;
             runs: number | null;
+            /** @default 0 */
+            safetyMarginQuantity: number;
             teLevel: number | null;
             typeId: number;
             typeName: string;

@@ -40,6 +40,7 @@ final readonly class CreateProjectData
         public ?array $producerCharacterIds = null,
         public ?float $maxJobDurationDays = null,
         public bool $fixedRuns = false,
+        public ?int $rawMaterialSafetyMarginPercent = null,
     ) {
     }
 }

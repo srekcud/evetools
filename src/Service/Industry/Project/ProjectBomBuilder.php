@@ -69,6 +69,7 @@ class ProjectBomBuilder
         private readonly BlueprintCatalog $blueprintCatalog,
         private readonly ProjectInventorSkills $inventorSkills,
         private readonly BomReconciliation $bomReconciliation,
+        private readonly ProjectRawMaterialSafetyMargins $safetyMargins,
     ) {
     }
 
@@ -116,6 +117,7 @@ class ProjectBomBuilder
             : [];
 
         $plannedLines = [];
+        $safetyMargin = $this->safetyMargins->effectiveOf($project);
 
         foreach ($materialAggregation as $typeId => $matData) {
             $bomItem = new IndustryProjectBomLine();
@@ -124,6 +126,7 @@ class ProjectBomBuilder
             $bomItem->setRequiredQuantity($matData['quantity']);
             $bomItem->setIsJob(false);
             $bomItem->setEstimatedPrice($prices[$typeId] ?? null);
+            ProjectRawMaterialSafetyMargins::applyToLine($bomItem, $safetyMargin);
             $plannedLines[] = $bomItem;
         }
 
@@ -195,7 +198,7 @@ class ProjectBomBuilder
             $project->dropBomLine($existingLines[$existingId]);
         }
         foreach ($plan->releases as $existingId) {
-            $existingLines[$existingId]->setRequiredQuantity(0);
+            $existingLines[$existingId]->releaseRequirement();
         }
     }
 
@@ -282,7 +285,7 @@ class ProjectBomBuilder
     private function updateLineInPlace(IndustryProjectBomLine $line, IndustryProjectBomLine $plannedLine, array $runningStructureIds): void
     {
         $line->setTypeName($plannedLine->getTypeName());
-        $line->setRequiredQuantity($plannedLine->getRequiredQuantity());
+        $line->takeRequirementFrom($plannedLine);
 
         if ($line->isJob()) {
             $line->setRuns($plannedLine->getRuns());

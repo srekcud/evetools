@@ -37,12 +37,14 @@ final class ProjectProductionSettings
         private ?float $maxJobDurationDays,
         #[ORM\Column(type: 'boolean', options: ['default' => false])]
         private bool $fixedRuns,
+        #[ORM\Column(type: 'integer', nullable: true)]
+        private ?int $rawMaterialSafetyMarginPercent,
     ) {
     }
 
     public static function defaults(): self
     {
-        return new self(null, false, IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING, false, null, [], [], null, null, false);
+        return new self(null, false, IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING, false, null, [], [], null, null, false, null);
     }
 
     /**
@@ -146,6 +148,23 @@ final class ProjectProductionSettings
         $changed->maxJobDurationDays = $maxJobDurationDays;
 
         return $changed;
+    }
+
+    public function withRawMaterialSafetyMarginPercent(?int $percent): self
+    {
+        if (null !== $percent) {
+            IndustryUserSettings::guardRawMaterialSafetyMarginPercent($percent);
+        }
+
+        $changed = clone $this;
+        $changed->rawMaterialSafetyMarginPercent = $percent;
+
+        return $changed;
+    }
+
+    public function getRawMaterialSafetyMarginPercent(): ?int
+    {
+        return $this->rawMaterialSafetyMarginPercent;
     }
 
     public function withFixedRuns(bool $fixedRuns): self

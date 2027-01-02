@@ -58455,6 +58455,8 @@
                     "producerCharacterIds",
                     "minimumOutsideSaving",
                     "maxJobDurationDays",
+                    "rawMaterialSafetyMarginPercent",
+                    "effectiveRawMaterialSafetyMarginPercent",
                     "fixedRuns",
                     "notes",
                     "sellStructureId",
@@ -58576,6 +58578,18 @@
                     "maxJobDurationDays": {
                         "type": [
                             "number",
+                            "null"
+                        ]
+                    },
+                    "rawMaterialSafetyMarginPercent": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "effectiveRawMaterialSafetyMarginPercent": {
+                        "type": [
+                            "integer",
                             "null"
                         ]
                     },
@@ -58883,6 +58897,14 @@
                             "null"
                         ]
                     },
+                    "rawMaterialSafetyMarginPercent": {
+                        "minimum": 0,
+                        "maximum": 50,
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
                     "fixedRuns": {
                         "default": false,
                         "type": "boolean"
@@ -59093,6 +59115,14 @@
                             "number",
                             "null"
                         ]
+                    },
+                    "rawMaterialSafetyMarginPercent": {
+                        "minimum": 0,
+                        "maximum": 50,
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -59120,6 +59150,8 @@
                             "producerCharacterIds",
                             "minimumOutsideSaving",
                             "maxJobDurationDays",
+                            "rawMaterialSafetyMarginPercent",
+                            "effectiveRawMaterialSafetyMarginPercent",
                             "fixedRuns",
                             "notes",
                             "sellStructureId",
@@ -59241,6 +59273,18 @@
                             "maxJobDurationDays": {
                                 "type": [
                                     "number",
+                                    "null"
+                                ]
+                            },
+                            "rawMaterialSafetyMarginPercent": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "effectiveRawMaterialSafetyMarginPercent": {
+                                "type": [
+                                    "integer",
                                     "null"
                                 ]
                             },
@@ -63315,7 +63359,8 @@
                     "courierHubSolarSystemId",
                     "courierHubSolarSystemName",
                     "jumpBridgeCostPerM3",
-                    "maxJobDurationDays"
+                    "maxJobDurationDays",
+                    "rawMaterialSafetyMarginPercent"
                 ],
                 "properties": {
                     "favoriteManufacturingSystemId": {
@@ -63363,6 +63408,10 @@
                     "maxJobDurationDays": {
                         "default": 2,
                         "type": "number"
+                    },
+                    "rawMaterialSafetyMarginPercent": {
+                        "default": 0,
+                        "type": "integer"
                     }
                 }
             },
@@ -63412,6 +63461,14 @@
                             "number",
                             "null"
                         ]
+                    },
+                    "rawMaterialSafetyMarginPercent": {
+                        "minimum": 0,
+                        "maximum": 50,
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     }
                 }
             },
@@ -63431,7 +63488,8 @@
                             "courierHubSolarSystemId",
                             "courierHubSolarSystemName",
                             "jumpBridgeCostPerM3",
-                            "maxJobDurationDays"
+                            "maxJobDurationDays",
+                            "rawMaterialSafetyMarginPercent"
                         ],
                         "properties": {
                             "favoriteManufacturingSystemId": {
@@ -63479,6 +63537,10 @@
                             "maxJobDurationDays": {
                                 "default": 2,
                                 "type": "number"
+                            },
+                            "rawMaterialSafetyMarginPercent": {
+                                "default": 0,
+                                "type": "integer"
                             }
                         }
                     }
@@ -76427,7 +76489,8 @@
                                         "typeId",
                                         "typeName",
                                         "extraQuantity",
-                                        "bomQuantity"
+                                        "bomQuantity",
+                                        "coveredBySafetyMargin"
                                     ],
                                     "properties": {
                                         "typeId": {
@@ -76444,6 +76507,9 @@
                                         },
                                         "bomQuantity": {
                                             "type": "integer"
+                                        },
+                                        "coveredBySafetyMargin": {
+                                            "type": "boolean"
                                         }
                                     }
                                 }
@@ -76669,7 +76735,8 @@
                                                 "typeId",
                                                 "typeName",
                                                 "extraQuantity",
-                                                "bomQuantity"
+                                                "bomQuantity",
+                                                "coveredBySafetyMargin"
                                             ],
                                             "properties": {
                                                 "typeId": {
@@ -76686,6 +76753,9 @@
                                                 },
                                                 "bomQuantity": {
                                                     "type": "integer"
+                                                },
+                                                "coveredBySafetyMargin": {
+                                                    "type": "boolean"
                                                 }
                                             }
                                         }
@@ -81373,6 +81443,7 @@
                     "requiredQuantity",
                     "fulfilledQuantity",
                     "remainingQuantity",
+                    "safetyMarginQuantity",
                     "fulfillmentPercent",
                     "containerQuantity",
                     "containerStockState",
@@ -81420,6 +81491,10 @@
                         "type": "integer"
                     },
                     "remainingQuantity": {
+                        "type": "integer"
+                    },
+                    "safetyMarginQuantity": {
+                        "default": 0,
                         "type": "integer"
                     },
                     "fulfillmentPercent": {
@@ -81987,6 +82062,7 @@
                             "requiredQuantity",
                             "fulfilledQuantity",
                             "remainingQuantity",
+                            "safetyMarginQuantity",
                             "fulfillmentPercent",
                             "containerQuantity",
                             "containerStockState",
@@ -82034,6 +82110,10 @@
                                 "type": "integer"
                             },
                             "remainingQuantity": {
+                                "type": "integer"
+                            },
+                            "safetyMarginQuantity": {
+                                "default": 0,
                                 "type": "integer"
                             },
                             "fulfillmentPercent": {
