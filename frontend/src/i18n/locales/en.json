@@ -7929,7 +7929,9 @@
       "soundOff": "sound alerts off",
       "mute": "Mute",
       "muted": "Muted",
-      "muteTitle": "Mute the alert sound until this session ends"
+      "muteTitle": "Mute the alert sound until this session ends",
+      "test": "Test",
+      "testTitle": "Play the alert sound at the chosen volume"
     }
   },
   "piCompanion": {
@@ -8687,6 +8689,9 @@
       "title": "Alerts",
       "sound": "Sound",
       "soundHint": "A hostile reported near one of my characters.",
+      "volume": "Volume",
+      "volumeHint": "Loudness of the alert sound, saved with the other alert settings.",
+      "testSound": "Test sound",
       "soundThreshold": "Sound threshold in jumps",
       "notification": "Browser notification",
       "notificationHint": "A hostile reported near one of my characters, while the Intel module is open.",

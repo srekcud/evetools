@@ -7929,7 +7929,9 @@
       "soundOff": "alertes sonores désactivées",
       "mute": "Muet",
       "muted": "Muet activé",
-      "muteTitle": "Couper le son des alertes jusqu'à la fin de cette session"
+      "muteTitle": "Couper le son des alertes jusqu'à la fin de cette session",
+      "test": "Test",
+      "testTitle": "Jouer le son d'alerte au volume choisi"
     }
   },
   "piCompanion": {
@@ -8687,6 +8689,9 @@
       "title": "Alertes",
       "sound": "Son",
       "soundHint": "Hostile signalé près d'un de mes personnages.",
+      "volume": "Volume",
+      "volumeHint": "Volume du son d'alerte, enregistré avec les autres réglages d'alerte.",
+      "testSound": "Tester le son",
       "soundThreshold": "Seuil du son en sauts",
       "notification": "Notification du navigateur",
       "notificationHint": "Hostile signalé près d'un de mes personnages, tant que le module Intel est ouvert.",
