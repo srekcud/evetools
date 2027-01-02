@@ -3,6 +3,86 @@
 ================================================================================
 
 --------------------------------------------------------------------------------
+Version 0.42 (2027-01-02)
+--------------------------------------------------------------------------------
+
+### A lire avant tout
+- Nouvelle autorisation demandee a la connexion : les fits sauvegardes en
+  jeu. Reconnectez vos personnages pour les importer dans une doctrine
+- Pertes des doctrines : un personnage connecte avant l'autorisation des
+  killmails doit se reconnecter pour que ses pertes soient lues
+
+### Intel
+- Carte dessinee a partir des positions schematiques de CCP : systemes
+  mieux espaces, noms lisibles
+- Itineraire : kills et sauts de la derniere heure par systeme, gate camps
+  detectes, et choix de l'itineraire (plus court, plus sur, sans high sec)
+- Fiche pilote : age, statut de securite, corporations recentes, profil de
+  combat par heure, indices de hotdrop et de cyno ; elle s'ouvre en
+  panneau dans le compagnon
+- Local : collez la liste des membres pour evaluer tout le groupe, avec
+  les marqueurs cyno, interdicteur et gate camp a la demande
+- Rapports : noms de vaisseaux en plusieurs mots et abreviations courantes
+  reconnus, chaque vaisseau relie a son pilote
+- Vaisseaux suivis dans le temps : flotte des 15 dernieres minutes sous le
+  nom du systeme, carte "Vaisseaux suivis" et trajet trace sur la carte
+- Alertes d'hostiles envoyees en push Web et sur Discord, au seuil choisi
+  dans les reglages de notification
+- Compagnon : bandeau de menace epingle sous l'en-tete, couleur selon
+  l'age du rapport, alerte visible dans le cadre et le titre de fenetre,
+  barre compacte, taille Compacte reduite a menace, carte et rapports,
+  pied de page avec l'etat des sources
+- Menace : sauts comptes depuis votre personnage le plus proche (nomme sur
+  le bandeau), menace inconnue quand rien n'est lu, un rapport "clear"
+  retire les hostiles precedents du systeme
+- Vrai son d'alerte a la place du bip presque inaudible
+
+### Industrie
+- Nouvel onglet Doctrines : collez des fits EFT ou importez vos fits
+  sauvegardes en jeu, et voyez quels pilotes peuvent les piloter
+- Doctrines : tableau de corporation (partage des competences sur
+  option), pertes de coques de vos personnages qui relevent les cibles
+  de Stockpile
+- Stockpile : import d'un fit EFT, d'une liste multibuy ou d'une doctrine
+  multipliee ; production en cours et ordres de vente comptes, sources
+  choisies
+- Marge de securite reglable sur les matieres premieres d'un projet
+- Lancement reparti sur des slots libres : les matieres en plus sont
+  annoncees
+- Les originaux possedes sont toujours copies : le plan prevoit les copies
+- La station d'un type de travail se change meme apres le lancement des
+  jobs ("Modifier les stations" sur tout projet ouvert)
+- Planification : les jobs en cours gardent leurs slots
+- Achat ou fabrication : option pour compter le prix des heures de slot
+- Quoi produire : vos ordres de vente et la production prevue reduisent
+  la quantite proposee, avec la raison affichee
+- Historique journalier des indices de cout et alerte sur une hausse de
+  plus de 50 % dans les systemes de vos structures de production
+- Stock personnel : choix des stations qui comptent
+- Conteneurs : les noms deja utilises par le projet sont proposes, et le
+  conteneur est repere a la synchro des assets de corporation
+- Comptes a rebours d'un jour ou plus affiches en jours plus heures
+  (4j 09:44:34)
+- Vue d'ensemble des projets et page projet plus rapides
+
+### Structures
+- Onglet Structures du minage : structures de la corporation avec leurs
+  jours de carburant, alertes a 7, 3, 1 et 0 jour
+- Tableau des timers de renfort partage par la corporation : rempli
+  depuis les notifications du jeu ou a la main, rappel une heure avant
+  la sortie
+
+### Notifications
+- Notifications de structure du jeu relayees : attaque, renfort,
+  carburant bas, ancrage
+
+### Minage
+- Profil de retraitement : les champs inconnus sont bien enregistres
+
+### Assets
+- Assets personnels plus rapides a lire
+
+--------------------------------------------------------------------------------
 Version 0.41.1 (2026-12-31)
 --------------------------------------------------------------------------------
 
