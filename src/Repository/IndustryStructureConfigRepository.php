@@ -14,7 +14,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class IndustryStructureConfigRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(ManagerRegistry $registry, private readonly ReadMemory $memory)
     {
         parent::__construct($registry, IndustryStructureConfig::class);
     }
@@ -23,6 +23,14 @@ class IndustryStructureConfigRepository extends ServiceEntityRepository
      * @return IndustryStructureConfig[]
      */
     public function findByUser(User $user): array
+    {
+        return $this->memory->remember(self::class, $user->getId()?->toRfc4122() ?? spl_object_id($user), fn (): array => $this->readByUser($user));
+    }
+
+    /**
+     * @return IndustryStructureConfig[]
+     */
+    private function readByUser(User $user): array
     {
         return $this->createQueryBuilder('s')
             ->where('s.user = :user')
