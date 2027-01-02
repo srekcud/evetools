@@ -14,7 +14,6 @@ use App\Constant\EveConstants;
 use App\Entity\IndustryUserSettings;
 use App\State\Processor\Industry\UpdateUserSettingsProcessor;
 use App\State\Provider\Industry\UserSettingsProvider;
-use App\Industry\Domain\RawMaterialSafetyMargin;
 
 #[ApiResource(
     shortName: 'IndustryUserSettings',
@@ -66,5 +65,5 @@ class UserSettingsResource
     public float $maxJobDurationDays = IndustryUserSettings::DEFAULT_MAX_JOB_DURATION_DAYS;
 
     #[ApiProperty(required: true)]
-    public int $rawMaterialSafetyMarginPercent = RawMaterialSafetyMargin::MINIMUM_PERCENT;
+    public int $rawMaterialSafetyMarginPercent = IndustryUserSettings::MINIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT;
 }

@@ -28,7 +28,7 @@ use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use App\Industry\Domain\RawMaterialSafetyMargin;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 /**
  * @implements ProcessorInterface<CreateProjectInput, IndustryProjectResource>
@@ -50,6 +50,7 @@ class CreateProjectProcessor implements ProcessorInterface
         private readonly ProjectSellStructures $sellStructures,
         private readonly PastedEfficiencyInventionDecryptor $pastedEfficiencyDecryptor,
         private readonly ReadScopeMemory $memory,
+        private readonly ProjectRawMaterialSafetyMargins $safetyMargins,
     ) {
     }
 
@@ -108,7 +109,7 @@ class CreateProjectProcessor implements ProcessorInterface
                 template: $template,
                 excludesInvention: $excludesInvention,
                 maxJobDurationDays: $data->maxJobDurationDays,
-                rawMaterialSafetyMargin: null === $data->rawMaterialSafetyMarginPercent ? null : new RawMaterialSafetyMargin($data->rawMaterialSafetyMarginPercent),
+                rawMaterialSafetyMarginPercent: $data->rawMaterialSafetyMarginPercent,
                 fixedRuns: $data->fixedRuns,
                 producerCharacterIds: null === $data->producerCharacterIds ? null : ProjectProducerCharacters::chooseAmongTheCharactersOf($user, $data->producerCharacterIds),
                 sellStructure: null === $data->sellStructureId ? $this->sellStructures->defaultFor($user) : $this->sellStructures->choose($user, $data->sellStructureId),
@@ -126,7 +127,7 @@ class CreateProjectProcessor implements ProcessorInterface
             'role' => ParticipantRole::Owner,
         ]);
 
-        return $this->mapper->projectToResource($project, $ownerMembership);
+        return $this->mapper->projectToResource($project, $ownerMembership, effectiveRawMaterialSafetyMarginPercent: $this->safetyMargins->effectivePercentOf($project));
     }
 
     private function resolveVisibleTemplate(User $user, ?string $templateId): ?IndustryProjectTemplate

@@ -6,7 +6,6 @@ namespace App\Service\Industry\Project;
 
 use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectTemplate;
-use App\Industry\Domain\RawMaterialSafetyMargin;
 
 /**
  * Data transfer object for creating a Group Industry project.
@@ -41,7 +40,7 @@ final readonly class CreateProjectData
         public ?array $producerCharacterIds = null,
         public ?float $maxJobDurationDays = null,
         public bool $fixedRuns = false,
-        public ?RawMaterialSafetyMargin $rawMaterialSafetyMargin = null,
+        public ?int $rawMaterialSafetyMarginPercent = null,
     ) {
     }
 }

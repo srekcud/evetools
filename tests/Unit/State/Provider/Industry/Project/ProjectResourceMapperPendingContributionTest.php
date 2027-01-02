@@ -17,8 +17,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
-use App\Repository\IndustryUserSettingsRepository;
-use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(ProjectResourceMapper::class)]
 #[Group('issue-329')]
@@ -32,7 +30,7 @@ final class ProjectResourceMapperPendingContributionTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->mapper = new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class)));
+        $this->mapper = new ProjectResourceMapper();
         $this->project = (new IndustryProject(new User()))->rename('Sabre batch');
         (new \ReflectionProperty(IndustryProject::class, 'id'))->setValue($this->project, Uuid::v4());
         $this->ownerMembership = $this->membership(ParticipantRole::Owner, ParticipantStatus::Accepted);

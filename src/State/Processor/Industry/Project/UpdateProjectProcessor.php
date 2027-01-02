@@ -35,7 +35,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Uid\Uuid;
 use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
-use App\Industry\Domain\RawMaterialSafetyMargin;
 
 /**
  * @implements ProcessorInterface<UpdateProjectInput, IndustryProjectResource>
@@ -193,7 +192,7 @@ class UpdateProjectProcessor implements ProcessorInterface
             'user' => $user,
         ]);
 
-        return $this->mapper->projectToResource($project, $membership);
+        return $this->mapper->projectToResource($project, $membership, effectiveRawMaterialSafetyMarginPercent: $this->safetyMargins->effectivePercentOf($project));
     }
 
     private function changeTheSellStructure(User $user, IndustryProject $project, UpdateProjectInput $data): void
@@ -257,8 +256,7 @@ class UpdateProjectProcessor implements ProcessorInterface
             throw new BadRequestHttpException('The raw material safety margin of a completed project cannot be changed');
         }
 
-        $percent = $data->getRawMaterialSafetyMarginPercent();
-        $project->changeProductionSettings($project->getProductionSettings()->withRawMaterialSafetyMargin(null === $percent ? null : new RawMaterialSafetyMargin($percent)));
+        $project->changeProductionSettings($project->getProductionSettings()->withRawMaterialSafetyMarginPercent($data->getRawMaterialSafetyMarginPercent()));
         $this->safetyMargins->applyTo($project);
     }
 

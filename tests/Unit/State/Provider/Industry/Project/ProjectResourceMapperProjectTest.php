@@ -23,8 +23,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
-use App\Repository\IndustryUserSettingsRepository;
-use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(ProjectResourceMapper::class)]
 #[Group('issue-156')]
@@ -42,7 +40,7 @@ final class ProjectResourceMapperProjectTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->mapper = new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class)));
+        $this->mapper = new ProjectResourceMapper();
 
         $owner = new User();
         $this->project = (new IndustryProject($owner))->addProduct((new IndustryProjectProduct())->setTypeId(587)->setTypeName('Sabre')->setRuns(1))->rename('Sabre batch');

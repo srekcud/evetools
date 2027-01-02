@@ -16,8 +16,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
-use App\Repository\IndustryUserSettingsRepository;
-use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(ProjectResourceMapper::class)]
 #[Group('issue-510')]
@@ -30,7 +28,7 @@ final class ProjectResourceMapperDuplicateContributionTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->mapper = new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class)));
+        $this->mapper = new ProjectResourceMapper();
         $this->project = new IndustryProject(new User());
         $this->project->enrolOwner();
         $this->ownerParticipant = $this->project->getMembers()->first();

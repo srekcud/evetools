@@ -17,8 +17,6 @@ use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Uid\Uuid;
-use App\Repository\IndustryUserSettingsRepository;
-use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(ProjectParticipantCollectionProvider::class)]
 #[CoversClass(ProjectContributionCollectionProvider::class)]
@@ -48,13 +46,13 @@ class MemberAndContributionListAccessTest extends TestCase
             $memberRepository,
             $contributionRepository,
             $accessChecker,
-            new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))));
+            new ProjectResourceMapper());
         $this->contributionListProvider = new ProjectContributionCollectionProvider(
             new AuthenticatedUser($this->security),
             $this->sabreBatchProjectRepository(),
             $contributionRepository,
             $accessChecker,
-            new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))));
+            new ProjectResourceMapper());
     }
 
     #[DataProvider('acceptedMemberAccessMatrix')]

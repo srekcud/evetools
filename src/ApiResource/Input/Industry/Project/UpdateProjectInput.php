@@ -7,7 +7,6 @@ namespace App\ApiResource\Input\Industry\Project;
 use App\Entity\IndustryUserSettings;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
-use App\Industry\Domain\RawMaterialSafetyMargin;
 
 class UpdateProjectInput
 {
@@ -90,7 +89,7 @@ class UpdateProjectInput
 
     private bool $maxJobDurationDaysSent = false;
 
-    #[Assert\Range(min: RawMaterialSafetyMargin::MINIMUM_PERCENT, max: RawMaterialSafetyMargin::MAXIMUM_PERCENT)]
+    #[Assert\Range(min: IndustryUserSettings::MINIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT, max: IndustryUserSettings::MAXIMUM_RAW_MATERIAL_SAFETY_MARGIN_PERCENT)]
     private ?int $rawMaterialSafetyMarginPercent = null;
 
     private bool $rawMaterialSafetyMarginPercentSent = false;

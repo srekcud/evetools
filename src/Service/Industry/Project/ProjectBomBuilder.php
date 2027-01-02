@@ -126,7 +126,7 @@ class ProjectBomBuilder
             $bomItem->setRequiredQuantity($matData['quantity']);
             $bomItem->setIsJob(false);
             $bomItem->setEstimatedPrice($prices[$typeId] ?? null);
-            $bomItem->applyRawMaterialSafetyMargin($safetyMargin);
+            ProjectRawMaterialSafetyMargins::applyToLine($bomItem, $safetyMargin);
             $plannedLines[] = $bomItem;
         }
 

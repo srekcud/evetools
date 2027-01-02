@@ -17,8 +17,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
-use App\Repository\IndustryUserSettingsRepository;
-use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(ProjectResourceMapper::class)]
 #[Group('issue-1092')]
@@ -30,7 +28,7 @@ final class ProjectResourceMapperWalletProofTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->mapper = new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class)));
+        $this->mapper = new ProjectResourceMapper();
         $this->project = new IndustryProject(new User());
         $this->project->enrolOwner();
         $this->line = (new IndustryProjectBomLine())->setTypeId(34)->setTypeName('Tritanium')->setRequiredQuantity(1_000)->setIsJob(false);

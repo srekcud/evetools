@@ -21,8 +21,6 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
-use App\Repository\IndustryUserSettingsRepository;
-use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(ProjectResourceMapper::class)]
 class ProjectResourceMapperTest extends TestCase
@@ -31,7 +29,7 @@ class ProjectResourceMapperTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->mapper = new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class)));
+        $this->mapper = new ProjectResourceMapper();
     }
 
     // ===========================================

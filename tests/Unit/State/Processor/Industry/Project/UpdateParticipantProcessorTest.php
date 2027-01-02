@@ -31,8 +31,6 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
 use Symfony\Component\Uid\Uuid;
-use App\Repository\IndustryUserSettingsRepository;
-use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(UpdateParticipantProcessor::class)]
 class UpdateParticipantProcessorTest extends TestCase
@@ -103,7 +101,7 @@ class UpdateParticipantProcessorTest extends TestCase
             $memberRepository,
             $this->entityManager,
             new ProjectAccessChecker($memberRepository),
-            new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))),
+            new ProjectResourceMapper(),
             new MercurePublisherService($hub, new NullLogger()),
             new JoinRequestNotifier($dispatcher),
             $lineReservations);

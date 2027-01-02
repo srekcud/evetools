@@ -4,83 +4,72 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Entity;
 
-use App\Entity\IndustryProject;
 use App\Entity\IndustryProjectBomLine;
-use App\Entity\User;
-use App\Industry\Domain\RawMaterialSafetyMargin;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(IndustryProjectBomLine::class)]
-#[CoversClass(IndustryProject::class)]
 #[Group('issue-2245')]
 final class IndustryProjectBomLineSafetyMarginTest extends TestCase
 {
     public function testTheMarginIsAddedToTheRequiredQuantityOfARawMaterial(): void
     {
-        $line = $this->rawMaterial(27)->applyRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10));
+        $line = $this->rawMaterial(27)->changeSafetyMarginQuantity(3);
 
-        self::assertSame([30, 3], [$line->getRequiredQuantity(), $line->getSafetyMarginQuantity()]);
+        self::assertSame([30, 3, 27], [$line->getRequiredQuantity(), $line->getSafetyMarginQuantity(), $line->getExactRequiredQuantity()]);
     }
 
-    public function testAChangedMarginStartsFromTheExactQuantity(): void
+    public function testAChangedMarginReplacesThePreviousOne(): void
     {
-        $line = $this->rawMaterial(27)
-            ->applyRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10))
-            ->applyRawMaterialSafetyMargin(new RawMaterialSafetyMargin(20));
+        $line = $this->rawMaterial(27)->changeSafetyMarginQuantity(3)->changeSafetyMarginQuantity(6);
 
         self::assertSame([33, 6], [$line->getRequiredQuantity(), $line->getSafetyMarginQuantity()]);
     }
 
     public function testAMarginBackToZeroRestoresTheExactQuantity(): void
     {
-        $line = $this->rawMaterial(27)
-            ->applyRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10))
-            ->applyRawMaterialSafetyMargin(RawMaterialSafetyMargin::none());
+        $line = $this->rawMaterial(27)->changeSafetyMarginQuantity(3)->changeSafetyMarginQuantity(0);
 
         self::assertSame([27, 0], [$line->getRequiredQuantity(), $line->getSafetyMarginQuantity()]);
     }
 
     public function testTheMarginIsToSourceALineCoveredAtTheExactQuantityGoesBackToSource(): void
     {
-        $line = $this->rawMaterial(27)->setFulfilledQuantity(27)->applyRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10));
+        $line = $this->rawMaterial(27)->setFulfilledQuantity(27)->changeSafetyMarginQuantity(3);
 
         self::assertSame([false, 3], [$line->isFulfilled(), $line->getRemainingQuantity()]);
     }
 
-    public function testAJobLineKeepsItsExactQuantity(): void
+    public function testAJobLineRefusesAMargin(): void
     {
-        $line = (new IndustryProjectBomLine())->setIsJob(true)->setActivityType('manufacturing')->setRuns(27)->setRequiredQuantity(27)
-            ->applyRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10));
+        $line = (new IndustryProjectBomLine())->setIsJob(true)->setActivityType('manufacturing')->setRuns(27)->setRequiredQuantity(27);
 
-        self::assertSame([27, 0], [$line->getRequiredQuantity(), $line->getSafetyMarginQuantity()]);
+        $this->expectException(\LogicException::class);
+
+        $line->changeSafetyMarginQuantity(3);
+    }
+
+    public function testANegativeMarginIsRefused(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->rawMaterial(27)->changeSafetyMarginQuantity(-1);
     }
 
     public function testAReleasedLineDropsItsMarginWithItsRequirement(): void
     {
-        $line = $this->rawMaterial(27)->applyRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10))->releaseRequirement();
+        $line = $this->rawMaterial(27)->changeSafetyMarginQuantity(3)->releaseRequirement();
 
         self::assertSame([0, 0], [$line->getRequiredQuantity(), $line->getSafetyMarginQuantity()]);
     }
 
     public function testAnUpdatedLineTakesTheRequirementAndTheMarginOfThePlannedLine(): void
     {
-        $planned = $this->rawMaterial(40)->applyRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10));
-        $line = $this->rawMaterial(27)->applyRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10))->takeRequirementFrom($planned);
+        $planned = $this->rawMaterial(40)->changeSafetyMarginQuantity(4);
+        $line = $this->rawMaterial(27)->changeSafetyMarginQuantity(3)->takeRequirementFrom($planned);
 
         self::assertSame([44, 4], [$line->getRequiredQuantity(), $line->getSafetyMarginQuantity()]);
-    }
-
-    public function testTheProjectAppliesTheMarginToEachRawMaterialOnly(): void
-    {
-        $project = new IndustryProject(new User());
-        $project->addBomLine($this->rawMaterial(1_250));
-        $project->addBomLine((new IndustryProjectBomLine())->setTypeId(2)->setTypeName('Job')->setIsJob(true)->setActivityType('manufacturing')->setRuns(5)->setRequiredQuantity(5));
-
-        $project->applyRawMaterialSafetyMargin(new RawMaterialSafetyMargin(10));
-
-        self::assertSame([1_375, 5], array_map(static fn (IndustryProjectBomLine $line): int => $line->getRequiredQuantity(), $project->getBomItems()->toArray()));
     }
 
     private function rawMaterial(int $requiredQuantity): IndustryProjectBomLine
