@@ -1,6 +1,7 @@
 import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useIntelAlertSettings } from '@/composables/useIntelAlertSettings'
+import { useIntelShipTracking } from '@/composables/useIntelShipTracking'
 import { useNow } from '@/composables/useNow'
 import { approachSystemNames, bridgeCountsFromOrigin, distancesFromOrigin } from '@/intel/jumpDistances'
 import { latestReportBySystem } from '@/intel/latestReports'
@@ -24,6 +25,7 @@ export function useIntelCompanionView() {
   const { reports } = storeToRefs(useIntelReportsStore())
   const { alertSettings } = useIntelAlertSettings()
   const now = useNow()
+  const shipTracking = useIntelShipTracking(reports, now)
   const focusedSolarSystemId = ref<number | null>(null)
 
   const activeCharacter = computed<OwnCharacter | null>(
@@ -118,6 +120,7 @@ export function useIntelCompanionView() {
     clearedThreat,
     recentReports,
     ownCharacterNamesBySystem,
+    ...shipTracking,
     focusOn,
     recenter,
   }

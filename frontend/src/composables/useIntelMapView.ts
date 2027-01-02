@@ -1,6 +1,7 @@
 import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useIntelAlertSettings } from '@/composables/useIntelAlertSettings'
+import { useIntelShipTracking } from '@/composables/useIntelShipTracking'
 import { useNow } from '@/composables/useNow'
 import { distancesFromOrigin } from '@/intel/jumpDistances'
 import { latestReportBySystem } from '@/intel/latestReports'
@@ -14,6 +15,7 @@ export function useIntelMapView() {
   const { ownCharacters, originSystem, range, currentMap, stats } = storeToRefs(intelStore)
   const { alertSettings } = useIntelAlertSettings()
   const now = useNow()
+  const shipTracking = useIntelShipTracking(reports, now)
 
   const showBridges = ref(true)
   const showOwnCharacters = ref(true)
@@ -31,6 +33,7 @@ export function useIntelMapView() {
   const threat = computed(() => nearestThreat(reports.value, jumpsBySolarSystemId.value, now.value))
   const selectedSystem = computed(() => systems.value.find(system => system.solarSystemId === selectedSystemId.value) ?? null)
   const selectedReports = computed(() => reports.value.filter(report => report.system.id === selectedSystemId.value))
+  const selectedFleet = computed(() => (selectedSystemId.value === null ? [] : (shipTracking.fleetBySystem.value.get(selectedSystemId.value) ?? [])))
 
   const ownCharacterNamesBySystem = computed(() => {
     const names = new Map<number, string[]>()
@@ -95,6 +98,8 @@ export function useIntelMapView() {
     threat,
     selectedSystem,
     selectedReports,
+    selectedFleet,
+    ...shipTracking,
     ownCharacterNamesBySystem,
     threatJumpsByCharacter,
     selectedSystemId,
