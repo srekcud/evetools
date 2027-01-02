@@ -582,7 +582,7 @@ class CachedAssetRepository extends ServiceEntityRepository
         $ownedAssets = self::OWNED_ASSETS_SELECT_SQL;
 
         return <<<SQL
-            WITH RECURSIVE owned_assets AS ({$ownedAssets}),
+            WITH RECURSIVE owned_assets AS NOT MATERIALIZED ({$ownedAssets}),
             asset_safety_items (item_id, depth) AS (
                 SELECT item_id, 0
                 FROM owned_assets
