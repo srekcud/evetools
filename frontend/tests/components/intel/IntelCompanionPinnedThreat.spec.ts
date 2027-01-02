@@ -136,11 +136,11 @@ describe('intel companion pinned threat', () => {
     charactersErrorRef.value = 'boom'
     const wrapper = companion('compact', 'Window notice')
     const banner = wrapper.findComponent(IntelCompanionThreat).element
-    const notice = wrapper.findAll('p[role="status"]').find(node => node.text() === 'Window notice')
+    const notice = wrapper.findAll('p[role="status"]').filter(node => node.text() === 'Window notice')
     const characterError = wrapper.get('p[role="alert"]')
 
-    expect(notice).toBeDefined()
-    expect(banner.compareDocumentPosition(notice!.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(notice).toHaveLength(1)
+    expect(banner.compareDocumentPosition(notice[0].element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(banner.compareDocumentPosition(characterError.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
