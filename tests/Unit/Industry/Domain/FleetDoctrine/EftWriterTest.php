@@ -106,6 +106,17 @@ final class EftWriterTest extends TestCase
         );
     }
 
+    public function testTwoUnchargedItemsOfTheSameSlotAreBothWrittenAndTheChargeGoesToTheFirst(): void
+    {
+        $eft = EftWriter::write('Rifter', 'Fit A', [
+            $this->item('HiSlot0', '200mm AutoCannon I'),
+            $this->item('HiSlot0', 'Type #999999'),
+            $this->item('HiSlot0', 'EMP S', isCharge: true),
+        ]);
+
+        self::assertSame("[Rifter, Fit A]\n200mm AutoCannon I, EMP S\nType #999999", $eft);
+    }
+
     public function testTheTextIsReadBackByTheEftReaderWithTheHullTheNameAndTheLines(): void
     {
         $eft = EftWriter::write('Rifter', 'Fit A, v2', [
