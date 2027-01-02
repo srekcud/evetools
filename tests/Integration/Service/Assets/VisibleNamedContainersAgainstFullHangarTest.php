@@ -87,6 +87,34 @@ final class VisibleNamedContainersAgainstFullHangarTest extends IntegrationTestC
         );
     }
 
+    #[Group('issue-2041')]
+    public function testReadByItemIdsReturnsTheSameAssetsAsTheNamedReadAndNothingHiddenOrForeign(): void
+    {
+        $this->storeHangarOfTwoStations();
+        $this->allowDivisions([2, 3]);
+        $asked = array_map($this->itemIdOf(...), ['proj-a', 'proj-b', 'proj-in-box', 'proj-hidden', 'proj-foreign']);
+
+        $byItemIds = $this->finder->findVisibleContainersByItemIds(self::CORPORATION_ID, $asked, $this->owner);
+        $named = $this->finder->findVisibleNamedContainers(self::CORPORATION_ID, [self::PROJECT_CONTAINER_NAME], $this->owner);
+
+        self::assertEqualsCanonicalizing($this->itemIdsOf($named), $this->itemIdsOf($byItemIds));
+        self::assertCount(count(array_unique($this->itemIdsOf($byItemIds))), $byItemIds);
+    }
+
+    #[Group('issue-2041')]
+    public function testReadByItemIdsStopsAtTheSameNestingLimitAsTheFullHangarRead(): void
+    {
+        $this->office(self::OFFICE_A, self::STATION_A);
+        $this->allowDivisions([2]);
+        $fiveLevels = $this->chainFromHangar('five-levels', 4, self::PROJECT_CONTAINER_NAME, 'five');
+        $this->chainFromHangar('six-levels', 5, 'Deep', 'six');
+        $this->em->flush();
+
+        $found = $this->finder->findVisibleContainersByItemIds(self::CORPORATION_ID, [$this->itemIdOf('five-levels-proj'), $this->itemIdOf('six-levels-proj')], $this->owner);
+
+        self::assertEqualsCanonicalizing($fiveLevels, $this->itemIdsOf($found));
+    }
+
     public function testContainerStockAddsTheContainersOfBothStationsAndTheOneInsideTheHangarBox(): void
     {
         $this->storeHangarOfTwoStations();

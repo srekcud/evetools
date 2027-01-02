@@ -25,6 +25,7 @@ final class EveConstants
     public const OFFICE_LOCATION_FLAG = 'OfficeFolder';
     public const ASSET_SAFETY_LOCATION_FLAG = 'AssetSafety';
     public const CHARACTER_ORDERS_SCOPE = 'esi-markets.read_character_orders.v1';
+    public const CHARACTER_FITTINGS_SCOPE = 'esi-fittings.read_fittings.v1';
     public const CHARACTER_NOTIFICATIONS_SCOPE = 'esi-characters.read_notifications.v1';
     public const UI_WAYPOINT_SCOPE = 'esi-ui.write_waypoint.v1';
     public const CELESTIAL_CATEGORY_ID = 2;
@@ -33,6 +34,7 @@ final class EveConstants
     public const STARBASE_CATEGORY_ID = 23;
     public const STRUCTURE_CATEGORY_ID = 65;
     public const DRONE_CATEGORY_ID = 18;
+    public const CHARGE_CATEGORY_ID = 8;
     public const FIGHTER_CATEGORY_ID = 87;
     public const CARGO_CONTAINER_GROUP_ID = 12;
     public const SECURE_CARGO_CONTAINER_GROUP_ID = 340;

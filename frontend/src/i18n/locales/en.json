@@ -2486,6 +2486,23 @@
         "restockFailed": "The stockpile targets could not be raised.",
         "restocked": "Stockpile targets raised:",
         "restockedLine": "{name}: +{added}, target {target}"
+      },
+      "gameFits": {
+        "title": "Fits saved in game",
+        "subtitle": "Reads the fits your characters saved in the game client. Tick the ones to use: their EFT text is added to the paste area.",
+        "noFits": "No fit saved in game for this character.",
+        "status": {
+          "missing_token": "No authorisation is stored for this character: reconnect it to read its saved fits.",
+          "authentication_required": "The authorisation of this character expired or was revoked: reconnect it to read its saved fits.",
+          "missing_scope": "This character did not grant the saved fits scope: reconnect it to read its saved fits.",
+          "esi_rate_limited": "ESI is limiting requests: the saved fits of this character could not be read, try again later.",
+          "esi_unavailable": "ESI did not answer for this character: its saved fits could not be read, which does not mean it has none.",
+          "esi_error": "ESI refused to answer for this character: its saved fits could not be read.",
+          "sync_failed": "The saved fits of this character could not be read."
+        },
+        "itemCount": "{count} item | {count} items",
+        "checkLabel": "Use the fit {name}",
+        "use": "Use the ticked fits"
       }
     },
     "blueprints": {

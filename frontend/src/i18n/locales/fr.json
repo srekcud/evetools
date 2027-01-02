@@ -2486,6 +2486,23 @@
         "restockFailed": "Les cibles du Stockpile n'ont pas pu être relevées.",
         "restocked": "Cibles du Stockpile relevées :",
         "restockedLine": "{name} : +{added}, cible {target}"
+      },
+      "gameFits": {
+        "title": "Fits sauvegardés en jeu",
+        "subtitle": "Lit les fits que vos personnages ont sauvegardés dans le client du jeu. Cochez ceux à utiliser : leur texte EFT est ajouté à la zone de collage.",
+        "noFits": "Aucun fit sauvegardé en jeu pour ce personnage.",
+        "status": {
+          "missing_token": "Aucune autorisation n'est stockée pour ce personnage : reconnectez-le pour lire ses fits sauvegardés.",
+          "authentication_required": "L'autorisation de ce personnage a expiré ou a été révoquée : reconnectez-le pour lire ses fits sauvegardés.",
+          "missing_scope": "Ce personnage n'a pas accordé le scope des fits sauvegardés : reconnectez-le pour lire ses fits sauvegardés.",
+          "esi_rate_limited": "L'ESI limite les requêtes : les fits sauvegardés de ce personnage n'ont pas pu être lus, réessayez plus tard.",
+          "esi_unavailable": "L'ESI n'a pas répondu pour ce personnage : ses fits sauvegardés n'ont pas pu être lus, ce qui ne veut pas dire qu'il n'en a aucun.",
+          "esi_error": "L'ESI a refusé de répondre pour ce personnage : ses fits sauvegardés n'ont pas pu être lus.",
+          "sync_failed": "Les fits sauvegardés de ce personnage n'ont pas pu être lus."
+        },
+        "itemCount": "{count} objet | {count} objets",
+        "checkLabel": "Utiliser le fit {name}",
+        "use": "Utiliser les fits cochés"
       }
     },
     "blueprints": {
