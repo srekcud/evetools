@@ -2771,6 +2771,27 @@
         "mergeWithExisting": "Merge with Existing",
         "estTotalCost": "Est. total cost"
       },
+      "itemsImport": {
+        "title": "Import Targets from a Fit or a List",
+        "hint": "Each item becomes a Final Products target, times the multiplier. Modules count one per line, a loaded charge counts one per module.",
+        "source": "Source",
+        "sources": {
+          "eft": "EFT fit",
+          "multibuy": "Multibuy list",
+          "doctrine": "Saved doctrine"
+        },
+        "text": {
+          "eft": "EFT fit (several fits can be pasted)",
+          "multibuy": "Items (one per line, e.g. Tritanium x1000)"
+        },
+        "doctrine": "Doctrine",
+        "selectDoctrine": "Select a doctrine...",
+        "noDoctrine": "You have no saved doctrine yet.",
+        "multiplier": "Multiplier",
+        "itemCount": "{count} items",
+        "empty": "Paste a fit or a list, then calculate the targets.",
+        "unresolved": "Not recognised, left out:"
+      },
       "shoppingList": {
         "title": "Shopping List",
         "itemsBelowTarget": "{count} items below target",

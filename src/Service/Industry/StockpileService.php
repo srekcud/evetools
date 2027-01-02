@@ -19,13 +19,17 @@ use App\Repository\Sde\IndustryActivityProductRepository;
 use App\Service\Industry\Stock\AssetsReadState;
 use App\Service\Industry\Stock\IncomingStock;
 use App\Service\Industry\Stock\PersonalStockReader;
+use App\Service\Industry\Stockpile\ItemsToStock;
+use App\Service\Industry\Stockpile\ItemsToStockReader;
 use App\Service\JitaMarketService;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 class StockpileService
 {
     use PlansStockpileImports;
 
+    private const string FINAL_PRODUCT_STAGE = 'final_product';
     private const int FULL_PERMILLE = 1000;
     private const float PERMILLE_PER_PERCENT = 10.0;
     private const float LOW_TARGET_PERCENT = 25.0;
@@ -58,8 +62,24 @@ class StockpileService
      */
     public function previewImport(User $user, int $typeId, int $runs, int $me): array
     {
-        $stockpileTargets = $this->stockpileTargetsOf($user, $typeId, $runs, $me);
+        return $this->previewOfTargets($this->stockpileTargetsOf($user, $typeId, $runs, $me));
+    }
 
+    /**
+     * @return array{stages: array<string, list<array{typeId: int, typeName: string, quantity: int, unitPrice: float|null, priceSource: array{market: string, side: string, method: string, coveragePercent: ?float}|null}>>, totalItems: int, estimatedCost: float|null, missingPriceTypeIds: list<int>, priceSources: array{estimatedCost: array{market: string, side: string, method: string, coveragePercent: ?float}|null}}
+     */
+    public function previewItems(ItemsToStock $itemsToStock): array
+    {
+        return $this->previewOfTargets($this->finalProductTargetsOf($itemsToStock));
+    }
+
+    /**
+     * @param array<int, array{typeName: string, quantity: int, stage: string}> $stockpileTargets
+     *
+     * @return array{stages: array<string, list<array{typeId: int, typeName: string, quantity: int, unitPrice: float|null, priceSource: array{market: string, side: string, method: string, coveragePercent: ?float}|null}>>, totalItems: int, estimatedCost: float|null, missingPriceTypeIds: list<int>, priceSources: array{estimatedCost: array{market: string, side: string, method: string, coveragePercent: ?float}|null}}
+     */
+    private function previewOfTargets(array $stockpileTargets): array
+    {
         $quotes = WeightedSellQuotes::read($this->jitaMarketService, $this->quoteRequestsOfTargets($stockpileTargets));
 
         $stages = [
@@ -140,6 +160,48 @@ class StockpileService
             $target->setStage($item['stage']);
             $target->setSourceProductTypeId($typeId);
             $this->entityManager->persist($target);
+        }
+
+        $this->entityManager->flush();
+    }
+
+    /**
+     * @param string $mode 'replace' or 'merge'
+     *
+     * @throws UnprocessableEntityHttpException
+     */
+    public function importItems(User $user, ItemsToStock $itemsToStock, string $mode): void
+    {
+        if ($itemsToStock->items === []) {
+            throw new UnprocessableEntityHttpException('No item of the list could be read.');
+        }
+
+        if ($mode === 'replace') {
+            $this->targetRepository->deleteAllForUser($user);
+            $this->importRepository->deleteAllForUser($user);
+            $this->entityManager->flush();
+        }
+
+        foreach ($itemsToStock->items as $item) {
+            $existing = $mode === 'merge' ? $this->targetRepository->findByUserAndTypeId($user, $item['typeId']) : null;
+            if ($existing !== null) {
+                $quantity = $existing->getTargetQuantity() + $item['quantity'];
+                if ($quantity > ItemsToStockReader::MAXIMUM_TARGET_QUANTITY) {
+                    throw new UnprocessableEntityHttpException(\sprintf('%s would have a target above %d.', $item['typeName'], ItemsToStockReader::MAXIMUM_TARGET_QUANTITY));
+                }
+                $existing->setTargetQuantity($quantity);
+                $existing->setUpdatedAt(new \DateTimeImmutable());
+                continue;
+            }
+
+            $this->entityManager->persist(
+                (new IndustryStockpileTarget())
+                    ->setUser($user)
+                    ->setTypeId($item['typeId'])
+                    ->setTypeName($item['typeName'])
+                    ->setTargetQuantity($item['quantity'])
+                    ->setStage(self::FINAL_PRODUCT_STAGE),
+            );
         }
 
         $this->entityManager->flush();
@@ -453,6 +515,19 @@ class StockpileService
             'importsWithoutPlan' => array_values($importsWithoutPlan),
             'failedProducts' => $reduction['failedProducts'],
         ];
+    }
+
+    /**
+     * @return array<int, array{typeName: string, quantity: int, stage: string}>
+     */
+    private function finalProductTargetsOf(ItemsToStock $itemsToStock): array
+    {
+        $targets = [];
+        foreach ($itemsToStock->items as $item) {
+            $targets[$item['typeId']] = ['typeName' => $item['typeName'], 'quantity' => $item['quantity'], 'stage' => self::FINAL_PRODUCT_STAGE];
+        }
+
+        return $targets;
     }
 
     /**

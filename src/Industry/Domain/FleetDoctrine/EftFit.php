@@ -16,4 +16,19 @@ final readonly class EftFit
         public array $lines,
     ) {
     }
+
+    /**
+     * @return list<array{name: string, quantity: int}>
+     */
+    public function stockNeeds(): array
+    {
+        $needs = [['name' => $this->hullName, 'quantity' => 1]];
+        foreach ($this->lines as $line) {
+            if ($line->quantity > 0) {
+                $needs[] = ['name' => $line->name, 'quantity' => $line->quantity];
+            }
+        }
+
+        return $needs;
+    }
 }
