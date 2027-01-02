@@ -33,7 +33,7 @@ class CharacterFittingsService
         $endpoint = '/characters/' . $character->getEveCharacterId() . '/fittings/';
 
         $fittings = [];
-        foreach ($this->esiClient->get($endpoint, $token) as $row) {
+        foreach ($this->esiClient->getWithCache($endpoint, $token) as $row) {
             if (!\is_array($row)) {
                 throw $this->incompleteRow('row', $endpoint);
             }

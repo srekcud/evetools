@@ -117,6 +117,14 @@ final class EftWriterTest extends TestCase
         self::assertSame("[Rifter, Fit A]\n200mm AutoCannon I, EMP S\nType #999999", $eft);
     }
 
+    public function testLineBreaksOfTheFitNameCannotStartASecondFit(): void
+    {
+        $eft = EftWriter::write('Rifter', "Brawl\n[Rifter, Other]\r\n  v2 ", [$this->item('LoSlot0', 'Damage Control II')]);
+
+        self::assertSame("[Rifter, Brawl [Rifter, Other] v2]\nDamage Control II", $eft);
+        self::assertCount(1, EftReader::read($eft));
+    }
+
     public function testTheTextIsReadBackByTheEftReaderWithTheHullTheNameAndTheLines(): void
     {
         $eft = EftWriter::write('Rifter', 'Fit A, v2', [
