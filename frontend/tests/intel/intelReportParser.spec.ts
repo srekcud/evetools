@@ -1,5 +1,7 @@
 import { parseIntelText } from '@/intel/intelReportParser'
-import { K7_MDS, MJ_5F9, TEST_SHIPS, TEST_SYSTEMS, ZERO_P_F3K } from './chatLogFixtures'
+import { createShipLookup, K7_MDS, MJ_5F9, TEST_SHIPS, TEST_SYSTEMS, ZERO_P_F3K } from './chatLogFixtures'
+
+const MULTI_WORD_SHIPS = createShipLookup(['Stratios', 'Stratios Emergency Responder', 'Loki'])
 
 describe('intel report parser', () => {
   it('reads system, named pilots, known ships and the extra hostile count from a report', () => {
@@ -30,6 +32,61 @@ describe('intel report parser', () => {
       pilots: [],
       ships: [],
     })
+  })
+
+  it('recognises a ship whose name has several words without reading its words as pilots', () => {
+    const text = 'K7-MDS Vex Arden Stratios Emergency Responder'
+
+    expect(parseIntelText(text, TEST_SYSTEMS, MULTI_WORD_SHIPS)).toEqual({
+      system: K7_MDS,
+      status: 'hostile',
+      hostileCount: 1,
+      pilots: ['Vex Arden'],
+      ships: ['Stratios Emergency Responder'],
+      text,
+    })
+  })
+
+  it('matches multi-word ship names case-insensitively and keeps the words as written', () => {
+    expect(parseIntelText('K7-MDS STRATIOS emergency RESPONDER', TEST_SYSTEMS, MULTI_WORD_SHIPS)).toMatchObject({
+      pilots: [],
+      ships: ['STRATIOS emergency RESPONDER'],
+    })
+  })
+
+  it('prefers the longest ship name when a single-word ship name starts a longer one', () => {
+    expect(parseIntelText('K7-MDS Stratios Emergency Responder', TEST_SYSTEMS, MULTI_WORD_SHIPS)).toMatchObject({
+      pilots: [],
+      ships: ['Stratios Emergency Responder'],
+    })
+  })
+
+  it('still reads the single-word ship alone when the following words do not complete a longer ship', () => {
+    expect(parseIntelText('K7-MDS Stratios Vex Arden', TEST_SYSTEMS, MULTI_WORD_SHIPS)).toMatchObject({
+      hostileCount: 1,
+      pilots: ['Vex Arden'],
+      ships: ['Stratios'],
+    })
+  })
+
+  it('does not join words across a comma into a multi-word ship name', () => {
+    expect(parseIntelText('K7-MDS Stratios, Emergency Responder', TEST_SYSTEMS, MULTI_WORD_SHIPS)).toMatchObject({
+      ships: ['Stratios'],
+      pilots: ['Emergency Responder'],
+    })
+  })
+
+  it('does not let a multi-word ship swallow the system word', () => {
+    expect(parseIntelText('Stratios K7-MDS Emergency Responder', TEST_SYSTEMS, MULTI_WORD_SHIPS)).toMatchObject({
+      system: K7_MDS,
+      ships: ['Stratios'],
+    })
+  })
+
+  it('reports each distinct multi-word ship once', () => {
+    expect(
+      parseIntelText('K7-MDS Stratios Emergency Responder stratios emergency responder loki', TEST_SYSTEMS, MULTI_WORD_SHIPS),
+    ).toMatchObject({ ships: ['Stratios Emergency Responder', 'loki'] })
   })
 
   it('never returns a pilot name longer than the pilot resolution limit', () => {
