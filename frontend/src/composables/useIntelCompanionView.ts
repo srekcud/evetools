@@ -2,7 +2,7 @@ import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useIntelAlertSettings } from '@/composables/useIntelAlertSettings'
 import { useNow } from '@/composables/useNow'
-import { approachSystemNames, distancesFromOrigin } from '@/intel/jumpDistances'
+import { approachSystemNames, bridgeCountsFromOrigin, distancesFromOrigin } from '@/intel/jumpDistances'
 import { latestReportBySystem } from '@/intel/latestReports'
 import { latestClearedThreat, nearestThreatFromCharacters, type CharacterThreatOrigin } from '@/intel/threats'
 import { useIntelCompanionStore } from '@/stores/intelCompanion'
@@ -41,6 +41,7 @@ export function useIntelCompanionView() {
   const focusedSystemName = computed(() => displayedSystems.value.find(system => system.solarSystemId === focusedSolarSystemId.value)?.solarSystemName ?? null)
 
   const jumpsBySolarSystemId = computed(() => new Map((characterMap.value === null ? [] : characterMap.value.systems).map(system => [system.solarSystemId, system.jumps])))
+  const bridgeCountsBySolarSystemId = computed(() => (characterMap.value === null || characterSolarSystemId.value === null ? new Map<number, number>() : bridgeCountsFromOrigin(characterMap.value, characterSolarSystemId.value)))
   const latestBySystem = computed(() => latestReportBySystem(reports.value))
   const locatedCharacterSystemIds = computed(() => [...new Set(ownCharacters.value.flatMap(character => (character.solarSystemId === null ? [] : [character.solarSystemId])))])
   const threatOrigins = computed<CharacterThreatOrigin[]>(() => {
@@ -111,6 +112,7 @@ export function useIntelCompanionView() {
     focusedSolarSystemId,
     focusedSystemName,
     jumpsBySolarSystemId,
+    bridgeCountsBySolarSystemId,
     latestBySystem,
     threat,
     clearedThreat,

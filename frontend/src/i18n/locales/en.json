@@ -7920,7 +7920,9 @@
       "recenter": "My system"
     },
     "reports": {
-      "focus": "Center the map on {system}"
+      "focus": "Center the map on {system}",
+      "openPilot": "Open the card of the most dangerous pilot reported in {system}",
+      "bridges": "{count} bridge | {count} bridges"
     },
     "bridges": {
       "title": "Bridges within {count} jumps",

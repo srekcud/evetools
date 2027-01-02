@@ -7920,7 +7920,9 @@
       "recenter": "Mon système"
     },
     "reports": {
-      "focus": "Centrer la carte sur {system}"
+      "focus": "Centrer la carte sur {system}",
+      "openPilot": "Ouvrir la fiche du pilote le plus dangereux signalé à {system}",
+      "bridges": "{count} pont | {count} ponts"
     },
     "bridges": {
       "title": "Ponts à moins de {count} sauts",

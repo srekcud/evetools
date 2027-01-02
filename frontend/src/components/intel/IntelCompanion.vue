@@ -46,7 +46,8 @@ const noAvoided: number[] = []
 const isBar = computed(() => props.size === 'bar')
 const isDetail = computed(() => props.size === 'detail')
 const threatSolarSystemId = computed(() => (view.threat.value === null ? null : view.threat.value.report.system.id))
-const pilots = useIntelCompanionPilots(view.threat, view.now)
+const shownReports = computed(() => (isBar.value ? [] : view.recentReports.value))
+const pilots = useIntelCompanionPilots(view.threat, view.now, shownReports)
 const pilotPanelOpen = computed(() => pilots.selectedRow.value !== null)
 useRestoredScroll(scrollRegion, pilotPanelOpen)
 const detail = useIntelCompanionDetail({
@@ -172,13 +173,24 @@ async function routeTo(solarSystemId: number, solarSystemName: string): Promise<
           </div>
           <IntelCompanionBridges v-if="isDetail" :bridges="detail.bridgesWithinRange.value" :error="detail.bridgesError.value" :range-jumps="companion.rangeJumps" @route="routeTo" />
           <IntelCompanionPilots
+            v-if="isDetail"
             :rows="pilots.rows.value"
             :dangers="pilots.dangers.value"
             :retry-after-seconds="pilots.retryAfterSeconds.value"
             :selected-id="pilots.selectedCharacterId.value"
             @select="pilots.select"
           />
-          <IntelCompanionReports :reports="view.recentReports.value" :jumps-by-solar-system-id="view.jumpsBySolarSystemId.value" :focused-solar-system-id="view.focusedSolarSystemId.value" :now-ms="view.now.value" @focus="view.focusOn" />
+          <IntelCompanionReports
+            :reports="view.recentReports.value"
+            :jumps-by-solar-system-id="view.jumpsBySolarSystemId.value"
+            :bridge-counts-by-solar-system-id="view.bridgeCountsBySolarSystemId.value"
+            :focused-solar-system-id="view.focusedSolarSystemId.value"
+            :now-ms="view.now.value"
+            :danger-of="pilots.dangerOfReport"
+            :retry-after-seconds="pilots.retryAfterSeconds.value"
+            @focus="view.focusOn"
+            @select-pilot="pilots.select"
+          />
           <IntelCompanionCharacters v-if="isDetail" :distances="detail.characterDistances.value" :has-threat="view.threat.value !== null" :error="detail.routeError.value" />
         </div>
       </div>

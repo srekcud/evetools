@@ -5,6 +5,8 @@ import { createI18n } from 'vue-i18n'
 import IntelCompanion from '@/components/intel/IntelCompanion.vue'
 import IntelCompanionBar from '@/components/intel/IntelCompanionBar.vue'
 import IntelCompanionHeader from '@/components/intel/IntelCompanionHeader.vue'
+import IntelCompanionPilots from '@/components/intel/IntelCompanionPilots.vue'
+import IntelCompanionReports from '@/components/intel/IntelCompanionReports.vue'
 import IntelCompanionThreat from '@/components/intel/IntelCompanionThreat.vue'
 import en from '@/i18n/locales/en.json'
 import fr from '@/i18n/locales/fr.json'
@@ -16,6 +18,7 @@ import { MINUTE_MS, NOW_MS, reportOf } from '../../intel/intelFixtures'
 const threatRef = ref<NearestThreat | null>(null)
 const topDangerRef = ref<PilotSummary | null>(null)
 const charactersErrorRef = ref<string | null>(null)
+const selectPilot = vi.fn()
 
 vi.mock('@/composables/useIntelCompanionView', () => ({
   useIntelCompanionView: () => ({
@@ -33,6 +36,7 @@ vi.mock('@/composables/useIntelCompanionView', () => ({
     focusedSolarSystemId: ref(null),
     focusedSystemName: ref(null),
     jumpsBySolarSystemId: ref(new Map()),
+    bridgeCountsBySolarSystemId: ref(new Map()),
     latestBySystem: ref(new Map()),
     threat: threatRef,
     clearedThreat: ref(null),
@@ -54,8 +58,9 @@ vi.mock('@/composables/useIntelCompanionPilots', () => ({
     selectedSummary: ref(null),
     selectedCard: ref(null),
     position: ref(null),
+    dangerOfReport: () => null,
     cardError: ref(null),
-    select: () => undefined,
+    select: selectPilot,
     selectNext: () => undefined,
     closeCard: () => undefined,
   }),
@@ -115,6 +120,7 @@ describe('intel companion pinned threat', () => {
     threatRef.value = { report: reportOf(K7_MDS, 2 * MINUTE_MS), jumps: 2, characterName: null }
     topDangerRef.value = HIGH_DANGER
     charactersErrorRef.value = null
+    selectPilot.mockClear()
   })
 
   it.each(['compact', 'detail'] as const)('pins the threat banner outside the scrolling region in %s', size => {
@@ -174,5 +180,35 @@ describe('intel companion pinned threat', () => {
     const banner = threatBannerOf(HIGH_DANGER).get('[data-testid="intel-companion-threat"]')
 
     expect(banner.find('[data-testid="intel-companion-route"]').exists()).toBe(true)
+  })
+})
+
+describe('intel companion compact content', () => {
+  beforeEach(() => {
+    threatRef.value = { report: reportOf(K7_MDS, 2 * MINUTE_MS), jumps: 2, characterName: null }
+    selectPilot.mockClear()
+  })
+
+  it('keeps the list of reported hostiles out of the compact size', () => {
+    expect(companion('compact').findComponent(IntelCompanionPilots).exists()).toBe(false)
+  })
+
+  it('keeps the list of reported hostiles in the detail size', () => {
+    expect(companion('detail').findComponent(IntelCompanionPilots).exists()).toBe(true)
+  })
+
+  it.each(['compact', 'detail'] as const)('shows the reports and the map in %s', size => {
+    const wrapper = companion(size)
+
+    expect(wrapper.findComponent(IntelCompanionReports).exists()).toBe(true)
+    expect(wrapper.find('[data-testid="intel-companion-map"]').exists()).toBe(true)
+  })
+
+  it('opens the pilot card with the report when a report score is clicked', () => {
+    const report = reportOf(K7_MDS, MINUTE_MS, { pilots: ['Aria Voss'] })
+
+    companion('compact').findComponent(IntelCompanionReports).vm.$emit('select-pilot', 9001, report)
+
+    expect(selectPilot).toHaveBeenCalledWith(9001, report)
   })
 })
