@@ -8,6 +8,34 @@ export function isFreshHostile(report: ChannelReport, nowMs: number): boolean {
   return report.status === 'hostile' && nowMs - report.at < THREAT_MAX_AGE_MS
 }
 
+function isFreshClear(report: ChannelReport, nowMs: number): boolean {
+  return report.status === 'clear' && nowMs - report.at < THREAT_MAX_AGE_MS
+}
+
+function latestClearAtBySystem(reports: ChannelReport[], nowMs: number): Map<number, number> {
+  const latest = new Map<number, number>()
+  for (const report of reports) {
+    if (isFreshClear(report, nowMs) && report.at > (latest.get(report.system.id) ?? Number.NEGATIVE_INFINITY)) {
+      latest.set(report.system.id, report.at)
+    }
+  }
+  return latest
+}
+
+export function activeHostiles(reports: ChannelReport[], nowMs: number): ChannelReport[] {
+  const clearAt = latestClearAtBySystem(reports, nowMs)
+  return reports.filter(report => isFreshHostile(report, nowMs) && report.at >= (clearAt.get(report.system.id) ?? Number.NEGATIVE_INFINITY))
+}
+
+export function latestClearedThreat(reports: ChannelReport[], nowMs: number): ChannelReport | null {
+  const clearAt = latestClearAtBySystem(reports, nowMs)
+  const clearedIds = new Set(
+    reports.filter(report => isFreshHostile(report, nowMs) && report.at < (clearAt.get(report.system.id) ?? Number.NEGATIVE_INFINITY)).map(report => report.system.id),
+  )
+  const clears = reports.filter(report => isFreshClear(report, nowMs) && clearedIds.has(report.system.id) && report.at === clearAt.get(report.system.id))
+  return clears.length === 0 ? null : clears.reduce((latest, report) => (report.at > latest.at ? report : latest))
+}
+
 function mostRecentFirst(left: ChannelReport, right: ChannelReport): number {
   return right.at - left.at
 }
@@ -17,7 +45,7 @@ export function nearestThreat(
   jumpsBySolarSystemId: ReadonlyMap<number, number>,
   nowMs: number,
 ): NearestThreat | null {
-  const candidates = reports.filter(report => isFreshHostile(report, nowMs)).sort(mostRecentFirst)
+  const candidates = activeHostiles(reports, nowMs).sort(mostRecentFirst)
   const located: { report: ChannelReport; jumps: number }[] = []
   for (const report of candidates) {
     const jumps = jumpsBySolarSystemId.get(report.system.id)
@@ -33,10 +61,8 @@ export function nearestThreat(
 
 export function systemsToAvoid(reports: ChannelReport[], nowMs: number, manuallyAvoidedIds: readonly number[]): number[] {
   const ids = new Set<number>(manuallyAvoidedIds)
-  for (const report of reports) {
-    if (isFreshHostile(report, nowMs)) {
-      ids.add(report.system.id)
-    }
+  for (const report of activeHostiles(reports, nowMs)) {
+    ids.add(report.system.id)
   }
   return [...ids]
 }

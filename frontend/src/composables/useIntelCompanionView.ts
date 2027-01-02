@@ -2,7 +2,7 @@ import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useNow } from '@/composables/useNow'
 import { latestReportBySystem } from '@/intel/latestReports'
-import { nearestThreat } from '@/intel/threats'
+import { latestClearedThreat, nearestThreat } from '@/intel/threats'
 import { useIntelCompanionStore } from '@/stores/intelCompanion'
 import { useIntelMapStore } from '@/stores/intelMap'
 import { useIntelReportsStore } from '@/stores/intelReports'
@@ -40,6 +40,7 @@ export function useIntelCompanionView() {
   const jumpsBySolarSystemId = computed(() => new Map((characterMap.value === null ? [] : characterMap.value.systems).map(system => [system.solarSystemId, system.jumps])))
   const latestBySystem = computed(() => latestReportBySystem(reports.value))
   const threat = computed(() => nearestThreat(reports.value, jumpsBySolarSystemId.value, now.value))
+  const clearedThreat = computed(() => latestClearedThreat(reports.value, now.value))
   const recentReports = computed(() => reports.value.slice(0, RECENT_REPORT_COUNT))
 
   const ownCharacterNamesBySystem = computed(() => {
@@ -88,6 +89,7 @@ export function useIntelCompanionView() {
     jumpsBySolarSystemId,
     latestBySystem,
     threat,
+    clearedThreat,
     recentReports,
     ownCharacterNamesBySystem,
     focusOn,

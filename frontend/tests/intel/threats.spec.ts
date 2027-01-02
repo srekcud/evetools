@@ -1,6 +1,6 @@
-import { nearestThreat, systemsToAvoid } from '@/intel/threats'
+import { latestClearedThreat, nearestThreat, systemsToAvoid } from '@/intel/threats'
 import { K7_MDS, MJ_5F9, ZERO_P_F3K } from './chatLogFixtures'
-import { HOUR_MS, MINUTE_MS, NOW_MS, reportOf } from './intelFixtures'
+import { HOUR_MS, MINUTE_MS, NOW_MS, SECOND_MS, reportOf } from './intelFixtures'
 
 const AMARR_GATE = { id: 30004, name: 'AM-4GT' }
 
@@ -29,6 +29,60 @@ describe('nearest threat', () => {
 
     expect(nearestThreat([unknownAndMoreRecent, known], new Map([[30001, 6]]), NOW_MS)).toEqual({ report: known, jumps: 6 })
     expect(nearestThreat([unknownAndMoreRecent], new Map([[30001, 6]]), NOW_MS)).toEqual({ report: unknownAndMoreRecent, jumps: null })
+  })
+})
+
+describe('clear reports', () => {
+  it('removes the earlier hostile reports of a system from the threat and moves to the next one, or to none', () => {
+    const hostileK7 = reportOf(K7_MDS, 5 * MINUTE_MS)
+    const clearK7 = reportOf(K7_MDS, 1 * MINUTE_MS, { status: 'clear' })
+    const hostileMj = reportOf(MJ_5F9, 8 * MINUTE_MS)
+    const jumps = new Map([[30001, 1], [30003, 4]])
+
+    expect(nearestThreat([hostileK7, clearK7, hostileMj], jumps, NOW_MS)).toEqual({ report: hostileMj, jumps: 4 })
+    expect(nearestThreat([hostileK7, clearK7], jumps, NOW_MS)).toBeNull()
+  })
+
+  it('keeps a hostile report posted after the clear of its system', () => {
+    const clearK7 = reportOf(K7_MDS, 6 * MINUTE_MS, { status: 'clear' })
+    const hostileAfterClear = reportOf(K7_MDS, 2 * MINUTE_MS)
+
+    expect(nearestThreat([clearK7, hostileAfterClear], new Map([[30001, 1]]), NOW_MS)).toEqual({ report: hostileAfterClear, jumps: 1 })
+    expect(systemsToAvoid([clearK7, hostileAfterClear], NOW_MS, [])).toEqual([30001])
+  })
+
+  it('only clears the system it names', () => {
+    const clearOther = reportOf(MJ_5F9, 1 * MINUTE_MS, { status: 'clear' })
+    const hostileK7 = reportOf(K7_MDS, 4 * MINUTE_MS)
+
+    expect(nearestThreat([hostileK7, clearOther], new Map([[30001, 2]]), NOW_MS)).toEqual({ report: hostileK7, jumps: 2 })
+  })
+
+  it('does not avoid a cleared system but keeps the manually avoided ones', () => {
+    const reports = [reportOf(K7_MDS, 5 * MINUTE_MS), reportOf(K7_MDS, 1 * MINUTE_MS, { status: 'clear' }), reportOf(MJ_5F9, 3 * MINUTE_MS)]
+
+    expect(systemsToAvoid(reports, NOW_MS, [30001])).toEqual([30001, 30003].sort((left, right) => left - right))
+    expect(systemsToAvoid(reports.slice(0, 2), NOW_MS, [])).toEqual([])
+  })
+})
+
+describe('latest cleared threat', () => {
+  it('names the most recent clear report that removed a fresh hostile report', () => {
+    const olderClear = reportOf(K7_MDS, 3 * MINUTE_MS, { status: 'clear' })
+    const newerClear = reportOf(MJ_5F9, 30 * SECOND_MS, { status: 'clear' })
+    const reports = [reportOf(K7_MDS, 6 * MINUTE_MS), olderClear, reportOf(MJ_5F9, 4 * MINUTE_MS), newerClear]
+
+    expect(latestClearedThreat(reports, NOW_MS)).toBe(newerClear)
+  })
+
+  it('is null when the clear report follows no fresh hostile report, or when a hostile report came after it', () => {
+    const lonelyClear = reportOf(K7_MDS, 1 * MINUTE_MS, { status: 'clear' })
+    const staleHostile = reportOf(K7_MDS, 20 * MINUTE_MS)
+    const clearThenHostile = [reportOf(MJ_5F9, 5 * MINUTE_MS, { status: 'clear' }), reportOf(MJ_5F9, 2 * MINUTE_MS)]
+
+    expect(latestClearedThreat([lonelyClear], NOW_MS)).toBeNull()
+    expect(latestClearedThreat([staleHostile, lonelyClear], NOW_MS)).toBeNull()
+    expect(latestClearedThreat(clearThenHostile, NOW_MS)).toBeNull()
   })
 })
 
