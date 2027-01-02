@@ -37,3 +37,4 @@ Ce tableau est généré depuis le code par `app:help:generate-tables` : ne le m
 | `esi-characters.read_standings.v1` | Standings du personnage, pour les frais de vente et de courtage. |
 | `esi-corporations.read_contacts.v1` | Contacts de la corporation, pour afficher dans Intel le standing d'un pilote (rouge, neutre ou bleu). |
 | `esi-alliances.read_contacts.v1` | Contacts de l'alliance, pour afficher dans Intel le standing d'un pilote (rouge, neutre ou bleu). |
+| `esi-fittings.read_fittings.v1` | Fits sauvegardés de vos personnages, pour les importer dans une doctrine de flotte (onglet Doctrines), lus à la demande. |

@@ -1,8 +1,8 @@
 # FAQ : compte et personnages
 
-## Pourquoi EVE Tools demande-t-il 33 scopes ESI ?
+## Pourquoi EVE Tools demande-t-il 34 scopes ESI ?
 
-Un scope est une permission que CCP vous demande d'accorder. EVE Tools réclame les 33 scopes de sa liste dans une seule autorisation EVE SSO, à la connexion et à chaque ajout de personnage. La plupart sont des lectures (inventaire, wallet, jobs, blueprints, compétences, marché). Deux agissent dans l'interface du jeu : ouvrir une fenêtre et définir la destination.
+Un scope est une permission que CCP vous demande d'accorder. EVE Tools réclame les 34 scopes de sa liste dans une seule autorisation EVE SSO, à la connexion et à chaque ajout de personnage. La plupart sont des lectures (inventaire, wallet, jobs, blueprints, compétences, marché). Deux agissent dans l'interface du jeu : ouvrir une fenêtre et définir la destination.
 
 Deux scopes sont demandés à l'avance : aucune fonction ne lit encore la flotte ni les notifications du jeu. Les killmails sont lus dans l'onglet Doctrines, pour proposer les coques de doctrine perdues comme cibles de Stockpile.
 

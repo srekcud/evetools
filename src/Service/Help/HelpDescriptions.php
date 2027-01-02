@@ -72,6 +72,7 @@ final readonly class HelpDescriptions
         'esi-characters.read_standings.v1' => ['fr' => 'Standings du personnage, pour les frais de vente et de courtage.', 'en' => 'Character standings, for sales tax and brokerage fees.'],
         'esi-corporations.read_contacts.v1' => ['fr' => 'Contacts de la corporation, pour afficher dans Intel le standing d\'un pilote (rouge, neutre ou bleu).', 'en' => 'Corporation contacts, to show the standing of a pilot (red, neutral or blue) in Intel.'],
         'esi-alliances.read_contacts.v1' => ['fr' => 'Contacts de l\'alliance, pour afficher dans Intel le standing d\'un pilote (rouge, neutre ou bleu).', 'en' => 'Alliance contacts, to show the standing of a pilot (red, neutral or blue) in Intel.'],
+        'esi-fittings.read_fittings.v1' => ['fr' => 'Fits sauvegardés de vos personnages, pour les importer dans une doctrine de flotte (onglet Doctrines), lus à la demande.', 'en' => 'Saved fits of your characters, to import them into a fleet doctrine (Doctrines tab), read on demand.'],
     ];
 
     private const array SYNC_LABELS = [

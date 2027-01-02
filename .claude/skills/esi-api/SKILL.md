@@ -810,6 +810,11 @@ All 31 scopes requested during authentication (defined in `AuthenticationService
 | `esi-markets.structure_markets.v1` | `/markets/structures/{id}/` | Structure market orders |
 | `esi-markets.read_character_orders.v1` | `/characters/{id}/orders/` | Sell orders of the character compared to the best price (read-only, #350) |
 
+### Fittings
+| Scope | Endpoint | Description |
+|---|---|---|
+| `esi-fittings.read_fittings.v1` | `/characters/{id}/fittings/` | Saved fits, read on demand and written as EFT to import into a fleet doctrine (#2219) |
+
 ### UI
 | Scope | Endpoint | Description |
 |---|---|---|
