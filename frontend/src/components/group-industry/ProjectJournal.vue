@@ -25,6 +25,10 @@ const { t, te } = useI18n()
 const { formatIskFull, formatNumber, formatDateTime } = useFormatters()
 
 const now = useNow()
+
+function countdownWithDays(days: number, clock: string): string {
+  return t('common.time.countdownWithDays', { days, clock })
+}
 const { jobDisplayLabel } = useJobDisplayLabel()
 
 const isEmpty = computed(() => props.events.length === 0 && props.runningJobs.length === 0)
@@ -72,7 +76,7 @@ function dateTimeText(value: string | null): string {
 
 function countdownText(job: ProjectRunningJob): string {
   const display = jobDisplayOf({ status: RUNNING_JOB_STATUS, endDate: job.endsAt }, now.value)
-  const countdown = display.state === 'running' && display.remainingMs !== null && job.endsAt !== null ? formatCountdown(job.endsAt, now.value) : null
+  const countdown = display.state === 'running' && display.remainingMs !== null && job.endsAt !== null ? formatCountdown(job.endsAt, now.value, countdownWithDays) : null
   return countdown ?? jobDisplayLabel(display.state)
 }
 

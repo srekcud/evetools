@@ -56,7 +56,8 @@
       "hour": "heure | heure | heures",
       "minute": "minute | minute | minutes",
       "remaining": "restant",
-      "perDay": "/ jour"
+      "perDay": "/ jour",
+      "countdownWithDays": "{days}j {clock}"
     },
     "dataFreshness": {
       "sources": {

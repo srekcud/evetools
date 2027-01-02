@@ -91,6 +91,10 @@ function skillGapLabel(gap: ChainSkillGap): string {
 const { jobDisplayLabel } = useJobDisplayLabel()
 const now = useNow()
 
+function countdownWithDays(days: number, clock: string): string {
+  return t('common.time.countdownWithDays', { days, clock })
+}
+
 function displayOf(jobMatch: JobMatch) {
   return jobDisplayOf(jobMatch, now.value)
 }
@@ -98,7 +102,7 @@ function displayOf(jobMatch: JobMatch) {
 function countdownOf(jobMatch: JobMatch): string | null {
   const display = displayOf(jobMatch)
   if (jobMatch.endDate === null || display.state !== 'running' || display.remainingMs === null) return null
-  return formatCountdown(jobMatch.endDate, now.value)
+  return formatCountdown(jobMatch.endDate, now.value, countdownWithDays)
 }
 const projectStore = useGroupProjectStore()
 const isSoloProject = computed(() => projectStore.currentProject?.solo === true)
