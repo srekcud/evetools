@@ -24,16 +24,28 @@ class CachedAssetRepository extends ServiceEntityRepository
 
     private const string ITEM_NAME_KEY_SQL = "LOWER(BTRIM(a.item_name, E' \\t\\n\\r\\x0B'))";
 
+    private const string ROW_COLUMNS_SQL = 'a.id, a.item_id, a.type_id, a.type_name, a.quantity, a.location_id, a.location_name, a.location_type, '
+        . 'a.location_flag, a.division_name, a.corporation_id, a.is_corporation_asset, a.cached_at, '
+        . 'a.location_owner_corporation_id, a.solar_system_id, a.solar_system_name, a.item_name, a.is_singleton';
+
     private const string HANGAR_SELECT_SQL = <<<SQL
-        SELECT a.id, a.item_id, a.type_id, a.type_name, a.quantity, a.location_id, a.location_name, a.location_type,
-               a.location_flag, a.division_name, a.corporation_id, a.is_corporation_asset, a.cached_at,
-               a.location_owner_corporation_id, a.solar_system_id, a.solar_system_name, a.item_name, a.is_singleton
+        SELECT %s
         FROM cached_assets a
         WHERE a.corporation_id = :corporationId
           AND a.is_corporation_asset = true
           AND a.location_flag IN (:flags)
           %s
         ORDER BY a.location_name ASC, a.type_name ASC
+    SQL;
+
+    private const string CONTENTS_SELECT_SQL = <<<SQL
+        SELECT %s
+        FROM cached_assets a
+        WHERE a.corporation_id = :corporationId
+          AND a.is_corporation_asset = true
+          AND a.location_type = 'item'
+          AND a.location_id IN (:containerItemIds)
+        ORDER BY a.type_name ASC
     SQL;
 
     private const string OWNED_ASSETS_SELECT_SQL = <<<SQL
@@ -342,7 +354,7 @@ class CachedAssetRepository extends ServiceEntityRepository
 
         /** @var list<CachedAssetRow> $rows */
         $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
-            sprintf(self::HANGAR_SELECT_SQL, $divisionNameClause),
+            sprintf(self::HANGAR_SELECT_SQL, self::ROW_COLUMNS_SQL, $divisionNameClause),
             $parameters,
             $types,
         );
@@ -363,18 +375,13 @@ class CachedAssetRepository extends ServiceEntityRepository
         $contents = [];
 
         for ($depth = 0; $depth < $maxDepth && $containerItemIds !== []; ++$depth) {
-            /** @var CachedAsset[] $level */
-            $level = $this->createQueryBuilder('a')
-                ->where('a.corporationId = :corporationId')
-                ->andWhere('a.isCorporationAsset = true')
-                ->andWhere('a.locationType = :itemLocation')
-                ->andWhere('a.locationId IN (:containerItemIds)')
-                ->setParameter('corporationId', $corporationId)
-                ->setParameter('itemLocation', 'item')
-                ->setParameter('containerItemIds', $containerItemIds)
-                ->orderBy('a.typeName', 'ASC')
-                ->getQuery()
-                ->getResult();
+            /** @var list<CachedAssetRow> $rows */
+            $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+                sprintf(self::CONTENTS_SELECT_SQL, self::ROW_COLUMNS_SQL),
+                ['corporationId' => $corporationId, 'containerItemIds' => $containerItemIds],
+                ['containerItemIds' => ArrayParameterType::INTEGER],
+            );
+            $level = array_map(CachedAsset::readFromRow(...), $rows);
 
             $contents = [...$contents, ...$level];
             $containerItemIds = array_map(static fn (CachedAsset $asset): int => $asset->getItemId(), $level);
