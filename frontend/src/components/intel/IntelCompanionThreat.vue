@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IntelCompanionCleared from '@/components/intel/IntelCompanionCleared.vue'
 import IntelDangerScore from '@/components/intel/IntelDangerScore.vue'
-import { BUTTON_ACCENT_CLASS, BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS } from '@/components/intel/intelStyles'
+import { BUTTON_ACCENT_CLASS, BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS, threatToneClass } from '@/components/intel/intelStyles'
 import { useThreatBlindMessage } from '@/composables/useThreatBlindMessage'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import type { PilotSummary } from '@/intel/pilotDanger'
@@ -35,6 +35,8 @@ const headline = computed(() => {
     : t('intel.map.threat.hostiles', { count: report.hostileCount, system: report.system.name }, report.hostileCount)
 })
 
+const tone = computed(() => props.threat === null ? null : threatToneClass(reportAgeSeconds(props.threat.report.at, props.nowMs)))
+
 const details = computed(() => {
   if (props.threat === null) return ''
   const { report } = props.threat
@@ -50,17 +52,18 @@ const details = computed(() => {
     <div
       v-if="threat !== null"
       role="status"
-      class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 border-l-2 border-red-400 bg-gradient-to-r from-red-400/20 to-red-400/5 px-2 py-1.5"
+      class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 border-l-2 bg-gradient-to-r px-2 py-1.5"
+      :class="tone?.banner"
       data-testid="intel-companion-threat"
     >
-      <div class="min-w-8 text-center font-mono text-2xl leading-none text-red-400">
+      <div class="min-w-8 text-center font-mono text-2xl leading-none" :class="tone?.figure" data-testid="intel-companion-threat-jumps">
         <span v-if="threat.jumps !== null">{{ threat.jumps }}</span>
         <span v-else class="text-sm">{{ t('intel.unknown') }}</span>
-        <small class="block font-display text-[9px] font-bold uppercase tracking-[0.14em] text-red-300">{{ t('intel.map.threat.jumps', threat.jumps === null ? 0 : threat.jumps) }}</small>
+        <small class="block font-display text-[9px] font-bold uppercase tracking-[0.14em]" :class="tone?.label">{{ t('intel.map.threat.jumps', threat.jumps === null ? 0 : threat.jumps) }}</small>
       </div>
       <div class="min-w-0">
         <p class="truncate text-[13px] font-bold text-white" :title="headline">{{ headline }}</p>
-        <span class="block truncate text-xs text-red-300" :title="details">{{ details }}</span>
+        <span class="block truncate text-xs" :class="tone?.detail" :title="details">{{ details }}</span>
         <IntelCompanionCleared v-if="clearedThreat !== null" :report="clearedThreat" :now-ms="nowMs" class="block text-xs text-emerald-300" />
       </div>
       <div class="flex flex-col items-end gap-1.5">

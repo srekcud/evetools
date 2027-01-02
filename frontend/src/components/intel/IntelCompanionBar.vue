@@ -6,7 +6,7 @@ import IntelDangerScore from '@/components/intel/IntelDangerScore.vue'
 import IntelCompanionSecurity from '@/components/intel/IntelCompanionSecurity.vue'
 import IntelCompanionSizes from '@/components/intel/IntelCompanionSizes.vue'
 import type { IntelCompanionReaderStatus } from '@/components/intel/IntelCompanionHeader.vue'
-import { BUTTON_ACCENT_CLASS, BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS } from '@/components/intel/intelStyles'
+import { BUTTON_ACCENT_CLASS, BUTTON_DANGER_CLASS, BUTTON_SMALL_CLASS, threatToneClass } from '@/components/intel/intelStyles'
 import { useThreatBlindMessage } from '@/composables/useThreatBlindMessage'
 import type { ChannelReport } from '@/intel/chatLogWatcher'
 import type { IntelCompanionSizeKey } from '@/intel/intelCompanionSize'
@@ -40,6 +40,8 @@ function agoText(report: ChannelReport): string {
   const age = formatReportAge(reportAgeSeconds(report.at, props.nowMs))
   return age === null ? t('intel.unknown') : t('intel.pilots.ago', { age })
 }
+
+const tone = computed(() => props.threat === null ? null : threatToneClass(reportAgeSeconds(props.threat.report.at, props.nowMs)))
 
 const headline = computed(() => {
   if (props.threat === null) return ''
@@ -76,9 +78,9 @@ const lastReportText = computed(() => {
     </div>
     <template v-if="threat !== null">
       <div class="flex min-w-0 items-center gap-2" data-testid="intel-companion-bar-threat">
-        <span v-if="threat.jumps !== null" class="flex-shrink-0 font-mono text-[26px] leading-none text-red-400">{{ threat.jumps }}</span>
-        <span v-else class="flex-shrink-0 font-mono text-sm leading-none text-red-400">{{ t('intel.unknown') }}</span>
-        <span class="flex-shrink-0 font-display text-xs font-semibold uppercase tracking-wider text-red-300">{{ t('intel.map.threat.jumps', threat.jumps === null ? 0 : threat.jumps) }}</span>
+        <span v-if="threat.jumps !== null" class="flex-shrink-0 font-mono text-[26px] leading-none" :class="tone?.figure" data-testid="intel-companion-bar-jumps">{{ threat.jumps }}</span>
+        <span v-else class="flex-shrink-0 font-mono text-sm leading-none" :class="tone?.figure" data-testid="intel-companion-bar-jumps">{{ t('intel.unknown') }}</span>
+        <span class="flex-shrink-0 font-display text-xs font-semibold uppercase tracking-wider" :class="tone?.label">{{ t('intel.map.threat.jumps', threat.jumps === null ? 0 : threat.jumps) }}</span>
         <p class="min-w-0 flex-1 truncate text-sm font-bold text-white" role="status" :title="headline" data-testid="intel-companion-bar-headline">{{ headline }}</p>
         <button
           type="button"
@@ -88,7 +90,7 @@ const lastReportText = computed(() => {
           @click="emit('route', threat.report.system.id, threat.report.system.name)"
         >{{ t('intelCompanion.threat.route') }}</button>
       </div>
-      <div class="flex min-w-0 items-center gap-2 text-xs text-red-300" data-testid="intel-companion-bar-details">
+      <div class="flex min-w-0 items-center gap-2 text-xs" :class="tone?.detail" data-testid="intel-companion-bar-details">
         <span class="min-w-0 flex-1 truncate" :title="threatSummary" data-testid="intel-companion-bar-summary">{{ threatSummary }}</span>
         <IntelDangerScore v-if="topDanger !== null" :danger="topDanger" level class="flex-shrink-0" :title="t('intelCompanion.bar.dangerTitle')" />
       </div>
