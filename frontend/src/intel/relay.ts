@@ -1,5 +1,5 @@
 import type { ChannelReport } from '@/intel/chatLogWatcher'
-import type { IntelReportStatus } from '@/intel/intelReportParser'
+import type { IntelReportStatus, PilotShips } from '@/intel/intelReportParser'
 
 export const RELAYED_REPORT_LIFETIME_MS = 30 * 60 * 1000
 
@@ -9,11 +9,12 @@ export type RelayPayload = {
   hostileCount: number | null
   pilots: string[]
   ships: string[]
+  pilotShips: PilotShips[]
   channel: string
   at: number
 }
 
-export type RelayedPayload = RelayPayload & { solarSystemName: string }
+export type RelayedPayload = Omit<RelayPayload, 'pilotShips'> & { pilotShips?: PilotShips[]; solarSystemName: string }
 
 export function reportKey(report: ChannelReport): string {
   return [report.system.id, report.at, report.channel, report.status, report.hostileCount, [...report.pilots].sort().join(',')].join('|')
@@ -26,6 +27,7 @@ export function toRelayPayload(report: ChannelReport): RelayPayload {
     hostileCount: report.hostileCount,
     pilots: report.pilots,
     ships: report.ships,
+    pilotShips: report.pilotShips,
     channel: report.channel,
     at: report.at,
   }
@@ -38,6 +40,7 @@ export function fromRelayPayload(payload: RelayedPayload): ChannelReport {
     hostileCount: payload.hostileCount,
     pilots: payload.pilots,
     ships: payload.ships,
+    pilotShips: payload.pilotShips ?? [],
     text: '',
     channel: payload.channel,
     reporter: '',

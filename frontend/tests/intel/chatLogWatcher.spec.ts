@@ -98,6 +98,7 @@ describe('chat log watcher', () => {
         hostileCount: 3,
         pilots: ['Vex Arden', 'Moru Tal'],
         ships: ['sabre', 'loki'],
+        pilotShips: [],
         text: 'K7-MDS Vex Arden Moru Tal +1 sabre loki',
         channel: 'aldarin.intel',
         reporter: 'Dras Okoye',

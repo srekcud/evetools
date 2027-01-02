@@ -11,7 +11,7 @@ import { useFormatters } from '@/composables/useFormatters'
 import { useOpenWindow } from '@/composables/useOpenWindow'
 import { readyDanger, type PilotCard, type PilotStanding, type PilotSummary } from '@/intel/pilotDanger'
 import { formatSecurityStatus, securityTone, type SecurityTone } from '@/intel/pilotProfile'
-import type { PilotRow } from '@/intel/pilotRows'
+import { ownShipsIn, unassignedShipsIn, type PilotRow } from '@/intel/pilotRows'
 import { formatReportAge, reportAgeSeconds } from '@/intel/reportAge'
 
 const PORTRAIT_SIZE = 128
@@ -237,10 +237,18 @@ function seenAt(at: number): string {
       <p v-if="cardError !== null" role="alert" class="text-xs text-red-400">{{ t('intel.pilots.card.failed', { cause: cardError }) }}</p>
       <p v-else-if="card === null && row.characterId !== null" class="text-xs text-slate-400" role="status">{{ t('intel.pilots.card.loading') }}</p>
       <div>
+        <p :class="[LABEL_CLASS, 'mb-1.5']">{{ t('intel.pilots.columns.ships') }}</p>
+        <p class="text-[13px] text-slate-200">
+          <template v-if="row.ships.length > 0">{{ row.ships.join(', ') }}</template>
+          <span v-else class="text-slate-400">{{ t('intel.pilots.shipsUnspecified') }}</span>
+        </p>
+        <p v-if="row.unassignedShips.length > 0" class="text-xs text-slate-400">{{ t('intel.pilots.shipsUnassigned', { ships: row.unassignedShips.join(', ') }) }}</p>
+      </div>
+      <div>
         <p :class="[LABEL_CLASS, 'mb-1.5']">{{ t('intel.pilots.card.seenByIntel') }}</p>
         <ul class="flex flex-col gap-1 text-[12.5px] text-slate-300">
           <li v-for="report in row.history" :key="`${report.at}-${report.channel}-${report.system.id}`" class="flex justify-between gap-3">
-            <span class="min-w-0 truncate">{{ report.system.name }}<template v-if="report.ships.length > 0"> · {{ report.ships.join(', ') }}</template></span>
+            <span class="min-w-0 truncate">{{ report.system.name }}<template v-if="ownShipsIn(report, row.name).length > 0"> · {{ ownShipsIn(report, row.name).join(', ') }}</template><template v-if="unassignedShipsIn(report).length > 0"> · {{ t('intel.pilots.shipsUnassigned', { ships: unassignedShipsIn(report).join(', ') }) }}</template></span>
             <span class="shrink-0 font-mono text-slate-400">{{ seenAt(report.at) }}</span>
           </li>
         </ul>

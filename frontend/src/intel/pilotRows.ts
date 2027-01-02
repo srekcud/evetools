@@ -22,6 +22,7 @@ export type PilotRow = {
   lastSeenAgeSeconds: number
   jumps: number | null
   ships: string[]
+  unassignedShips: string[]
   history: ChannelReport[]
 }
 
@@ -46,6 +47,19 @@ function matchesQuery(row: PilotRow, query: string): boolean {
   return [row.name, row.corporationName, row.allianceName].some(value => value !== null && value.toLowerCase().includes(needle))
 }
 
+function sortedDistinct(ships: string[]): string[] {
+  return [...new Set(ships)].sort((left, right) => left.localeCompare(right))
+}
+
+export function ownShipsIn(report: ChannelReport, pilotName: string): string[] {
+  return report.pilotShips.find(pair => pair.pilot === pilotName)?.ships ?? []
+}
+
+export function unassignedShipsIn(report: ChannelReport): string[] {
+  const assigned = new Set(report.pilotShips.flatMap(pair => pair.ships.map(ship => ship.toLowerCase())))
+  return report.ships.filter(ship => !assigned.has(ship.toLowerCase()))
+}
+
 export function buildPilotRows(
   reports: ChannelReport[],
   resolvedPilots: ResolvedPilot[],
@@ -63,6 +77,8 @@ export function buildPilotRows(
   for (const [name, history] of historyByPilot) {
     const resolved = resolvedPilots.find(pilot => pilot.name === name) ?? null
     const lastSeen = history[0]
+    const ownShips = sortedDistinct(history.flatMap(report => ownShipsIn(report, name)))
+    const ownShipKeys = new Set(ownShips.map(ship => ship.toLowerCase()))
     rows.push({
       name,
       unresolved: resolved === null,
@@ -72,7 +88,8 @@ export function buildPilotRows(
       lastSeenSystem: lastSeen.system,
       lastSeenAgeSeconds: Math.floor((nowMs - lastSeen.at) / MILLISECONDS_PER_SECOND),
       jumps: filters.jumpsBySolarSystemId.get(lastSeen.system.id) ?? null,
-      ships: [...new Set(history.flatMap(report => report.ships))].sort((left, right) => left.localeCompare(right)),
+      ships: ownShips,
+      unassignedShips: sortedDistinct(history.flatMap(report => unassignedShipsIn(report))).filter(ship => !ownShipKeys.has(ship.toLowerCase())),
       history,
     })
   }

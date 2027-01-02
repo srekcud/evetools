@@ -1,5 +1,5 @@
 import type { ChannelReport } from '@/intel/chatLogWatcher'
-import type { IntelReportStatus, SolarSystemRef } from '@/intel/intelReportParser'
+import type { IntelReportStatus, PilotShips, SolarSystemRef } from '@/intel/intelReportParser'
 
 export const NOW_MS = Date.UTC(2026, 11, 24, 12, 0, 0)
 
@@ -13,6 +13,7 @@ type ReportOverrides = {
   hostileCount?: number | null
   pilots?: string[]
   ships?: string[]
+  pilotShips?: PilotShips[]
 }
 
 export function reportOf(system: SolarSystemRef, ageMs: number, overrides: ReportOverrides = {}): ChannelReport {
@@ -22,6 +23,7 @@ export function reportOf(system: SolarSystemRef, ageMs: number, overrides: Repor
     hostileCount: overrides.hostileCount === undefined ? 1 : overrides.hostileCount,
     pilots: overrides.pilots ?? [],
     ships: overrides.ships ?? [],
+    pilotShips: overrides.pilotShips ?? [],
     text: `${system.name} ${ageMs}`,
     channel: 'aldarin.intel',
     reporter: 'Dras Okoye',
