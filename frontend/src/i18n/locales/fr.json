@@ -7896,7 +7896,8 @@
       "routeTitle": "Poser l'itinéraire vers {system} en jeu",
       "unknown": "Menace inconnue",
       "sources": "Sources",
-      "sourcesTitle": "Ouvrir Intel > Sources dans la fenêtre principale"
+      "sourcesTitle": "Ouvrir Intel > Sources dans la fenêtre principale",
+      "fromCharacter": "de {name}"
     },
     "bar": {
       "headlineTitle": "Sauts · système · hostiles · âge",
