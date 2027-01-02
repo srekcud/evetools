@@ -1,3 +1,5 @@
+import { shipAliasLabel } from '@/intel/shipAliases'
+
 export type SolarSystemRef = { id: number; name: string }
 
 export type SystemLookup = { find: (token: string) => SolarSystemRef | null }
@@ -119,6 +121,7 @@ export function parseIntelText(text: string, systems: SystemLookup, ships?: Ship
     const lowerCased = word.value.toLowerCase()
     const extra = EXTRA_COUNT_PATTERN.exec(word.value)
     const shipWordCount = ships === undefined ? 0 : shipWordCountAt(words, index, systemWord.index, ships)
+    const aliasLabel = shipWordCount === 0 ? shipAliasLabel(word.value) : null
     if (index === systemWord.index) {
       closeRun()
     } else if (CLEAR_KEYWORDS.has(lowerCased)) {
@@ -133,6 +136,9 @@ export function parseIntelText(text: string, systems: SystemLookup, ships?: Ship
     } else if (shipWordCount > 0) {
       foundShips.push(words.slice(index, index + shipWordCount).map(shipWord => shipWord.value).join(' '))
       index += shipWordCount - 1
+      closeRun()
+    } else if (aliasLabel !== null) {
+      foundShips.push(aliasLabel)
       closeRun()
     } else if (
       NOISE_WORDS.has(lowerCased) ||
