@@ -27,7 +27,7 @@ Ce tableau est généré depuis le code par `app:help:generate-tables` : ne le m
 | `esi-universe.read_structures.v1` | Noms et emplacements des structures de joueurs. |
 | `esi-search.search_structures.v1` | Recherche de structures, pour retrouver les jumpgates Ansiblex. |
 | `esi-characters.read_notifications.v1` | Notifications du jeu, pour relayer les alertes de structure (attaque, renfort, carburant bas, ancrage) et remplir les timers de renfort de la corporation. |
-| `esi-killmails.read_killmails.v1` | Demandé à l'avance : aucune fonction ne lit encore les killmails. |
+| `esi-killmails.read_killmails.v1` | Pertes récentes de vos personnages, pour proposer les coques de doctrine perdues comme cibles de Stockpile (onglet Doctrines), lues à la demande. |
 | `esi-markets.structure_markets.v1` | Prix du marché d'une structure, pour comparer avec Jita. |
 | `esi-markets.read_character_orders.v1` | Ordres de vente de vos personnages, comparés au meilleur prix du marché. |
 | `esi-ui.open_window.v1` | Ouvre une fenêtre du jeu (infos, marché, contrat) depuis l'application. |

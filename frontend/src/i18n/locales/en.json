@@ -2441,6 +2441,39 @@
         "lastFit": "A doctrine keeps at least one fit: delete the doctrine instead.",
         "deleteTitle": "Delete this fit?",
         "deleteMessage": "The fit {name} will be removed from the doctrine."
+      },
+      "losses": {
+        "title": "Losses to restock",
+        "subtitle": "Reads the recent killmails of your characters and turns the lost doctrine hulls into stockpile targets.",
+        "period": "Period",
+        "periodOption": "{days} days",
+        "read": "Read my losses",
+        "reading": "Reading…",
+        "failed": "The losses could not be read.",
+        "columns": {
+          "hull": "Hull",
+          "losses": "Lost",
+          "doctrines": "Doctrines"
+        },
+        "outsideDoctrines": "Outside every doctrine: listed, not restocked",
+        "none": "No loss in this period.",
+        "status": {
+          "read": "Read",
+          "partial": "Partly read",
+          "missing_scope": "Killmails not authorised",
+          "unavailable": "Could not be read"
+        },
+        "statusHint": {
+          "partial": "Only the 50 latest killmails were read and the oldest is still inside the period: some losses may be missing.",
+          "missing_scope": "Log in again with this character to grant the killmails scope.",
+          "unavailable": "ESI did not answer for this character: its losses are not counted, and not zero."
+        },
+        "lossCount": "{count} lost | {count} lost",
+        "restock": "Add to the stockpile targets",
+        "restocking": "Adding…",
+        "restockFailed": "The stockpile targets could not be raised.",
+        "restocked": "Stockpile targets raised:",
+        "restockedLine": "{name}: +{added}, target {target}"
       }
     },
     "blueprints": {

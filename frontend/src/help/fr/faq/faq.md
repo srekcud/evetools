@@ -8,7 +8,7 @@ Des réponses courtes aux questions qui reviennent. Chacune renvoie vers le play
 
 Tous les scopes sont demandés en une seule fois, à chaque connexion d'un personnage. Un personnage autorisé avant l'ajout d'un nouveau scope affiche « Scopes manquants » tant que vous ne l'avez pas re-autorisé.
 
-Certains scopes ne servent à aucune fonction pour l'instant : le code ne lit ni les notifications EVE, ni la flotte, ni la localisation, ni le statut en ligne, ni les killmails. Le scope `esi-planets.manage_planets.v1` a un nom trompeur : EVE Tools ne fait que lire vos colonies.
+Certains scopes ne servent à aucune fonction pour l'instant : le code ne lit ni les notifications EVE, ni la flotte, ni la localisation, ni le statut en ligne. Les killmails ne sont lus que dans l'onglet Doctrines, pour proposer les coques de doctrine perdues comme cibles de Stockpile. Le scope `esi-planets.manage_planets.v1` a un nom trompeur : EVE Tools ne fait que lire vos colonies.
 
 Le tableau scope par scope, avec ce que chacun alimente, est dans la page sur [la fraîcheur et la confidentialité des données](/help?page=data/freshness-privacy).
 

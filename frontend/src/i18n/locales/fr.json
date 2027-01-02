@@ -2441,6 +2441,39 @@
         "lastFit": "Une doctrine garde au moins un fit : supprimez plutôt la doctrine.",
         "deleteTitle": "Supprimer ce fit ?",
         "deleteMessage": "Le fit {name} sera retiré de la doctrine."
+      },
+      "losses": {
+        "title": "Pertes à remplacer",
+        "subtitle": "Lit les killmails récents de vos personnages et transforme les coques de doctrine perdues en cibles de Stockpile.",
+        "period": "Période",
+        "periodOption": "{days} jours",
+        "read": "Lire mes pertes",
+        "reading": "Lecture…",
+        "failed": "Les pertes n'ont pas pu être lues.",
+        "columns": {
+          "hull": "Coque",
+          "losses": "Perdues",
+          "doctrines": "Doctrines"
+        },
+        "outsideDoctrines": "Hors de toute doctrine : listée, non réapprovisionnée",
+        "none": "Aucune perte sur cette période.",
+        "status": {
+          "read": "Lu",
+          "partial": "Lu en partie",
+          "missing_scope": "Killmails non autorisés",
+          "unavailable": "Illisible"
+        },
+        "statusHint": {
+          "partial": "Seuls les 50 killmails les plus récents ont été lus et le plus ancien est encore dans la période : des pertes peuvent manquer.",
+          "missing_scope": "Reconnectez ce personnage pour accorder le scope des killmails.",
+          "unavailable": "L'ESI n'a pas répondu pour ce personnage : ses pertes ne sont pas comptées, et ne valent pas zéro."
+        },
+        "lossCount": "{count} perdue | {count} perdues",
+        "restock": "Ajouter aux cibles du Stockpile",
+        "restocking": "Ajout…",
+        "restockFailed": "Les cibles du Stockpile n'ont pas pu être relevées.",
+        "restocked": "Cibles du Stockpile relevées :",
+        "restockedLine": "{name} : +{added}, cible {target}"
       }
     },
     "blueprints": {

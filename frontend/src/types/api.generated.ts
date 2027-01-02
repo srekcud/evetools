@@ -1003,6 +1003,46 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/industry/doctrine-losses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my recent ship losses against my fleet doctrines
+         * @description Reads the recent killmails of each character of the user that granted the killmails scope and counts their lost hulls; a hull that belongs to a doctrine is a restock need, any other hull is only listed. A character that could not be read says why instead of counting zero losses
+         */
+        get: operations["api_industrydoctrine-losses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/industry/doctrine-losses/restock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Raise stockpile targets by my doctrine hull losses
+         * @description Reads the losses of the period again and adds, to the stockpile target of each lost doctrine hull, the number of times it was lost; a hull outside every doctrine is never added
+         */
+        post: operations["api_industrydoctrine-lossesrestock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/industry/doctrines": {
         parameters: {
             query?: never;
@@ -10021,6 +10061,71 @@ export type components = {
             id: string;
             /** @default  */
             name: string;
+        };
+        /** @description The ships the characters of the user lost in a period, counted against the hulls of the fleet doctrines of the user */
+        FleetDoctrineLosses: {
+            characters: {
+                characterId: number;
+                characterName: string;
+                lossCount: number | null;
+                /** @enum {string} */
+                status: "read" | "partial" | "missing_scope" | "unavailable";
+            }[];
+            /** @default 0 */
+            days: number;
+            hulls: {
+                doctrineNames: string[];
+                hullName: string | null;
+                hullTypeId: number;
+                inDoctrine: boolean;
+                losses: number;
+            }[];
+        };
+        /** @description The ships the characters of the user lost in a period, counted against the hulls of the fleet doctrines of the user */
+        "FleetDoctrineLosses.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            characters: {
+                characterId: number;
+                characterName: string;
+                lossCount: number | null;
+                /** @enum {string} */
+                status: "read" | "partial" | "missing_scope" | "unavailable";
+            }[];
+            /** @default 0 */
+            days: number;
+            hulls: {
+                doctrineNames: string[];
+                hullName: string | null;
+                hullTypeId: number;
+                inDoctrine: boolean;
+                losses: number;
+            }[];
+        };
+        /** @description The stockpile targets raised by the doctrine hull losses of a period */
+        FleetDoctrineRestock: {
+            /** @default 0 */
+            days: number;
+            targets: {
+                addedQuantity: number;
+                targetQuantity: number;
+                typeId: number;
+                typeName: string;
+            }[];
+        };
+        /** @description The stockpile targets raised by the doctrine hull losses of a period */
+        "FleetDoctrineRestock.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
+            /** @default 0 */
+            days: number;
+            targets: {
+                addedQuantity: number;
+                targetQuantity: number;
+                typeId: number;
+                typeName: string;
+            }[];
+        };
+        /** @description The stockpile targets raised by the doctrine hull losses of a period */
+        "FleetDoctrineRestock.RestockFleetDoctrineLossesInput": {
+            /** @default 7 */
+            days: number;
         };
         /** @description A fleet doctrine of the user with the number of pilots by flying verdict of each fit */
         FleetDoctrineSummary: {
@@ -26239,6 +26344,109 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                     "application/ld+json": components["schemas"]["Error.jsonld"];
                     "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "api_industrydoctrine-losses_get": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description FleetDoctrineLosses resource */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDoctrineLosses"];
+                    "application/ld+json": components["schemas"]["FleetDoctrineLosses.jsonld"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "api_industrydoctrine-lossesrestock_post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new FleetDoctrineRestock resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FleetDoctrineRestock.RestockFleetDoctrineLossesInput"];
+                "application/ld+json": components["schemas"]["FleetDoctrineRestock.RestockFleetDoctrineLossesInput"];
+            };
+        };
+        responses: {
+            /** @description FleetDoctrineRestock resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetDoctrineRestock"];
+                    "application/ld+json": components["schemas"]["FleetDoctrineRestock.jsonld"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
                 };
             };
         };
