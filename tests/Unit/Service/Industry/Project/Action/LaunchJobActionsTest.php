@@ -214,7 +214,7 @@ final class LaunchJobActionsTest extends TestCase
         $actions = $this->launchJobActions($owner, [], null, null, $catalog, new InMemoryFreeJobSlots(['Alpha' => 10]), $overheads)->actionsOf($project, $owner);
 
         self::assertEquals(
-            new LaunchSplitOverhead(10, 1, [['typeId' => self::TRITANIUM_TYPE_ID, 'typeName' => 'Tritanium', 'extraQuantity' => 3, 'bomQuantity' => 27]]),
+            new LaunchSplitOverhead(10, 1, [['typeId' => self::TRITANIUM_TYPE_ID, 'typeName' => 'Tritanium', 'extraQuantity' => 3, 'bomQuantity' => 27, 'coveredBySafetyMargin' => false]]),
             $actions[0]->splitOverhead,
         );
     }

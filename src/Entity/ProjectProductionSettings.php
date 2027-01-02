@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Industry\Domain\RawMaterialSafetyMargin;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Embeddable]
@@ -37,12 +38,14 @@ final class ProjectProductionSettings
         private ?float $maxJobDurationDays,
         #[ORM\Column(type: 'boolean', options: ['default' => false])]
         private bool $fixedRuns,
+        #[ORM\Column(type: 'integer', nullable: true)]
+        private ?int $rawMaterialSafetyMarginPercent,
     ) {
     }
 
     public static function defaults(): self
     {
-        return new self(null, false, IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING, false, null, [], [], null, null, false);
+        return new self(null, false, IndustryProject::DEFAULT_MINIMUM_OUTSIDE_SAVING, false, null, [], [], null, null, false, null);
     }
 
     /**
@@ -146,6 +149,19 @@ final class ProjectProductionSettings
         $changed->maxJobDurationDays = $maxJobDurationDays;
 
         return $changed;
+    }
+
+    public function withRawMaterialSafetyMargin(?RawMaterialSafetyMargin $margin): self
+    {
+        $changed = clone $this;
+        $changed->rawMaterialSafetyMarginPercent = $margin?->percent;
+
+        return $changed;
+    }
+
+    public function getRawMaterialSafetyMargin(): ?RawMaterialSafetyMargin
+    {
+        return null === $this->rawMaterialSafetyMarginPercent ? null : new RawMaterialSafetyMargin($this->rawMaterialSafetyMarginPercent);
     }
 
     public function withFixedRuns(bool $fixedRuns): self

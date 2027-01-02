@@ -25,6 +25,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Uid\Uuid;
+use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(ProjectProvider::class)]
 class ProjectProviderTest extends TestCase
@@ -45,7 +47,7 @@ class ProjectProviderTest extends TestCase
             $this->sabreBatchProjectRepository(),
             $memberRepository,
             new ProjectAccessChecker($memberRepository),
-            new ProjectResourceMapper());
+            new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))));
     }
 
     public function testAcceptedMemberFromAnotherCorporationSeesProjectWithHisRole(): void

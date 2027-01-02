@@ -19,9 +19,14 @@ use App\Enum\ParticipantStatus;
 use App\Service\Industry\Project\ChargedContributionValues;
 use App\Service\Industry\Project\PilotName;
 use App\Service\Industry\Project\ProjectContributionService;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 class ProjectResourceMapper
 {
+    public function __construct(private readonly ProjectRawMaterialSafetyMargins $safetyMargins)
+    {
+    }
+
     /**
      * @param int|null $acceptedMembersCount precomputed by collection providers; counted from the members otherwise
      * @param int|null $contributionsCount precomputed by collection providers; counted from the contributions otherwise
@@ -54,6 +59,8 @@ class ProjectResourceMapper
         $resource->producerCharacterIds = $project->getProducerCharacterIds();
         $resource->minimumOutsideSaving = $project->getMinimumOutsideSaving();
         $resource->maxJobDurationDays = ParticipantStatus::Accepted === $myMembership?->getStatus() ? $project->getMaxJobDurationDays() : null;
+        $resource->rawMaterialSafetyMarginPercent = ParticipantStatus::Accepted === $myMembership?->getStatus() ? $project->getRawMaterialSafetyMargin()?->percent : null;
+        $resource->effectiveRawMaterialSafetyMarginPercent = ParticipantStatus::Accepted === $myMembership?->getStatus() ? $this->safetyMargins->effectiveOf($project)->percent : null;
         $resource->notes = $project->getNotes();
         $resource->sellStructureId = $project->getSellStructureId();
         $resource->sellStructureName = $project->getSellStructureName();

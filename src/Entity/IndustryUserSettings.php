@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Constant\EveConstants;
+use App\Industry\Domain\RawMaterialSafetyMargin;
 use App\Repository\IndustryUserSettingsRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -49,6 +50,9 @@ class IndustryUserSettings
 
     #[ORM\Column(type: 'float', options: ['default' => self::DEFAULT_MAX_JOB_DURATION_DAYS])]
     private float $maxJobDurationDays = self::DEFAULT_MAX_JOB_DURATION_DAYS;
+
+    #[ORM\Column(type: 'integer', options: ['default' => RawMaterialSafetyMargin::MINIMUM_PERCENT])]
+    private int $rawMaterialSafetyMarginPercent = RawMaterialSafetyMargin::MINIMUM_PERCENT;
 
     /** @var list<int> */
     #[ORM\Column(type: 'json', options: ['default' => '[]'])]
@@ -133,6 +137,17 @@ class IndustryUserSettings
     public function setMaxJobDurationDays(float $maxJobDurationDays): static
     {
         $this->maxJobDurationDays = $maxJobDurationDays;
+        return $this;
+    }
+
+    public function getRawMaterialSafetyMargin(): RawMaterialSafetyMargin
+    {
+        return new RawMaterialSafetyMargin($this->rawMaterialSafetyMarginPercent);
+    }
+
+    public function changeRawMaterialSafetyMargin(RawMaterialSafetyMargin $margin): static
+    {
+        $this->rawMaterialSafetyMarginPercent = $margin->percent;
         return $this;
     }
 

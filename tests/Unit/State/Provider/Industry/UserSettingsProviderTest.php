@@ -41,6 +41,7 @@ final class UserSettingsProviderTest extends TestCase
                 'courierHubSolarSystemName' => 'C-J6MT',
                 'jumpBridgeCostPerM3' => 0.0,
                 'maxJobDurationDays' => 2.0,
+                'rawMaterialSafetyMarginPercent' => 0,
             ],
             get_object_vars($resource),
         );

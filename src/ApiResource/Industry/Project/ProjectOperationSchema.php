@@ -174,12 +174,13 @@ final class ProjectOperationSchema
                 'type' => 'array',
                 'items' => [
                     'type' => 'object',
-                    'required' => ['typeId', 'typeName', 'extraQuantity', 'bomQuantity'],
+                    'required' => ['typeId', 'typeName', 'extraQuantity', 'bomQuantity', 'coveredBySafetyMargin'],
                     'properties' => [
                         'typeId' => ['type' => 'integer'],
                         'typeName' => ['type' => ['string', 'null']],
                         'extraQuantity' => ['type' => 'integer'],
                         'bomQuantity' => ['type' => 'integer'],
+                        'coveredBySafetyMargin' => ['type' => 'boolean'],
                     ],
                 ],
             ],

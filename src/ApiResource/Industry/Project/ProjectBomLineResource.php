@@ -54,6 +54,9 @@ class ProjectBomLineResource
     public int $remainingQuantity;
 
     #[ApiProperty(required: true)]
+    public int $safetyMarginQuantity = 0;
+
+    #[ApiProperty(required: true)]
     public float $fulfillmentPercent;
 
     #[ApiProperty(required: true)]

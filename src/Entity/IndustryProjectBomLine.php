@@ -8,6 +8,7 @@ use App\Enum\BomLineMarkState;
 use App\Enum\ContributionStatus;
 use App\Enum\ContributionType;
 use App\Enum\SourcingMarket;
+use App\Industry\Domain\RawMaterialSafetyMargin;
 use App\Repository\IndustryProjectBomLineRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -53,6 +54,9 @@ class IndustryProjectBomLine
 
     #[ORM\Column(type: 'integer')]
     private int $fulfilledQuantity = 0;
+
+    #[ORM\Column(type: 'integer', options: ['default' => 0])]
+    private int $safetyMarginQuantity = 0;
 
     #[ORM\Column(type: 'float', nullable: true)]
     private ?float $estimatedPrice = null;
@@ -168,6 +172,40 @@ class IndustryProjectBomLine
     public function setRequiredQuantity(int $requiredQuantity): static
     {
         $this->requiredQuantity = $requiredQuantity;
+        return $this;
+    }
+
+    public function getSafetyMarginQuantity(): int
+    {
+        return $this->safetyMarginQuantity;
+    }
+
+    public function applyRawMaterialSafetyMargin(RawMaterialSafetyMargin $margin): static
+    {
+        if ($this->isJob) {
+            return $this;
+        }
+
+        $exactQuantity = $this->requiredQuantity - $this->safetyMarginQuantity;
+        $this->safetyMarginQuantity = $margin->extraQuantityOn($exactQuantity);
+        $this->requiredQuantity = $exactQuantity + $this->safetyMarginQuantity;
+
+        return $this;
+    }
+
+    public function takeRequirementFrom(self $plannedLine): static
+    {
+        $this->requiredQuantity = $plannedLine->requiredQuantity;
+        $this->safetyMarginQuantity = $plannedLine->safetyMarginQuantity;
+
+        return $this;
+    }
+
+    public function releaseRequirement(): static
+    {
+        $this->requiredQuantity = 0;
+        $this->safetyMarginQuantity = 0;
+
         return $this;
     }
 

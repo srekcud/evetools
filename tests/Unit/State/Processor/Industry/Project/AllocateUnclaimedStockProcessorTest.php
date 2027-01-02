@@ -47,6 +47,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
 use Symfony\Component\Uid\Uuid;
+use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(AllocateUnclaimedStockProcessor::class)]
 #[CoversClass(AllocateUnclaimedStockInput::class)]
@@ -131,7 +133,7 @@ final class AllocateUnclaimedStockProcessorTest extends TestCase
             new ProjectAccessChecker($participantRepository),
             $service,
             $this->guard,
-            new ProjectResourceMapper(),
+            new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))),
             new MercurePublisherService($this->hub, new NullLogger()));
     }
 

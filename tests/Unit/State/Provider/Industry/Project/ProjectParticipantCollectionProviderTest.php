@@ -28,6 +28,8 @@ use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Uid\Uuid;
+use App\Repository\IndustryUserSettingsRepository;
+use App\Service\Industry\Project\ProjectRawMaterialSafetyMargins;
 
 #[CoversClass(ProjectParticipantCollectionProvider::class)]
 class ProjectParticipantCollectionProviderTest extends TestCase
@@ -78,7 +80,7 @@ class ProjectParticipantCollectionProviderTest extends TestCase
             $memberRepository,
             $contributionRepository,
             new ProjectAccessChecker($memberRepository),
-            new ProjectResourceMapper());
+            new ProjectResourceMapper(new ProjectRawMaterialSafetyMargins($this->createStub(IndustryUserSettingsRepository::class))));
     }
 
     // Issue #10: a removed (kicked) member is no longer listed as a project member

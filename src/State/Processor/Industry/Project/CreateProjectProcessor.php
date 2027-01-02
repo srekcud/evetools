@@ -28,6 +28,7 @@ use App\Service\Industry\SalesFees\SellerSalesFeesResolver;
 use App\State\Mapper\Industry\Project\ProjectResourceMapper;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use App\Industry\Domain\RawMaterialSafetyMargin;
 
 /**
  * @implements ProcessorInterface<CreateProjectInput, IndustryProjectResource>
@@ -107,6 +108,7 @@ class CreateProjectProcessor implements ProcessorInterface
                 template: $template,
                 excludesInvention: $excludesInvention,
                 maxJobDurationDays: $data->maxJobDurationDays,
+                rawMaterialSafetyMargin: null === $data->rawMaterialSafetyMarginPercent ? null : new RawMaterialSafetyMargin($data->rawMaterialSafetyMarginPercent),
                 fixedRuns: $data->fixedRuns,
                 producerCharacterIds: null === $data->producerCharacterIds ? null : ProjectProducerCharacters::chooseAmongTheCharactersOf($user, $data->producerCharacterIds),
                 sellStructure: null === $data->sellStructureId ? $this->sellStructures->defaultFor($user) : $this->sellStructures->choose($user, $data->sellStructureId),

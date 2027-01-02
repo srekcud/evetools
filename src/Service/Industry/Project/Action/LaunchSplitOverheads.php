@@ -15,6 +15,8 @@ use App\Service\Industry\Project\LaunchedJobNeeds;
 
 final readonly class LaunchSplitOverheads
 {
+    private const int NO_SAFETY_MARGIN = 0;
+
     public function __construct(
         private BlueprintCatalog $blueprints,
         private LaunchedJobNeeds $jobNeeds,
@@ -48,6 +50,7 @@ final readonly class LaunchSplitOverheads
             return null;
         }
 
+        $safetyMargins = self::safetyMarginQuantitiesOf($project);
         $typeNames = $this->types->findNamesByTypeIds(array_map(static fn (MaterialOverhead $overhead): int => $overhead->typeId, $overheads));
 
         return new LaunchSplitOverhead(
@@ -58,8 +61,24 @@ final readonly class LaunchSplitOverheads
                 'typeName' => $typeNames[$overhead->typeId] ?? null,
                 'extraQuantity' => $overhead->extraQuantity,
                 'bomQuantity' => $overhead->bomQuantity,
+                'coveredBySafetyMargin' => $overhead->extraQuantity <= ($safetyMargins[$overhead->typeId] ?? self::NO_SAFETY_MARGIN),
             ], $overheads),
         );
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private static function safetyMarginQuantitiesOf(IndustryProject $project): array
+    {
+        $safetyMargins = [];
+        foreach ($project->getBomItems() as $bomLine) {
+            if (!$bomLine->isJob()) {
+                $safetyMargins[$bomLine->getTypeId()] = ($safetyMargins[$bomLine->getTypeId()] ?? self::NO_SAFETY_MARGIN) + $bomLine->getSafetyMarginQuantity();
+            }
+        }
+
+        return $safetyMargins;
     }
 
     /**
