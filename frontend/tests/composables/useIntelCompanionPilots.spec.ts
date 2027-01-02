@@ -1,9 +1,11 @@
 import { flushPromises } from '@vue/test-utils'
-import { ref } from 'vue'
+import { ref, type Ref } from 'vue'
 import { useIntelCompanionPilots } from '@/composables/useIntelCompanionPilots'
+import type { ChannelReport } from '@/intel/chatLogWatcher'
+import type { NearestThreat } from '@/intel/threats'
 import { apiRequest } from '@/services/api'
-import { K7_MDS } from '../intel/chatLogFixtures'
-import { NOW_MS, MINUTE_MS, reportOf } from '../intel/intelFixtures'
+import { K7_MDS, ZERO_P_F3K } from '../intel/chatLogFixtures'
+import { HOUR_MS, NOW_MS, MINUTE_MS, reportOf } from '../intel/intelFixtures'
 import { cardOf, summaryOf } from '../intel/pilotDangerFixtures'
 import { mountComposable } from './mountComposable'
 
@@ -67,5 +69,85 @@ describe('useIntelCompanionPilots navigation', () => {
     pilots.selectNext()
 
     expect(pilots.selectedCharacterId.value).toBeNull()
+  })
+})
+
+describe('useIntelCompanionPilots for the reported systems', () => {
+  const REPORT_PILOTS = ['Aria Voss', 'Brek Tarn']
+
+  async function setupReports(shown: Ref<ChannelReport[]> | null = null) {
+    vi.mocked(apiRequest).mockImplementation(async url => answer(String(url)) as never)
+    const threat = ref<NearestThreat | null>(null)
+    const reports = shown ?? ref([reportOf(K7_MDS, 2 * MINUTE_MS, { pilots: REPORT_PILOTS }), reportOf(ZERO_P_F3K, 3 * MINUTE_MS, { pilots: ['Cass Orin'] })])
+    const { result } = mountComposable(() => useIntelCompanionPilots(threat, ref(NOW_MS), reports))
+    await flushPromises()
+    return { pilots: result, reports }
+  }
+
+  it('reads the danger of the pilots named in the shown reports even without a threat', async () => {
+    const { pilots, reports } = await setupReports()
+
+    expect(pilots.dangerOfReport(reports.value[0])?.characterId).toBe(9002)
+    expect(pilots.dangerOfReport(reports.value[0])?.danger?.score).toBe(90)
+    expect(pilots.dangerOfReport(reports.value[1])?.characterId).toBe(9003)
+  })
+
+  it('loads nothing for the reports when none is shown', async () => {
+    vi.mocked(apiRequest).mockClear()
+    await setupReports(ref([]))
+
+    expect(vi.mocked(apiRequest)).not.toHaveBeenCalled()
+  })
+
+  it('opens the card of a pilot of a shown report', async () => {
+    const { pilots, reports } = await setupReports()
+
+    pilots.select(9002, reports.value[0])
+    await flushPromises()
+
+    expect(pilots.selectedRow.value?.name).toBe('Brek Tarn')
+    expect(pilots.selectedCard.value?.characterId).toBe(9002)
+  })
+
+  it('numbers the pilots of the chosen report, not those of the threat', async () => {
+    const { pilots, reports } = await setupReports()
+
+    pilots.select(9001, reports.value[0])
+
+    expect(pilots.position.value).toEqual({ index: 2, total: 2 })
+  })
+
+  it('goes to the next pilot of the chosen report', async () => {
+    const { pilots, reports } = await setupReports()
+
+    pilots.select(9002, reports.value[0])
+    pilots.selectNext()
+
+    expect(pilots.selectedCharacterId.value).toBe(9001)
+  })
+
+  it('opens a report older than an hour', async () => {
+    const old = ref([reportOf(K7_MDS, 3 * HOUR_MS, { pilots: ['Aria Voss'] })])
+    const { pilots } = await setupReports(old)
+
+    pilots.select(9001, old.value[0])
+
+    expect(pilots.selectedRow.value?.name).toBe('Aria Voss')
+  })
+
+  it('forgets the chosen report when the card is closed', async () => {
+    const { pilots, reports } = await setupReports()
+
+    pilots.select(9002, reports.value[0])
+    pilots.closeCard()
+
+    expect(pilots.selectedRow.value).toBeNull()
+    expect(pilots.selectedCharacterId.value).toBeNull()
+  })
+
+  it('keeps the top danger for the threat only', async () => {
+    const { pilots } = await setupReports()
+
+    expect(pilots.topDanger.value).toBeNull()
   })
 })
