@@ -28,7 +28,7 @@ final class EftWriter
             static fn (array $lines): string => implode("\n", $lines),
             array_filter($blocks, static fn (array $lines): bool => [] !== $lines),
         ));
-        $header = '['.$hullName.', '.$fitName.']';
+        $header = '['.self::singleLine($hullName).', '.self::singleLine($fitName).']';
 
         return '' === $body ? $header : $header."\n".$body;
     }
@@ -64,6 +64,11 @@ final class EftWriter
         }
 
         return $lines;
+    }
+
+    private static function singleLine(string $name): string
+    {
+        return trim((string) preg_replace('/\s+/', ' ', $name));
     }
 
     private static function slotIndex(string $prefix, string $flag): ?int

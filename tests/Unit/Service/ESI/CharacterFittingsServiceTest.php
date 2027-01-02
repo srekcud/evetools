@@ -45,7 +45,7 @@ final class CharacterFittingsServiceTest extends TestCase
         $secondRow = ['fitting_id' => 7_219_002, 'name' => 'Empty hull', 'description' => '', 'ship_type_id' => 603, 'items' => []];
         $esiClient = $this->createMock(EsiClient::class);
         $esiClient->expects(self::once())
-            ->method('get')
+            ->method('getWithCache')
             ->with('/characters/'.self::EVE_CHARACTER_ID.'/fittings/', $character->getEveToken())
             ->willReturn([self::FITTING_ROW, $secondRow]);
 
@@ -73,7 +73,7 @@ final class CharacterFittingsServiceTest extends TestCase
     public function testCharacterWithoutTokenRequiresAuthenticationAndNoEsiCallIsMade(): void
     {
         $esiClient = $this->createMock(EsiClient::class);
-        $esiClient->expects(self::never())->method('get');
+        $esiClient->expects(self::never())->method('getWithCache');
         $character = (new Character())->setEveCharacterId(self::EVE_CHARACTER_ID)->setName('Aria Solberg');
 
         $this->expectException(EveAuthRequiredException::class);
@@ -202,7 +202,7 @@ final class CharacterFittingsServiceTest extends TestCase
     private function clientReturning(array $rows): EsiClient
     {
         $esiClient = $this->createStub(EsiClient::class);
-        $esiClient->method('get')->willReturn($rows);
+        $esiClient->method('getWithCache')->willReturn($rows);
 
         return $esiClient;
     }
