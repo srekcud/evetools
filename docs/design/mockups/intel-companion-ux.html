@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Compagnon Intel : avant / après</title>
+<style>
+:root{--bg:#020617;--s900:#0f172a;--s800:#1e293b;--s700:#334155;--s600:#475569;--s500:#64748b;--s400:#94a3b8;--s300:#cbd5e1;--s200:#e2e8f0;--s100:#f1f5f9;
+--cyan:#22d3ee;--red:#f87171;--red3:#fca5a5;--orange:#fb923c;--amber:#fbbf24;--amber2:#fde68a;--em:#34d399;--em3:#6ee7b7;--ansi:#a78bfa;--new:#e879f9;
+--mono:'Share Tech Mono',ui-monospace,monospace;--display:Rajdhani,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 20% 10%,#0e1a2b 0%,#05070a 55%);color:var(--s200);font-family:var(--display);padding:24px 20px 48px;font-size:13px}
+h1{font-size:22px;letter-spacing:.12em;text-transform:uppercase;color:var(--s100)}
+h1 span{font-size:14px;letter-spacing:0;text-transform:none;color:var(--s400);margin-left:10px;font-weight:400}
+.row{display:flex;gap:28px;align-items:flex-start;margin-top:26px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:6px}
+.stage{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--s500)}
+.stage b{color:var(--cyan)}
+.stage.before b{color:var(--s400)}
+.tag-new{font:700 9px var(--display);letter-spacing:.08em;background:var(--new);color:#3b0764;padding:1px 4px;margin-left:4px;text-transform:uppercase;vertical-align:1px}
+.pin{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--new);color:#3b0764;font:700 10px var(--display);margin-right:3px;vertical-align:1px}
+.mono{font-family:var(--mono)}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dim{color:var(--s400)}.faint{color:var(--s500)}
+
+/* ---------- AVANT : classes de l'app actuelle ---------- */
+.b-win{background:var(--bg);border:1px solid #22d3ee4d;display:flex;flex-direction:column;overflow:hidden;color:var(--s200)}
+.b-hdr{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--s800);background:linear-gradient(180deg,var(--s900),var(--bg));padding:10px 12px}
+.b-sys{font-size:16px;font-weight:700;color:var(--s100);display:flex;align-items:baseline;gap:8px}
+.sec{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--red)}
+.b-reader{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:4px;color:var(--em)}
+.b-reader i{width:6px;height:6px;border-radius:50%;background:var(--em);box-shadow:0 0 6px var(--em)}
+.b-reader.stop{color:var(--s400)}
+.sizes{display:flex;gap:2px}
+.sizes span{border:1px solid var(--s700);color:var(--s400);font-size:12px;text-transform:uppercase;padding:0 6px}
+.sizes span.on{border-color:#22d3ee99;color:var(--cyan)}
+.b-scroll{flex:1;min-height:0;overflow:hidden;padding-bottom:8px;position:relative}
+.b-scroll.fade::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--bg))}
+.b-threat{margin:8px 12px 0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;border-left:2px solid var(--red);background:linear-gradient(90deg,#f8717133,#f871710d);padding:6px 8px}
+.b-threat .j{min-width:32px;text-align:center;font-family:var(--mono);font-size:24px;line-height:1;color:var(--red)}
+.b-threat .j small{display:block;font-family:var(--display);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red3)}
+.b-threat p{font-size:13px;font-weight:700;color:#fff}
+.b-threat span{display:block;font-size:12px;color:var(--red3)}
+.btn{border:1px solid;border-radius:4px;font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:11.5px;padding:2px 8px;background:transparent;white-space:nowrap}
+.btn.hot{border-color:#f8717180;color:var(--red)}
+.btn.acc{border-color:#22d3ee66;color:var(--cyan)}
+.b-ok{margin:8px 12px 0;border-left:2px solid var(--em);background:#34d3990d;padding:6px 8px;font-size:13px;color:var(--em3)}
+.b-notice{margin:8px 12px 0;border-left:2px solid var(--s700);background:#ffffff08;padding:6px 8px;font-size:12px;font-style:italic;color:var(--s400)}
+.b-folder{margin:8px 12px 0;border-left:2px solid var(--amber);background:#fbbf240d;padding:6px 8px;font-size:12px;line-height:1.35;color:var(--amber2)}
+.b-folder p+p{margin-top:4px;color:var(--s400)}
+.b-folder .btn{margin-top:6px;display:inline-block}
+.map{margin:8px 12px 0;background:#070a0f;border:1px solid var(--s800);position:relative}
+.map svg{display:block;width:100%}
+.b-h3{margin:10px 12px 4px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan)}
+.b-h3 span{font-family:var(--mono);font-weight:400;letter-spacing:0;color:var(--s400)}
+.b-list{display:flex;flex-direction:column;gap:2px;padding:0 12px}
+.b-pilot{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;background:#ffffff05;padding:4px 6px}
+.portrait{width:28px;height:28px;border-radius:2px;background:linear-gradient(160deg,#334155,#0f172a);position:relative;overflow:hidden}
+.portrait::after{content:"";position:absolute;left:8px;top:5px;width:12px;height:12px;border-radius:50%;background:#1e293b;box-shadow:0 14px 0 4px #1e293b}
+.b-pilot .n{font-size:13px;font-weight:600;color:var(--s100);display:flex;gap:4px;align-items:baseline}
+.b-pilot .n em{font-style:normal;font-size:12px;font-weight:400;color:var(--s500)}
+.b-pilot .d{font-size:12px;color:var(--s400)}
+.score{font-family:var(--mono);display:inline-flex;align-items:center;gap:6px}
+.score b{font-size:18px;line-height:1;font-weight:400}
+.score small{font-family:var(--display);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.hi{color:var(--red)}.mid{color:var(--amber)}.lo{color:var(--s400)}.unk{color:var(--s500)}
+.b-rep{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:8px;border-left:2px solid;background:#ffffff05;padding:4px 6px}
+.b-rep .age{font-family:var(--mono);font-size:11.5px}
+.b-rep .s{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--s100)}
+.b-rep .s i{font-style:normal;border:1px solid currentColor;border-radius:3px;padding:0 4px;font-family:var(--mono);font-size:12px;font-weight:400}
+.b-rep .sum{display:block;font-size:12px;color:var(--s400)}
+.b-rep .src{max-width:80px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--s500)}
+.fresh{color:var(--red);border-color:var(--red)}.recent{color:var(--orange);border-color:var(--orange)}.aging{color:var(--amber);border-color:var(--amber)}.clear{color:var(--em);border-color:var(--em)}
+.b-foot{display:flex;align-items:center;gap:12px;border-top:1px solid var(--s800);padding:6px 12px;font-size:12px;color:var(--s400)}
+.seg{display:inline-flex;border:1px solid var(--s700)}
+.seg span{padding:0 6px;font-family:var(--mono);font-size:12px}
+.seg span.on{background:#22d3ee22;color:var(--cyan)}
+.mute{margin-left:auto;border:1px solid var(--s700);padding:0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--s300)}
+
+/* barre avant */
+.b-bar{width:1240px;height:72px;flex-direction:row;align-items:center}
+.b-bar .in{display:flex;align-items:center;gap:16px;padding:0 12px;flex:1;min-width:0}
+.b-bar .headline{flex:1;font-family:var(--mono);font-size:18px;color:var(--red3)}
+
+/* ---------- APRÈS : HUD de la maquette validée ---------- */
+.a-win{background:#0b0f15;display:flex;flex-direction:column;overflow:hidden;position:relative;color:var(--s200);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  box-shadow:inset 0 0 0 1px #22d3ee40}
+.a-hdr{display:flex;align-items:center;gap:10px;padding:9px 12px 8px;background:linear-gradient(180deg,#0f1b28,#0b0f15);border-bottom:1px solid #1c2633}
+.a-hdr .sys{flex:1;min-width:0}
+.a-hdr .sys strong{font-size:16px;color:var(--s100);display:flex;gap:8px;align-items:baseline}
+.a-hdr .sys small{display:block;font-size:12px;color:var(--s400);margin-top:1px}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--em)}
+.live i{width:6px;height:6px;border-radius:50%;background:var(--em);box-shadow:0 0 6px var(--em)}
+.live.warn{color:var(--amber)}.live.warn i{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.a-pinned{padding:8px 10px;border-bottom:1px solid #1c2633;background:#0b0f15}
+.a-threat{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:7px 9px;border-left:3px solid var(--red);
+  background:linear-gradient(90deg,#f8717138,#f871710d);clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+.a-threat .j{font-family:var(--mono);font-size:30px;line-height:.9;color:var(--red);text-align:center}
+.a-threat .j small{display:block;font-family:var(--display);font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red3);margin-top:3px}
+.a-threat .t{font-size:15px;font-weight:700;color:#fff}
+.a-threat .m{font-size:12px;color:#fecaca;margin-top:1px}
+.a-threat .r{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.dg{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11.5px;padding:0 5px;border:1px solid color-mix(in srgb,var(--d) 60%,transparent);color:var(--d);background:color-mix(in srgb,var(--d) 12%,transparent);white-space:nowrap}
+.dg b{font-family:var(--display);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.d-hi{--d:var(--red)}.d-mid{--d:var(--amber)}.d-lo{--d:var(--s400)}.d-unk{--d:var(--s500)}
+.a-unknown{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:7px 9px;border-left:3px solid var(--amber);background:linear-gradient(90deg,#fbbf2426,#fbbf2408)}
+.a-unknown .j{font-family:var(--mono);font-size:26px;color:var(--amber);text-align:center;line-height:1}
+.a-unknown .t{font-size:14px;font-weight:700;color:var(--amber2)}
+.a-unknown .m{font-size:12px;color:var(--s400)}
+.a-scroll{flex:1;min-height:0;overflow:hidden;position:relative}
+.a-scroll .map{margin:8px 10px 0}
+.a-sect{display:flex;align-items:center;gap:6px;margin:10px 10px 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--cyan)}
+.a-sect span{font-family:var(--mono);font-weight:400;color:var(--s400);letter-spacing:0}
+.a-sect::after{content:"";flex:1;height:1px;background:#1c2633}
+.a-list{display:flex;flex-direction:column;gap:2px;padding:0 10px}
+.a-rep{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;padding:5px 7px;border-left:2px solid;background:linear-gradient(90deg,color-mix(in srgb,currentColor 10%,transparent),transparent 60%)}
+.a-rep .age{font-family:var(--mono);font-size:12px}
+.a-rep .s{font-size:13.5px;font-weight:700;color:var(--s100);display:flex;gap:5px;align-items:center}
+.a-rep .s i{font-style:normal;font-family:var(--mono);font-size:11.5px;font-weight:400;border:1px solid currentColor;padding:0 4px;color:inherit}
+.a-rep .sum{font-size:12px;color:var(--s400)}
+.a-rep .r{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.a-rep .src{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--s500)}
+.a-foot{display:flex;align-items:center;gap:10px;border-top:1px solid #1c2633;padding:6px 12px;font-size:12px;color:var(--s400)}
+.a-foot .src{display:flex;align-items:center;gap:5px;color:var(--em3)}
+.a-foot .src i{width:6px;height:6px;border-radius:50%;background:var(--em)}
+.a-foot .src.warn{color:var(--amber2)}.a-foot .src.warn i{background:var(--amber)}
+.a-foot .push{margin-left:auto;display:flex;gap:8px;align-items:center}
+.callout{outline:1px dashed var(--new);outline-offset:2px;position:relative}
+.callout>.pin{position:absolute;right:-8px;top:-8px;z-index:3}
+
+/* fiche pilote en panneau */
+.sheet{position:absolute;inset:0;background:#0b0f15f2;z-index:2;display:flex;flex-direction:column;border-top:1px solid #22d3ee55}
+.sheet-h{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #1c2633}
+.sheet-h .back{color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.sheet-b{padding:10px;display:flex;flex-direction:column;gap:10px}
+.card-top{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center}
+.card-top .portrait{width:56px;height:56px}
+.card-top .portrait::after{left:16px;top:10px;width:24px;height:24px;box-shadow:0 28px 0 8px #1e293b}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #1c2633}
+.stats div{padding:6px 8px;border-right:1px solid #1c2633}
+.stats div:last-child{border-right:0}
+.stats small{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--s500)}
+.stats b{font-family:var(--mono);font-weight:400;font-size:18px;color:var(--s100)}
+
+/* barre après */
+.a-bar{width:340px;height:100px}
+.a-bar .l1{display:flex;align-items:center;gap:8px;padding:7px 12px 0}
+.a-bar .l1 strong{font-size:14px;color:var(--s100);display:flex;gap:6px;align-items:baseline;flex:1;min-width:0}
+.a-bar .l2{display:flex;align-items:center;gap:8px;padding:3px 12px 0}
+.a-bar .l2 .j{font-family:var(--mono);font-size:26px;line-height:1;color:var(--red)}
+.a-bar .l2 .t{font-size:14px;font-weight:700;color:#fff;flex:1;min-width:0}
+.a-bar .l2 .t small{font-size:11px;font-weight:600;color:var(--red3);letter-spacing:.08em;text-transform:uppercase;margin-right:4px}
+.a-bar .l3{display:flex;gap:8px;padding:3px 12px 0;font-size:12px;color:var(--s400)}
+.a-bar .l3 .sp{margin-left:auto;font-family:var(--mono)}
+
+.notes{margin-top:34px;max-width:1080px;display:grid;grid-template-columns:1fr 1fr;gap:10px 30px}
+.notes h2{grid-column:1/-1;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan)}
+.note{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:14px;line-height:1.4;color:var(--s300)}
+.note .pin{width:20px;height:20px;font-size:11px}
+.note b{color:var(--s100)}
+
+.mini{width:340px;padding:8px 10px;background:#0b0f15;box-shadow:inset 0 0 0 1px #22d3ee30}
+.mini .cap{font-size:11px;color:var(--s400);margin-bottom:5px}
+.a-threat.orange{border-left-color:var(--orange);background:linear-gradient(90deg,#fb923c30,#fb923c0a)}
+.a-threat.orange .j{color:var(--orange)}
+.a-threat.amber{border-left-color:var(--amber);background:linear-gradient(90deg,#fbbf2426,#fbbf2408)}
+.a-threat.amber .j{color:var(--amber)}.a-threat.amber .t{color:var(--amber2)}
+.a-threat .j em{display:block;font-style:normal;font-family:var(--display);font-size:9.5px;color:var(--s400);margin-top:2px;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes pulse{0%,100%{box-shadow:inset 0 0 0 0 #f8717100}50%{box-shadow:inset 0 0 0 2px #f87171cc}}
+.pulse{animation:pulse 1.2s ease-in-out 3}
+.titlebar{display:flex;align-items:center;gap:6px;background:#1f2937;color:#e5e7eb;font:12px system-ui,sans-serif;padding:4px 8px;border-radius:6px 6px 0 0;width:340px}
+.titlebar i{width:10px;height:10px;border-radius:50%;background:#475569;display:inline-block}
+</style>
+</head>
+<body>
+<h1>Compagnon Intel<span>Avant (app actuelle, origin/main) / après (proposition) · données fictives · <span class="tag-new">nouveau</span> = changement proposé</span></h1>
+
+<!-- ================= BARRE ================= -->
+<div class="row">
+  <div class="col">
+    <div class="stage before"><b>Barre · avant</b> · 1240 × 72</div>
+    <div class="b-win b-bar">
+      <div class="in">
+        <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:14px;font-weight:700;color:var(--s100)">Q2F-9X</span><span class="sec">-0.4</span></div>
+        <span class="b-reader" style="gap:0">direct</span>
+        <p class="headline trunc">2 · K7-MDS · 3 · 0:42</p>
+        <span class="score hi"><b>92</b><small>élevé</small></span>
+        <span class="btn hot">Route</span>
+        <span class="mono dim" style="font-size:12px">≤ 3 sauts</span>
+        <div class="sizes"><span class="on">B</span><span>C</span><span>D</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col">
+    <div class="stage"><b>Barre · après</b> · 340 × 100 <span class="tag-new">nouveau</span></div>
+    <div class="a-win a-bar callout"><span class="pin">1</span>
+      <div class="l1"><strong><span class="trunc">Q2F-9X</span><span class="sec">-0.4</span></strong><span class="live"><i></i>direct</span><div class="sizes"><span class="on">B</span><span>C</span><span>D</span></div></div>
+      <div class="l2"><span class="j">2</span><span class="t trunc"><small>sauts</small>3 hostiles · K7-MDS</span><span class="btn hot">Route</span></div>
+      <div class="l3"><span class="trunc">il y a 0:42 · Sabre, Loki · via 4M-HGL</span><span class="dg d-hi" style="margin-left:auto"><b>élevé</b> 92</span></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="stage"><b>Barre · après, aucune menace</b></div>
+    <div class="a-win a-bar">
+      <div class="l1"><strong><span class="trunc">Q2F-9X</span><span class="sec">-0.4</span></strong><span class="live"><i></i>direct</span><div class="sizes"><span class="on">B</span><span>C</span><span>D</span></div></div>
+      <div class="l2"><span class="j" style="color:var(--em)">✓</span><span class="t trunc" style="color:var(--em3)">Aucune menace signalée</span></div>
+      <div class="l3"><span class="trunc">dernier rapport : OP-F3K clr, il y a 4:05</span><span class="sp">≤ 3 sauts</span></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="stage"><b>Barre · après, lecture arrêtée</b> <span class="tag-new">nouveau</span></div>
+    <div class="a-win a-bar callout"><span class="pin">4</span>
+      <div class="l1"><strong><span class="trunc">Q2F-9X</span><span class="sec">-0.4</span></strong><span class="live warn"><i></i>lecture arrêtée</span><div class="sizes"><span class="on">B</span><span>C</span><span>D</span></div></div>
+      <div class="l2"><span class="j" style="color:var(--amber)">?</span><span class="t trunc" style="color:var(--amber2)">Menace inconnue</span><span class="btn acc">Sources</span></div>
+      <div class="l3"><span class="trunc">aucun chatlog lu : rouvrir Intel &gt; Sources</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= COMPACT ================= -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="mapg">
+      <rect width="336" height="210" fill="#070a0f"/>
+      <g stroke="#334155" stroke-width="1.2" fill="none">
+        <path d="M60 30 L130 75 L175 105 L220 80 L290 45"/><path d="M130 75 L95 125 L40 95"/><path d="M175 105 L160 160 L130 185"/>
+        <path d="M220 80 L270 120"/><path d="M40 95 L60 30"/>
+      </g>
+      <path d="M60 30 L130 75 L175 105" stroke="#f87171" stroke-width="2" fill="none"/>
+      <path d="M220 80 L320 70" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
+      <path d="M175 105 Q230 160 300 180" stroke="#a78bfa" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
+      <circle cx="60" cy="30" r="7" fill="#f87171"/><circle cx="60" cy="30" r="11" fill="none" stroke="#f8717160"/>
+      <circle cx="130" cy="75" r="3.5" fill="#64748b"/><circle cx="95" cy="125" r="3.5" fill="#64748b"/><circle cx="40" cy="95" r="3.5" fill="#64748b"/>
+      <circle cx="220" cy="80" r="3.5" fill="#64748b"/><circle cx="270" cy="120" r="3.5" fill="#64748b"/><circle cx="130" cy="185" r="3.5" fill="#64748b"/>
+      <circle cx="290" cy="45" r="5" fill="#fbbf24"/><circle cx="160" cy="160" r="5" fill="#34d399"/><circle cx="300" cy="180" r="5" fill="#fb923c"/>
+      <circle cx="175" cy="105" r="6" fill="none" stroke="#22d3ee" stroke-width="2"/><circle cx="175" cy="105" r="2.5" fill="#22d3ee"/>
+      <g font-family="Share Tech Mono,monospace" font-size="9.5" fill="#94a3b8">
+        <text x="72" y="28" fill="#fca5a5">K7-MDS 3</text><text x="136" y="70">4M-HGL</text><text x="184" y="109" fill="#e2e8f0">Q2F-9X</text>
+        <text x="262" y="38">YZ-LQL 1</text><text x="168" y="163">OP-F3K</text><text x="250" y="196">5BTK-M 2</text><text x="8" y="108">9-GBPD</text>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<div class="row">
+  <div class="col">
+    <div class="stage before"><b>Compact · avant</b> · 360 × 640</div>
+    <div class="b-win" style="width:360px;height:640px">
+      <div class="b-hdr">
+        <div style="flex:1;min-width:0"><div class="b-sys"><span>Q2F-9X</span><span class="sec">-0.4</span></div><p class="dim" style="font-size:12px;margin-top:2px">Aldarin · Kael Morrow</p></div>
+        <span class="b-reader"><i></i>direct</span>
+        <div class="sizes"><span>B</span><span class="on">C</span><span>D</span></div>
+      </div>
+      <div class="b-scroll fade">
+        <div class="b-threat"><div class="j">2<small>sauts</small></div><div class="trunc"><p class="trunc">3 hostiles à K7-MDS</p><span class="trunc">Vex Arden, Moru Tal · Sabre, Loki · il y a 0:42 · aldarin.intel</span></div><span class="btn hot">Route</span></div>
+        <div class="map"><svg viewBox="0 0 336 210"><use href="#mapg"/></svg></div>
+        <div class="b-h3">Hostiles signalés <span>4</span></div>
+        <div class="b-list">
+          <div class="b-pilot"><div class="portrait"></div><div class="trunc"><div class="n"><span>Vex Arden</span><em>[Black Talon]</em></div><div class="d trunc">K7-MDS · Sabre · 412 détruits · 37 perdus</div></div><span class="score hi"><b>92</b><small>élevé</small></span></div>
+          <div class="b-pilot"><div class="portrait"></div><div class="trunc"><div class="n"><span>Moru Tal</span><em>[Black Talon]</em></div><div class="d trunc">K7-MDS · Loki · 96 détruits · 41 perdus</div></div><span class="score mid"><b>63</b><small>moyen</small></span></div>
+          <div class="b-pilot"><div class="portrait"></div><div class="trunc"><div class="n"><span>Ilse Korvane</span><em>[Korvane Holdings]</em></div><div class="d trunc">YZ-LQL · Heron · 3 détruits · 19 perdus</div></div><span class="score lo"><b>8</b><small>faible</small></span></div>
+          <div class="b-pilot"><div class="portrait"></div><div class="trunc"><div class="n"><span>Sable Quorne</span></div><div class="d trunc" style="color:var(--amber2)">non résolu</div></div><span class="score unk" style="font-size:14px">inconnu</span></div>
+        </div>
+        <div class="b-h3">Rapports <span>5</span></div>
+        <div class="b-list">
+          <div class="b-rep fresh"><span class="age">0:42</span><span class="trunc"><span class="s">K7-MDS <i>2</i></span><span class="sum trunc">Vex Arden, Moru Tal · Sabre, Loki</span></span><span class="src trunc">aldarin.intel</span></div>
+          <div class="b-rep recent"><span class="age">3:10</span><span class="trunc"><span class="s">5BTK-M <i>2</i></span><span class="sum trunc">2 non nommés</span></span><span class="src trunc">corp</span></div>
+        </div>
+      </div>
+      <div class="b-foot"><span class="seg"><span>2</span><span class="on">3</span><span>5</span><span>8</span></span><span class="mono">≤ 3 sauts</span><span class="mute">Muet</span></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="stage"><b>Compact · après</b> · 360 × 640</div>
+    <div class="a-win" style="width:360px;height:640px">
+      <div class="a-hdr">
+        <div class="sys"><strong><span class="trunc">Q2F-9X</span><span class="sec">-0.4</span></strong><small class="trunc">Aldarin · Kael Morrow</small></div>
+        <span class="live"><i></i>direct</span>
+        <div class="sizes"><span>B</span><span class="on">C</span><span>D</span></div>
+      </div>
+      <div class="a-pinned callout"><span class="pin">2</span>
+        <div class="a-threat"><div class="j">2<small>sauts</small></div>
+          <div class="trunc"><div class="t trunc">3 hostiles · K7-MDS</div><div class="m trunc">Sabre, Loki · via 4M-HGL · il y a 0:42</div></div>
+          <div class="r"><span class="dg d-hi"><b>élevé</b> 92</span><span class="btn hot">Route</span></div>
+        </div>
+      </div>
+      <div class="a-scroll">
+        <div class="map"><svg viewBox="0 0 336 210"><use href="#mapg"/></svg></div>
+        <div class="a-sect">Rapports <span>5</span></div>
+        <div class="a-list callout" style="margin:0 10px;padding:0"><span class="pin">3</span>
+          <div class="a-rep fresh"><span class="age">0:42</span><span class="trunc"><span class="s">K7-MDS <i>2</i></span><span class="sum trunc" style="display:block">Vex Arden, Moru Tal · Sabre, Loki</span></span><span class="r"><span class="dg d-hi"><b>élevé</b> 92</span><span class="src">aldarin.intel</span></span></div>
+          <div class="a-rep recent"><span class="age">3:10</span><span class="trunc"><span class="s">5BTK-M <i>1 pont</i></span><span class="sum trunc" style="display:block">2 non nommés · gate X-70MU</span></span><span class="r"><span class="dg d-unk"><b>inconnu</b> ?</span><span class="src">corp</span></span></div>
+          <div class="a-rep clear"><span class="age">4:05</span><span class="trunc"><span class="s">OP-F3K <i>1</i></span><span class="sum trunc" style="display:block">clr</span></span><span class="r"><span class="src">aldarin.intel</span></span></div>
+          <div class="a-rep aging"><span class="age">9:30</span><span class="trunc"><span class="s">YZ-LQL <i>2</i></span><span class="sum trunc" style="display:block">Ilse Korvane · Heron</span></span><span class="r"><span class="dg d-lo"><b>faible</b> 8</span><span class="src">aldarin.intel</span></span></div>
+        </div>
+      </div>
+      <div class="a-foot callout"><span class="pin">5</span><span class="src"><i></i>2 canaux · relais reçu</span><span class="push"><span class="seg"><span>2</span><span class="on">3</span><span>5</span><span>8</span></span><span class="mute" style="margin-left:0">Muet</span></span></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="stage"><b>Compact · après, fiche pilote</b> <span class="tag-new">nouveau</span></div>
+    <div class="a-win" style="width:360px;height:640px">
+      <div class="a-hdr">
+        <div class="sys"><strong><span class="trunc">Q2F-9X</span><span class="sec">-0.4</span></strong><small class="trunc">Aldarin · Kael Morrow</small></div>
+        <span class="live"><i></i>direct</span>
+        <div class="sizes"><span>B</span><span class="on">C</span><span>D</span></div>
+      </div>
+      <div class="a-pinned">
+        <div class="a-threat"><div class="j">2<small>sauts</small></div>
+          <div class="trunc"><div class="t trunc">3 hostiles · K7-MDS</div><div class="m trunc">Sabre, Loki · via 4M-HGL · il y a 0:42</div></div>
+          <div class="r"><span class="dg d-hi"><b>élevé</b> 92</span><span class="btn hot">Route</span></div>
+        </div>
+      </div>
+      <div class="a-scroll">
+        <div class="sheet callout"><span class="pin">6</span>
+          <div class="sheet-h"><span class="back">← Rapports</span><span class="faint" style="margin-left:auto;font-size:12px">pilote 1 / 3 ›</span></div>
+          <div class="sheet-b">
+            <div class="card-top"><div class="portrait"></div><div class="trunc"><div style="font-size:16px;font-weight:700;color:var(--s100)">Vex Arden</div><div class="dim trunc" style="font-size:12px">Black Talon [BTLN] · Nightfall Coalition</div><div style="font-size:12px;margin-top:2px">Standing : <span style="color:var(--red)">rouge</span></div></div><div class="score hi" style="flex-direction:column;gap:2px"><b style="font-size:32px">92</b><small>élevé</small></div></div>
+            <div class="stats"><div><small>détruits</small><b>412</b></div><div><small>perdus</small><b>37</b></div><div><small>actif récent</small><b>38</b></div></div>
+            <div class="dim" style="font-size:12px">Vu à K7-MDS il y a 0:42 · Sabre · aldarin.intel</div>
+            <div><div class="a-sect" style="margin:0 0 4px">Repères de hotdrop</div><div style="display:flex;gap:5px"><span class="dg d-hi"><b>Cyno covert</b></span><span class="dg d-hi"><b>Black Ops</b></span></div></div>
+            <details open style="font-size:12px"><summary class="a-sect" style="margin:0 0 4px;cursor:pointer">Profil de combat</summary>
+              <div class="dim">Part solo <b class="mono" style="color:var(--s100);font-weight:400">18 %</b> · Gang moyen <b class="mono" style="color:var(--s100);font-weight:400">6</b></div>
+              <div style="display:flex;align-items:flex-end;gap:2px;height:22px;margin-top:4px"><i style="flex:1;background:#22d3ee55;height:3px"></i><i style="flex:1;background:#22d3ee55;height:2px"></i><i style="flex:1;background:#22d3ee55;height:2px"></i><i style="flex:1;background:#22d3ee55;height:4px"></i><i style="flex:1;background:#22d3ee77;height:6px"></i><i style="flex:1;background:#22d3ee55;height:4px"></i><i style="flex:1;background:#22d3ee55;height:3px"></i><i style="flex:1;background:#22d3ee55;height:2px"></i><i style="flex:1;background:#22d3ee55;height:2px"></i><i style="flex:1;background:#22d3ee55;height:3px"></i><i style="flex:1;background:#22d3ee77;height:5px"></i><i style="flex:1;background:#22d3ee77;height:8px"></i><i style="flex:1;background:#22d3ee99;height:12px"></i><i style="flex:1;background:#22d3eecc;height:16px"></i><i style="flex:1;background:#22d3eeff;height:20px"></i><i style="flex:1;background:#22d3eeff;height:22px"></i><i style="flex:1;background:#22d3eecc;height:18px"></i><i style="flex:1;background:#22d3ee99;height:14px"></i><i style="flex:1;background:#22d3ee99;height:12px"></i><i style="flex:1;background:#22d3ee77;height:9px"></i><i style="flex:1;background:#22d3ee77;height:7px"></i><i style="flex:1;background:#22d3ee55;height:5px"></i><i style="flex:1;background:#22d3ee55;height:4px"></i><i style="flex:1;background:#22d3ee55;height:3px"></i></div>
+              <div class="faint" style="font-size:10px">Heures d'activité (UTC)</div>
+            </details>
+            <details style="font-size:12px"><summary class="a-sect" style="margin:0;cursor:pointer">Profil public</summary></details>
+            <div style="display:flex;gap:6px"><span class="btn acc">Ouvrir en jeu</span><span class="btn acc">zKillboard ↗</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="a-foot"><span class="src"><i></i>2 canaux · relais reçu</span><span class="push"><span class="seg"><span>2</span><span class="on">3</span><span>5</span><span>8</span></span><span class="mute" style="margin-left:0">Muet</span></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ÉTAT DÉGRADÉ ================= -->
+<div class="row">
+  <div class="col">
+    <div class="stage before"><b>Compact · avant, lecture arrêtée</b></div>
+    <div class="b-win" style="width:360px;height:420px">
+      <div class="b-hdr">
+        <div style="flex:1;min-width:0"><div class="b-sys"><span>Q2F-9X</span><span class="sec">-0.4</span></div><p class="dim" style="font-size:12px;margin-top:2px">Aldarin · Kael Morrow</p></div>
+        <span class="b-reader stop">lecture arrêtée</span>
+        <div class="sizes"><span>B</span><span class="on">C</span><span>D</span></div>
+      </div>
+      <div class="b-scroll fade">
+        <p class="b-notice">Picture-in-Picture indisponible : le compagnon s'est ouvert en popup.</p>
+        <div class="b-folder"><p>Aucun dossier Chatlogs choisi.</p><p>Le dossier se choisit depuis la fenêtre principale, dans Intel &gt; Sources.</p><span class="btn acc">Ouvrir Intel &gt; Sources</span></div>
+        <p class="b-ok">Aucune menace signalée</p>
+        <div class="map"><svg viewBox="0 0 336 210"><use href="#mapg"/></svg></div>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="stage"><b>Compact · après, lecture arrêtée</b> <span class="tag-new">nouveau</span></div>
+    <div class="a-win" style="width:360px;height:420px">
+      <div class="a-hdr">
+        <div class="sys"><strong><span class="trunc">Q2F-9X</span><span class="sec">-0.4</span></strong><small class="trunc">Aldarin · Kael Morrow</small></div>
+        <span class="live warn"><i></i>lecture arrêtée</span>
+        <div class="sizes"><span>B</span><span class="on">C</span><span>D</span></div>
+      </div>
+      <div class="a-pinned callout"><span class="pin">4</span>
+        <div class="a-unknown"><div class="j">?</div><div class="trunc"><div class="t">Menace inconnue</div><div class="m trunc">Aucun dossier Chatlogs choisi</div></div><span class="btn acc">Sources</span></div>
+      </div>
+      <div class="a-scroll">
+        <div class="map"><svg viewBox="0 0 336 210"><use href="#mapg"/></svg></div>
+      </div>
+      <div class="a-foot"><span class="src warn"><i></i>popup : PiP indisponible</span><span class="push"><span class="seg"><span>2</span><span class="on">3</span><span>5</span><span>8</span></span></span></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= RÈGLES DE LA MENACE ================= -->
+<div class="row">
+  <div class="col">
+    <div class="stage before"><b>« clr » · avant</b></div>
+    <div class="mini"><div class="cap">Rapports : 0:30 K7-MDS <b style="color:var(--em)">clr</b> · 2:40 K7-MDS 3 hostiles</div>
+      <div class="a-threat " ><div class="j">2<small>sauts</small></div><div class="trunc"><div class="t trunc">3 hostiles · K7-MDS</div><div class="m trunc">Sabre, Loki · il y a 2:40</div></div><div class="r"><span class="dg d-hi"><b>élevé</b> 92</span><span class="btn hot">Route</span></div></div>
+      <div class="cap" style="margin:5px 0 0">reste rouge jusqu'à 15 min, alors que la carte est verte</div></div>
+  </div>
+  <div class="col">
+    <div class="stage"><b>« clr » · après</b> <span class="tag-new">nouveau</span></div>
+    <div class="mini callout"><span class="pin">7</span><div class="cap">Rapports : 0:30 K7-MDS <b style="color:var(--em)">clr</b> · 2:40 K7-MDS 3 hostiles · 3:10 5BTK-M 2</div>
+      <div class="a-threat orange" ><div class="j">2<small>sauts</small></div><div class="trunc"><div class="t trunc">2 hostiles · 5BTK-M</div><div class="m trunc">gate X-70MU · il y a 3:10 · K7-MDS clr il y a 0:30</div></div><div class="r"><span class="btn hot">Route</span></div></div>
+      <div class="cap" style="margin:5px 0 0">le clr retire K7-MDS ; on passe à la menace suivante, ou au vert s'il n'y en a plus</div></div>
+  </div>
+  <div class="col">
+    <div class="stage before"><b>Origine · avant</b></div>
+    <div class="mini"><div class="cap">Personnage choisi : Kael Morrow (Q2F-9X) · alt Kael Morrow II à ZXB-VC</div>
+      <div class="a-threat " ><div class="j">4<small>sauts</small></div><div class="trunc"><div class="t trunc">3 hostiles · RF-K9W</div><div class="m trunc">il y a 0:42</div></div><div class="r"><span class="dg d-hi"><b>élevé</b> 92</span><span class="btn hot">Route</span></div></div>
+      <div class="cap" style="margin:5px 0 0">le son part pour l'alt à 1 saut, le bandeau dit 4</div></div>
+  </div>
+  <div class="col">
+    <div class="stage"><b>Origine · après</b> <span class="tag-new">nouveau</span></div>
+    <div class="mini callout"><span class="pin">8</span><div class="cap">Même situation</div>
+      <div class="a-threat " ><div class="j">1<small>sauts</small></div><div class="trunc"><div class="t trunc">3 hostiles · RF-K9W</div><div class="m trunc">il y a 0:42 · de Kael Morrow II</div></div><div class="r"><span class="dg d-hi"><b>élevé</b> 92</span><span class="btn hot">Route</span></div></div>
+      <div class="cap" style="margin:5px 0 0">les sauts comptent depuis le perso le plus proche, comme le son, et le perso est nommé</div></div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col">
+    <div class="stage"><b>Couleur selon l'âge · après</b> <span class="tag-new">nouveau</span> · mêmes paliers que la liste des rapports (2 / 5 / 15 min)</div>
+    <div class="callout" style="display:flex;gap:14px"><span class="pin">9</span>
+      <div class="mini"><div class="cap">moins de 2 min</div><div class="a-threat " ><div class="j">2<small>sauts</small></div><div class="trunc"><div class="t trunc">3 hostiles · K7-MDS</div><div class="m trunc">Sabre, Loki · il y a 0:42</div></div><div class="r"><span class="dg d-hi"><b>élevé</b> 92</span><span class="btn hot">Route</span></div></div></div>
+      <div class="mini"><div class="cap">2 à 5 min</div><div class="a-threat orange" ><div class="j">2<small>sauts</small></div><div class="trunc"><div class="t trunc">3 hostiles · K7-MDS</div><div class="m trunc">Sabre, Loki · il y a 3:20</div></div><div class="r"><span class="dg d-hi"><b>élevé</b> 92</span><span class="btn hot">Route</span></div></div></div>
+      <div class="mini"><div class="cap">5 à 15 min</div><div class="a-threat amber" ><div class="j">2<small>sauts</small></div><div class="trunc"><div class="t trunc">3 hostiles · K7-MDS</div><div class="m trunc">Sabre, Loki · il y a 9:05</div></div><div class="r"><span class="dg d-hi"><b>élevé</b> 92</span><span class="btn hot">Route</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col">
+    <div class="stage"><b>Signal même en Muet · après</b> <span class="tag-new">nouveau</span></div>
+    <div class="callout"><span class="pin">10</span>
+      <div class="titlebar"><i></i><span class="trunc">⚠ 2 sauts · K7-MDS · 3 hostiles</span></div>
+      <div class="mini" style="width:340px"><div class="a-threat pulse" style="box-shadow:inset 0 0 0 2px #f87171cc"><div class="j">2<small>sauts</small></div><div class="trunc"><div class="t trunc">3 hostiles · K7-MDS</div><div class="m trunc">Sabre, Loki · il y a 0:04</div></div><div class="r"><span class="dg d-hi"><b>élevé</b> 92</span><span class="btn hot">Route</span></div></div>
+        <div class="cap" style="margin:5px 0 0">nouvelle menace dans le seuil : 3 pulsations du cadre, puis fixe ; le titre de la fenêtre (visible dans la barre des tâches) reprend sauts et système, et redevient « EVE Tools · compagnon Intel » sans menace</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="notes">
+  <h2>Ce qui change</h2>
+  <div class="note"><span class="pin">1</span><div><b>Barre en bloc de 340 × 100</b>, qu'on peut poser dans un coin du client. Trois lignes lisibles (sauts, hostiles et système, âge et vaisseaux) au lieu de la chaîne <span class="mono">2 · K7-MDS · 3 · 0:42</span>.</div></div>
+  <div class="note"><span class="pin">2</span><div><b>Menace épinglée sous l'en-tête</b>, hors du défilement : toujours visible, même quand on fait défiler les rapports. Elle porte aussi la note de danger du pilote le plus dangereux.</div></div>
+  <div class="note"><span class="pin">3</span><div><b>Compact = menace, carte, rapports.</b> La liste « Hostiles signalés » ne reste qu'en Détail. Chaque rapport affiche la note de danger de son pilote le plus dangereux et « 1 pont » quand un pont compte dans la distance.</div></div>
+  <div class="note"><span class="pin">4</span><div><b>Jamais de faux « Aucune menace »</b> : sans chatlog lu ni relais reçu, la zone de menace affiche « Menace inconnue » en ambre, avec le bouton Sources. Le panneau de dossier sur trois lignes disparaît.</div></div>
+  <div class="note"><span class="pin">5</span><div><b>Pied de page = état des sources</b> (nombre de canaux lus, relais) à gauche ; portée et Muet à droite. La notice de la fenêtre (popup, PiP) y passe aussi, sur une ligne.</div></div>
+  <div class="note"><span class="pin">6</span><div><b>Fiche pilote en panneau</b> par-dessus la liste, sous la menace qui reste visible : retour « ← Rapports » qui garde la position, et pilote suivant. Elle s'ouvre en cliquant la note de danger d'un rapport. Depuis V0.41.1, la fiche a gagné le profil public (#2207), les repères de hotdrop (#2204) et le profil de combat (#2206) : elle fait 251 lignes contre 141. Intégrée à la liste comme aujourd'hui, elle occuperait tout le Compact. En panneau, les repères de hotdrop viennent en premier, les sections longues sont repliables.</div></div>
+  <div class="note"><span class="pin">7</span><div><b>« clr » retire la menace</b> : un clr plus récent dans le même système retire ses rapports hostiles du bandeau, qui passe à la menace suivante ou au vert. La carte fait déjà ce calcul.</div></div>
+  <div class="note"><span class="pin">8</span><div><b>Une seule origine</b> : le bandeau compte les sauts depuis le personnage le plus proche, comme le son, et le nomme. Le choix du personnage dans l'en-tête ne recentre plus que la carte.</div></div>
+  <div class="note"><span class="pin">9</span><div><b>Le bandeau vieillit</b> : rouge, puis orange, puis ambre, avec les paliers de 2, 5 et 15 min déjà utilisés dans la liste des rapports (<span class="mono">reportAge.ts</span>).</div></div>
+  <div class="note"><span class="pin">10</span><div><b>Alerte visible même en Muet</b> : le cadre pulse trois fois à l'arrivée d'une menace dans le seuil, puis reste fixe, et le titre de la fenêtre affiche sauts et système.</div></div>
+</div>
+</body>
+</html>
