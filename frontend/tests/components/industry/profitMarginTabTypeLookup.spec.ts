@@ -44,6 +44,7 @@ const USER_SETTINGS: UserSettings = {
   courierHubSolarSystemName: 'C-J6MT',
   jumpBridgeCostPerM3: 50,
   maxJobDurationDays: 2,
+  rawMaterialSafetyMarginPercent: 0,
 }
 
 const FEROX_MARGIN: ProfitMarginResult = {

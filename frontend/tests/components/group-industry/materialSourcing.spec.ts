@@ -5,7 +5,8 @@ import en from '@/i18n/locales/en.json'
 import fr from '@/i18n/locales/fr.json'
 import MaterialSourcing from '@/components/group-industry/MaterialSourcing.vue'
 import { apiRequest } from '@/services/api'
-import type { MaterialSourcingRow, ProjectMaterialSourcing } from '@/stores/group-industry/types'
+import type { BomItem, GroupProject, MaterialSourcingRow, ProjectMaterialSourcing } from '@/stores/group-industry/types'
+import { useGroupProjectStore } from '@/stores/group-industry/project'
 import {
   MEXALLON_FALLBACK_TO_JITA,
   MEXALLON_TYPE_ID,
@@ -212,5 +213,19 @@ describe('MaterialSourcing', () => {
     await flushPromises()
 
     expect(wrapper.get('[data-testid="material-sourcing-error"]').text()).toContain('boom')
+  })
+
+  it('recalls the safety margin included in the remaining quantity of a material, never a +0', async () => {
+    const wrapper = await mountSourcing([TRITANIUM_AT_JITA, MORPHITE_AT_STRUCTURE])
+    const projectStore = useGroupProjectStore()
+    projectStore.currentProject = { id: PROJECT_ID, rawMaterialSafetyMarginPercent: 10, effectiveRawMaterialSafetyMarginPercent: 10 } as unknown as GroupProject
+    projectStore.bomItems = [
+      { id: 'line-tritanium', typeId: TRITANIUM_TYPE_ID, isJob: false, safetyMarginQuantity: 1_091 },
+      { id: 'line-morphite', typeId: MORPHITE_TYPE_ID, isJob: false, safetyMarginQuantity: 0 },
+    ] as unknown as BomItem[]
+    await flushPromises()
+
+    expect([partText(wrapper, TRITANIUM_TYPE_ID, 'safety-margin'), partText(wrapper, MORPHITE_TYPE_ID, 'safety-margin')]).toEqual(['incl. +1,091 margin', 'absent'])
+    expect(wrapper.get('[data-testid="safety-margin-badge"]').text()).toBe('Safety margin 10 % · this project')
   })
 })

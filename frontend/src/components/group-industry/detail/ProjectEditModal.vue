@@ -3,6 +3,7 @@ import { useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from '@/components/common/BaseModal.vue'
 import MaxJobDurationField from '@/components/group-industry/MaxJobDurationField.vue'
+import SafetyMarginField from '@/components/group-industry/SafetyMarginField.vue'
 import ProjectFixedRunsField from '@/components/group-industry/ProjectFixedRunsField.vue'
 import ProducerCharactersSelect from '@/components/group-industry/ProducerCharactersSelect.vue'
 import SellStructureSelect from '@/components/group-industry/SellStructureSelect.vue'
@@ -121,6 +122,7 @@ defineExpose({ focusContainerNames })
       <p v-if="form.sellStructureId === null" data-testid="sell-structure-unset" class="text-xs text-slate-500">{{ t('groupIndustry.sellStructure.notSet') }}</p>
       <ProducerCharactersSelect v-model="form.producerCharacterIds" :disabled="isCompleted" />
       <MaxJobDurationField v-model="form.maxJobDurationDays" :disabled="isCompleted" />
+      <SafetyMarginField v-model="form.rawMaterialSafetyMarginPercent" :disabled="isCompleted" />
       <ProjectFixedRunsField v-model="form.fixedRuns" :disabled="isCompleted" />
       <div>
         <label class="flex items-center gap-2.5 cursor-pointer">

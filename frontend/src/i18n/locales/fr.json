@@ -2289,6 +2289,9 @@
       "noProjectsDescription": "Créez votre premier projet industriel pour commencer"
     },
     "config": {
+      "safetyMargin": "Marge de sécurité matières (%)",
+      "safetyMarginHint": "Ajoutée aux matières premières à acheter, arrondie à l'unité supérieure. De 0 à 50 %.",
+      "safetyMarginError": "Échec de l'enregistrement de la marge de sécurité.",
       "maxJobDuration": "Durée max des jobs",
       "maxJobDurationHint": "Les jobs dépassant cette durée seront découpés automatiquement",
       "maxJobDurationError": "Échec de l'enregistrement de la durée max des jobs.",
@@ -6208,6 +6211,15 @@
       "defaultHint": "Valeur de vos réglages industrie. Les jobs plus longs sont découpés.",
       "projectHint": "Propre à ce projet. Les jobs plus longs sont découpés."
     },
+    "safetyMargin": {
+      "defaultHint": "Valeur de vos réglages industrie. Ajoutée aux matières premières à acheter.",
+      "projectHint": "Propre à ce projet (défaut du compte : {percent} %). Ajoutée aux matières premières à acheter.",
+      "badgeProject": "Marge de sécurité {percent} % · ce projet",
+      "badgeAccount": "Marge de sécurité {percent} % · défaut du compte",
+      "line": "+{quantity} marge",
+      "lineTitle": "{required} requis, {total} avec la marge de sécurité, arrondie à l'unité supérieure",
+      "included": "dont +{quantity} marge"
+    },
     "sellStructure": {
       "label": "Structure de vente",
       "none": "Aucune structure de marché configurée",
@@ -7049,7 +7061,9 @@
     },
     "splitOverhead": {
       "title": "Surcoût en {jobs} jobs au lieu de {bomJobs}",
-      "percent": "(+{percent} %)"
+      "percent": "(+{percent} %)",
+      "coveredBySafetyMargin": "couvert par la marge de sécurité",
+      "coveredByMargin": "couvert par la marge"
     },
     "accessCheck": {
       "button": "Vérifier l'accès",

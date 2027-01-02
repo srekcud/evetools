@@ -109,6 +109,24 @@ describe('useGroupIndustryDetailEdit', () => {
     expect(onDurationSaved).toHaveBeenCalledOnce()
   })
 
+  it('sends the raw material safety margin only once it changed and refreshes the plan, null giving it back to the account default', async () => {
+    const onPlanSettingSaved = vi.fn()
+    const edit = mountEdit(nyxProject('in_progress', 'owner', { rawMaterialSafetyMarginPercent: 10 }), onPlanSettingSaved)
+    edit.openEditModal()
+    expect(edit.editForm.value.rawMaterialSafetyMarginPercent).toBe(10)
+    await edit.handleEditSave()
+    expect(sentPatch()).not.toHaveProperty('rawMaterialSafetyMarginPercent')
+    expect(onPlanSettingSaved).not.toHaveBeenCalled()
+
+    vi.mocked(apiRequest).mockClear()
+    edit.openEditModal()
+    edit.editForm.value.rawMaterialSafetyMarginPercent = null
+    await edit.handleEditSave()
+
+    expect(sentPatch()).toHaveProperty('rawMaterialSafetyMarginPercent', null)
+    expect(onPlanSettingSaved).toHaveBeenCalledOnce()
+  })
+
   it('sends the fixed runs option only once it changed and refreshes the plan', async () => {
     const onPlanSettingSaved = vi.fn()
     const edit = mountEdit(nyxProject('in_progress', 'owner', { fixedRuns: false }), onPlanSettingSaved)

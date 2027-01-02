@@ -161,6 +161,8 @@ function projectOf(sellStructureId: number | null): GroupProject {
     excludesInvention: false,
     minimumOutsideSaving: 5,
     maxJobDurationDays: null,
+    rawMaterialSafetyMarginPercent: null,
+    effectiveRawMaterialSafetyMarginPercent: null,
     fixedRuns: false,
     sellStructureId,
     sellStructureName: sellStructureId === null ? null : PERIMETER_STRUCTURE.name,

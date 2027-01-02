@@ -11,6 +11,8 @@ import { multibuyText } from '@/utils/multibuy'
 import { useProjectPanelReload } from '@/composables/useProjectPanelReload'
 import { useRefetchOnReconnect } from '@/composables/useRefetchOnReconnect'
 import UnknownContributionValue from './UnknownContributionValue.vue'
+import SafetyMarginBadge from './SafetyMarginBadge.vue'
+import { useGroupProjectStore } from '@/stores/group-industry/project'
 
 const DASH = '—'
 
@@ -33,6 +35,7 @@ const { formatIsk, formatNumber } = useFormatters()
 const { getTypeIconUrl, onImageError } = useEveImages()
 const syncStore = useSyncStore()
 const sourcingStore = useGroupMaterialSourcingStore()
+const projectStore = useGroupProjectStore()
 
 const copiedList = ref<'jita' | 'structure' | null>(null)
 
@@ -44,6 +47,12 @@ const shortStructureName = computed(() => sourcing.value?.structureName?.split(S
 
 function multibuyOf(listed: MaterialSourcingRow[]): string {
   return multibuyText(listed.flatMap(row => (row.typeName === null ? [] : [{ typeName: row.typeName, quantity: row.quantity }])))
+}
+
+const safetyMarginByTypeId = computed(() => new Map(projectStore.materials.map(material => [material.typeId, material.safetyMarginQuantity])))
+
+function safetyMarginOf(row: MaterialSourcingRow): number {
+  return Math.min(safetyMarginByTypeId.value.get(row.typeId) ?? 0, row.quantity)
 }
 
 function copyList(list: 'jita' | 'structure'): void {
@@ -104,6 +113,7 @@ watch(
           rate: formatNumber(sourcing.courierIskPerCubicMeter),
           bridgeRate: formatNumber(sourcing.jumpBridgeIskPerCubicMeter),
         }) }}</span>
+        <SafetyMarginBadge />
       </div>
     </header>
 
@@ -186,6 +196,11 @@ watch(
 
               <td :data-testid="`material-sourcing-row-${row.typeId}-quantity`" class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">
                 {{ formatNumber(row.quantity) }}
+                <div
+                  v-if="safetyMarginOf(row) > 0"
+                  :data-testid="`material-sourcing-row-${row.typeId}-safety-margin`"
+                  class="mt-1 font-sans text-xs text-cyan-400"
+                >{{ t('groupIndustry.safetyMargin.included', { quantity: formatNumber(safetyMarginOf(row)) }) }}</div>
               </td>
 
               <td :data-testid="`material-sourcing-row-${row.typeId}-jita`" class="px-4 py-3 text-right font-mono tabular-nums text-slate-300">
