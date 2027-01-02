@@ -108,14 +108,15 @@ final class ProductionPlanningOwnedCopyRunsTest extends TestCase
         self::assertSame([4, 3], self::jobRunsOf($plan, self::HAMMERHEAD));
     }
 
-    public function testOwnedOriginalListedBeforeAnOwnedCopyDoesNotStopTheCapOfTheCopy(): void
+    #[Group('issue-2262')]
+    public function testOwnedOriginalListedBeforeAnOwnedCopyKeepsTheSdeLimitAndDoesNotStopTheCapOfTheCopy(): void
     {
         $plan = $this->planOf(
             [self::target(self::HAMMERHEAD, 7), self::target(self::HOBGOBLIN, 2), self::target(self::HOBGOBLIN, 6)],
             [self::HAMMERHEAD => self::ownedOriginal(), self::HOBGOBLIN => self::ownedCopy()],
         );
 
-        self::assertSame([7], self::jobRunsOf($plan, self::HAMMERHEAD));
+        self::assertSame([4, 3], self::jobRunsOf($plan, self::HAMMERHEAD));
         self::assertSame([2, 2, 2, 2], self::jobRunsOf($plan, self::HOBGOBLIN));
     }
 

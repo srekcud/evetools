@@ -12,14 +12,18 @@ use App\Entity\Sde\InvType;
 use App\Entity\User;
 use App\Enum\IndustryActivityType;
 use App\Industry\Application\InventionCatalog;
+use App\Industry\Application\OwnedBlueprintUse;
 use App\Industry\Application\ProductionPlanning;
 use App\Industry\Application\StructureTotalCostComparator;
 use App\Industry\Domain\ActivityKind;
+use App\Industry\Domain\BlueprintEfficiency;
+use App\Industry\Domain\MaterialEfficiency;
 use App\Industry\Domain\OutputPerRun;
 use App\Industry\Domain\Quantity;
 use App\Industry\Domain\Recipe;
 use App\Industry\Domain\RecipeMaterial;
 use App\Industry\Domain\Runs;
+use App\Industry\Domain\TimeEfficiency;
 use App\Repository\IndustryProjectContributionRepository;
 use App\Repository\IndustryUserSettingsRepository;
 use App\Repository\Sde\IndustryActivityProductRepository;
@@ -76,32 +80,12 @@ final class IndustryProjectServiceOwnedBlueprintTest extends TestCase
         self::THRASHER => [self::PYERITE => 3_000],
     ];
 
-    public function testProductWhoseOriginalBlueprintIsOwnedHasNoCopyLineWhileTheOtherKeepsIt(): void
-    {
-        $owner = $this->createUser();
-        $originalBlueprintFinder = $this->createMock(OriginalBlueprintFinder::class);
-        $originalBlueprintFinder->expects(self::atLeastOnce())
-            ->method('typeIdsOwnedBy')
-            ->with($owner)
-            ->willReturn([self::SABRE + self::BLUEPRINT_TYPE_ID_OFFSET]);
-
-        $project = $this->createProjectOfSabreAndThrasher($owner, $originalBlueprintFinder);
-
-        self::assertSame(
-            [
-                [self::THRASHER, 'copy', 'blueprint', self::THRASHER_RUNS, self::THRASHER_RUNS, null],
-                [self::THRASHER, 'manufacturing', 'final', self::THRASHER_RUNS, self::THRASHER_RUNS, null],
-                [self::SABRE, 'manufacturing', 'final', self::SABRE_RUNS, self::SABRE_RUNS, null],
-            ],
-            $this->jobLines($project),
-        );
-    }
-
-    public function testProductWhoseBlueprintIsOnlyOwnedAsCopyKeepsItsCopyLine(): void
+    #[Group('issue-2262')]
+    public function testProductWhoseOriginalBlueprintIsOwnedKeepsItsCopyLineLikeTheOther(): void
     {
         $owner = $this->createUser();
         $originalBlueprintFinder = $this->createStub(OriginalBlueprintFinder::class);
-        $originalBlueprintFinder->method('typeIdsOwnedBy')->willReturn([]);
+        $originalBlueprintFinder->method('bestUsesOwnedBy')->willReturn([self::SABRE + self::BLUEPRINT_TYPE_ID_OFFSET => self::ownedOriginal()]);
 
         $project = $this->createProjectOfSabreAndThrasher($owner, $originalBlueprintFinder);
 
@@ -114,6 +98,30 @@ final class IndustryProjectServiceOwnedBlueprintTest extends TestCase
             ],
             $this->jobLines($project),
         );
+    }
+
+    public function testProductWithoutOwnedBlueprintKeepsItsCopyLine(): void
+    {
+        $owner = $this->createUser();
+        $originalBlueprintFinder = $this->createStub(OriginalBlueprintFinder::class);
+        $originalBlueprintFinder->method('bestUsesOwnedBy')->willReturn([]);
+
+        $project = $this->createProjectOfSabreAndThrasher($owner, $originalBlueprintFinder);
+
+        self::assertSame(
+            [
+                [self::THRASHER, 'copy', 'blueprint', self::THRASHER_RUNS, self::THRASHER_RUNS, null],
+                [self::THRASHER, 'manufacturing', 'final', self::THRASHER_RUNS, self::THRASHER_RUNS, null],
+                [self::SABRE, 'copy', 'blueprint', self::SABRE_RUNS, self::SABRE_RUNS, null],
+                [self::SABRE, 'manufacturing', 'final', self::SABRE_RUNS, self::SABRE_RUNS, null],
+            ],
+            $this->jobLines($project),
+        );
+    }
+
+    private static function ownedOriginal(): OwnedBlueprintUse
+    {
+        return new OwnedBlueprintUse(new BlueprintEfficiency(new MaterialEfficiency(0), new TimeEfficiency(0)), true);
     }
 
     private function createProjectOfSabreAndThrasher(User $owner, OriginalBlueprintFinder $originalBlueprintFinder): IndustryProject
@@ -202,7 +210,20 @@ final class IndustryProjectServiceOwnedBlueprintTest extends TestCase
                     ->setQuantity(1)
                 : null,
         );
-        $repository->method('findProductsForBlueprints')->willReturn([]);
+        $repository->method('findProductsForBlueprints')->willReturnCallback(
+            static function (array $blueprintTypeIds, array $activityIds): array {
+                $products = [];
+                foreach ($blueprintTypeIds as $blueprintTypeId) {
+                    $products[$blueprintTypeId . '-' . IndustryActivityType::Manufacturing->value] = (new IndustryActivityProduct())
+                        ->setTypeId($blueprintTypeId)
+                        ->setActivityId(IndustryActivityType::Manufacturing->value)
+                        ->setProductTypeId($blueprintTypeId - self::BLUEPRINT_TYPE_ID_OFFSET)
+                        ->setQuantity(1);
+                }
+
+                return $products;
+            },
+        );
 
         return $repository;
     }

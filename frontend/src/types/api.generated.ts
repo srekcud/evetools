@@ -3339,6 +3339,46 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/api/industry/stockpile-targets/items/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import items as targets
+         * @description Import an EFT fit, a multibuy list or a saved doctrine, times a multiplier, as final product stockpile targets
+         */
+        post: operations["api_industrystockpile-targetsitemsimport_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/industry/stockpile-targets/items/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview items import
+         * @description Preview targets that would be imported from an EFT fit, a multibuy list or a saved doctrine, times a multiplier
+         */
+        post: operations["api_industrystockpile-targetsitemspreview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/industry/stockpile-targets/preview": {
         parameters: {
             query?: never;
@@ -22076,6 +22116,7 @@ export type components = {
             importedCount: number;
             /** @default success */
             status: string;
+            unresolvedNames: string[];
         };
         /** @description Import stockpile targets from a blueprint */
         "StockpileImport.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -22083,6 +22124,7 @@ export type components = {
             importedCount: number;
             /** @default success */
             status: string;
+            unresolvedNames: string[];
         };
         /** @description Import stockpile targets from a blueprint */
         "StockpileImport.StockpileImportInput": {
@@ -22096,6 +22138,20 @@ export type components = {
             /** @default 1 */
             runs: number;
             typeId?: number;
+        };
+        /** @description Import stockpile targets from a blueprint */
+        "StockpileImport.StockpileItemsImportInput": {
+            doctrineId?: string | null;
+            /**
+             * @default merge
+             * @enum {string}
+             */
+            mode: "replace" | "merge";
+            /** @default 1 */
+            multiplier: number;
+            /** @enum {string|null} */
+            source: "eft" | "multibuy" | "doctrine" | null;
+            text?: string | null;
         };
         /** @description Preview stockpile import from a blueprint */
         StockpileImportPreview: {
@@ -22181,6 +22237,7 @@ export type components = {
             };
             /** @default 0 */
             totalItems: number;
+            unresolvedNames: string[];
         };
         /** @description Preview stockpile import from a blueprint */
         "StockpileImportPreview.jsonld": components["schemas"]["HydraItemBaseSchema"] & {
@@ -22266,6 +22323,7 @@ export type components = {
             };
             /** @default 0 */
             totalItems: number;
+            unresolvedNames: string[];
         };
         /** @description Preview stockpile import from a blueprint */
         "StockpileImportPreview.StockpileImportInput": {
@@ -22279,6 +22337,20 @@ export type components = {
             /** @default 1 */
             runs: number;
             typeId?: number;
+        };
+        /** @description Preview stockpile import from a blueprint */
+        "StockpileImportPreview.StockpileItemsImportInput": {
+            doctrineId?: string | null;
+            /**
+             * @default merge
+             * @enum {string}
+             */
+            mode: "replace" | "merge";
+            /** @default 1 */
+            multiplier: number;
+            /** @enum {string|null} */
+            source: "eft" | "multibuy" | "doctrine" | null;
+            text?: string | null;
         };
         /** @description Stockpile dashboard status with KPIs */
         StockpileStatus: {
@@ -33175,6 +33247,126 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["StockpileImport"];
                     "application/ld+json": components["schemas"]["StockpileImport.jsonld"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    "api_industrystockpile-targetsitemsimport_post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new StockpileImport resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockpileImport.StockpileItemsImportInput"];
+                "application/ld+json": components["schemas"]["StockpileImport.StockpileItemsImportInput"];
+            };
+        };
+        responses: {
+            /** @description StockpileImport resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockpileImport"];
+                    "application/ld+json": components["schemas"]["StockpileImport.jsonld"];
+                };
+            };
+            /** @description Invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "application/ld+json": components["schemas"]["Error.jsonld"];
+                    "application/problem+json": components["schemas"]["Error"];
+                };
+            };
+            /** @description An error occurred */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConstraintViolation"];
+                    "application/ld+json": components["schemas"]["ConstraintViolation.jsonld"];
+                    "application/problem+json": components["schemas"]["ConstraintViolation"];
+                };
+            };
+        };
+    };
+    "api_industrystockpile-targetsitemspreview_post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The new StockpileImportPreview resource */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockpileImportPreview.StockpileItemsImportInput"];
+                "application/ld+json": components["schemas"]["StockpileImportPreview.StockpileItemsImportInput"];
+            };
+        };
+        responses: {
+            /** @description StockpileImportPreview resource created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockpileImportPreview"];
+                    "application/ld+json": components["schemas"]["StockpileImportPreview.jsonld"];
                 };
             };
             /** @description Invalid input */

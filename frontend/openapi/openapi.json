@@ -18891,6 +18891,222 @@
                 }
             }
         },
+        "/api/industry/stockpile-targets/items/import": {
+            "post": {
+                "operationId": "api_industrystockpile-targetsitemsimport_post",
+                "tags": [
+                    "Industry - Stockpile"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "StockpileImport resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockpileImport.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockpileImport"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Import items as targets",
+                "description": "Import an EFT fit, a multibuy list or a saved doctrine, times a multiplier, as final product stockpile targets",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new StockpileImport resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockpileImport.StockpileItemsImportInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockpileImport.StockpileItemsImportInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
+        "/api/industry/stockpile-targets/items/preview": {
+            "post": {
+                "operationId": "api_industrystockpile-targetsitemspreview_post",
+                "tags": [
+                    "Industry - Stockpile"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "StockpileImportPreview resource created",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockpileImportPreview.jsonld"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StockpileImportPreview"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "400": {
+                        "description": "Invalid input",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "422": {
+                        "description": "An error occurred",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ConstraintViolation"
+                                }
+                            }
+                        },
+                        "links": {}
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "content": {
+                            "application/ld+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error.jsonld"
+                                }
+                            },
+                            "application/problem+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            },
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "links": {}
+                    }
+                },
+                "summary": "Preview items import",
+                "description": "Preview targets that would be imported from an EFT fit, a multibuy list or a saved doctrine, times a multiplier",
+                "parameters": [],
+                "requestBody": {
+                    "description": "The new StockpileImportPreview resource",
+                    "content": {
+                        "application/ld+json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockpileImportPreview.StockpileItemsImportInput"
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockpileImportPreview.StockpileItemsImportInput"
+                            }
+                        }
+                    },
+                    "required": true
+                }
+            }
+        },
         "/api/industry/stockpile-targets/preview": {
             "post": {
                 "operationId": "api_industrystockpile-targetspreview_post",
@@ -103698,8 +103914,17 @@
                     "importedCount": {
                         "default": 0,
                         "type": "integer"
+                    },
+                    "unresolvedNames": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     }
-                }
+                },
+                "required": [
+                    "unresolvedNames"
+                ]
             },
             "StockpileImport.StockpileImportInput": {
                 "type": "object",
@@ -103732,6 +103957,53 @@
                     }
                 }
             },
+            "StockpileImport.StockpileItemsImportInput": {
+                "type": "object",
+                "description": "Import stockpile targets from a blueprint",
+                "required": [
+                    "source"
+                ],
+                "properties": {
+                    "source": {
+                        "enum": [
+                            "eft",
+                            "multibuy",
+                            "doctrine"
+                        ],
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "text": {
+                        "maxLength": 20000,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "doctrineId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "multiplier": {
+                        "minimum": 1,
+                        "maximum": 1000,
+                        "default": 1,
+                        "type": "integer"
+                    },
+                    "mode": {
+                        "enum": [
+                            "replace",
+                            "merge"
+                        ],
+                        "default": "merge",
+                        "type": "string"
+                    }
+                }
+            },
             "StockpileImport.jsonld": {
                 "allOf": [
                     {
@@ -103747,8 +104019,17 @@
                             "importedCount": {
                                 "default": 0,
                                 "type": "integer"
+                            },
+                            "unresolvedNames": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
                             }
-                        }
+                        },
+                        "required": [
+                            "unresolvedNames"
+                        ]
                     }
                 ],
                 "description": "Import stockpile targets from a blueprint"
@@ -103760,7 +104041,8 @@
                     "stages",
                     "totalItems",
                     "estimatedCost",
-                    "missingPriceTypeIds"
+                    "missingPriceTypeIds",
+                    "unresolvedNames"
                 ],
                 "properties": {
                     "stages": {
@@ -104154,6 +104436,12 @@
                                 }
                             }
                         }
+                    },
+                    "unresolvedNames": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     }
                 }
             },
@@ -104188,6 +104476,53 @@
                     }
                 }
             },
+            "StockpileImportPreview.StockpileItemsImportInput": {
+                "type": "object",
+                "description": "Preview stockpile import from a blueprint",
+                "required": [
+                    "source"
+                ],
+                "properties": {
+                    "source": {
+                        "enum": [
+                            "eft",
+                            "multibuy",
+                            "doctrine"
+                        ],
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "text": {
+                        "maxLength": 20000,
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "doctrineId": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "multiplier": {
+                        "minimum": 1,
+                        "maximum": 1000,
+                        "default": 1,
+                        "type": "integer"
+                    },
+                    "mode": {
+                        "enum": [
+                            "replace",
+                            "merge"
+                        ],
+                        "default": "merge",
+                        "type": "string"
+                    }
+                }
+            },
             "StockpileImportPreview.jsonld": {
                 "allOf": [
                     {
@@ -104199,7 +104534,8 @@
                             "stages",
                             "totalItems",
                             "estimatedCost",
-                            "missingPriceTypeIds"
+                            "missingPriceTypeIds",
+                            "unresolvedNames"
                         ],
                         "properties": {
                             "stages": {
@@ -104592,6 +104928,12 @@
                                             }
                                         }
                                     }
+                                }
+                            },
+                            "unresolvedNames": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
                                 }
                             }
                         }

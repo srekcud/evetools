@@ -29,6 +29,7 @@ const NITROGEN_FUEL_BLOCK_PREVIEW: StockpileImportPreview = {
   totalItems: 2,
   estimatedCost: 9450,
   missingPriceTypeIds: [],
+  unresolvedNames: [],
 }
 
 const EMPTY_STOCKPILE_STATUS: StockpileStatus = {

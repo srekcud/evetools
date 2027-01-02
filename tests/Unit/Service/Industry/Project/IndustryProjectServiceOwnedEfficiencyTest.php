@@ -75,11 +75,15 @@ final class IndustryProjectServiceOwnedEfficiencyTest extends TestCase
 
     private int $maxProductionLimit = self::MAX_PRODUCTION_LIMIT;
 
-    public function testOwnedOriginalGivesItsEfficiencyToTheBomAndRemovesTheRunCap(): void
+    #[Group('issue-2262')]
+    public function testOwnedOriginalGivesItsEfficiencyToTheBomAndKeepsTheRunCap(): void
     {
         $project = $this->createSabreProject($this->finderOwning(self::use(9, 18, true)));
 
-        self::assertSame([['manufacturing', 10, 9, 18]], $this->manufacturingLines($project));
+        self::assertSame(
+            [['manufacturing', 4, 9, 18], ['manufacturing', 3, 9, 18], ['manufacturing', 3, 9, 18]],
+            $this->manufacturingLines($project),
+        );
     }
 
     public function testOwnedCopyGivesItsEfficiencyToTheBomButKeepsTheRunCap(): void
@@ -111,14 +115,28 @@ final class IndustryProjectServiceOwnedEfficiencyTest extends TestCase
     }
 
     #[Group('issue-1450')]
-    public function testOwnedOriginalVisibleToTheOwnerLeavesTwentyEightRunsUncappedAndTheProductWithoutCopyLine(): void
+    #[Group('issue-2262')]
+    public function testOwnedOriginalVisibleToTheOwnerCapsTwentyEightRunsAndCopiesThemInLinesOfAtMostTheBlueprintCopyMaxRuns(): void
     {
         $this->maxProductionLimit = 10;
 
         $project = $this->createSabreProject($this->finderOwning(self::use(10, 20, true)), 28);
 
-        self::assertSame([['manufacturing', 28, 10, 20]], $this->manufacturingLines($project));
-        self::assertSame([], $this->copyLines($project));
+        self::assertSame(
+            [['manufacturing', 10, 10, 20], ['manufacturing', 9, 10, 20], ['manufacturing', 9, 10, 20]],
+            $this->manufacturingLines($project),
+        );
+        self::assertSame([[10, 10, 0, 0], [9, 9, 0, 0], [9, 9, 0, 0]], $this->copyLines($project));
+    }
+
+    #[Group('issue-2262')]
+    public function testOwnedOriginalPlansTheSameCopyLinesAsNoOwnedBlueprint(): void
+    {
+        $withOriginal = $this->createSabreProject($this->finderOwning(self::use(9, 18, true)));
+        $withoutBlueprint = $this->createSabreProject($this->finderOwning(null));
+
+        self::assertSame($this->copyLines($withoutBlueprint), $this->copyLines($withOriginal));
+        self::assertNotSame([], $this->copyLines($withOriginal));
     }
 
     #[Group('issue-1450')]
@@ -144,7 +162,6 @@ final class IndustryProjectServiceOwnedEfficiencyTest extends TestCase
     {
         $blueprintTypeId = self::SABRE + self::BLUEPRINT_TYPE_ID_OFFSET;
         $finder = $this->createStub(OriginalBlueprintFinder::class);
-        $finder->method('typeIdsOwnedBy')->willReturn(null !== $use && $use->original ? [$blueprintTypeId] : []);
         $finder->method('bestUsesOwnedBy')->willReturn(null === $use ? [] : [$blueprintTypeId => $use]);
 
         return $finder;

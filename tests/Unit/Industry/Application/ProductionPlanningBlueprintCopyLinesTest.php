@@ -64,11 +64,19 @@ final class ProductionPlanningBlueprintCopyLinesTest extends TestCase
         self::assertSame([40, 40, 40], self::runsOf($plan, self::TARGET));
     }
 
-    public function testLinesUnderAnOwnedOriginalMergeWithoutAnyRunCap(): void
+    public function testLinesUnderAnOwnedOriginalMergeIntoOneJobWithinTheMaxProductionLimit(): void
     {
         $plan = self::planOf(self::copyLines(self::COPY_COUNT, self::COPY_RUNS), [self::TARGET => self::owned(true)]);
 
         self::assertSame([50], self::runsOf($plan, self::TARGET));
+    }
+
+    #[Group('issue-2262')]
+    public function testLinesUnderAnOwnedOriginalAboveTheMaxProductionLimitKeepTheLimitOfTheSde(): void
+    {
+        $plan = self::planOf([self::target(120)], [self::TARGET => self::owned(true)]);
+
+        self::assertSame([40, 40, 40], self::runsOf($plan, self::TARGET));
     }
 
     public function testLinesWithoutOwnedBlueprintEachKeepTheirOwnJob(): void
