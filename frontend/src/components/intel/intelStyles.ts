@@ -1,4 +1,4 @@
-import type { ReportAgeBand } from '@/intel/reportAge'
+import { reportAgeBand, type ReportAgeBand } from '@/intel/reportAge'
 
 export const BUTTON_BASE_CLASS = 'rounded border px-3 py-1 font-display text-[13px] font-semibold uppercase tracking-wider transition-colors disabled:cursor-not-allowed disabled:opacity-50'
 export const BUTTON_DEFAULT_CLASS = `${BUTTON_BASE_CLASS} border-slate-600 bg-slate-900 text-slate-300 hover:border-slate-500 hover:text-slate-100`
@@ -19,3 +19,36 @@ export const REPORT_BAND_CLASS = {
   clear: 'text-emerald-400 border-emerald-400',
   old: 'text-slate-500 border-slate-500',
 } as const satisfies Record<ReportAgeBand, string>
+
+interface ThreatToneClasses {
+  banner: string
+  figure: string
+  label: string
+  detail: string
+}
+
+const THREAT_TONE_CLASS = {
+  fresh: {
+    banner: 'border-red-400 from-red-400/20 to-red-400/5',
+    figure: 'text-red-400',
+    label: 'text-red-300',
+    detail: 'text-red-300',
+  },
+  recent: {
+    banner: 'border-orange-400 from-orange-400/20 to-orange-400/5',
+    figure: 'text-orange-400',
+    label: 'text-orange-300',
+    detail: 'text-orange-300',
+  },
+  aging: {
+    banner: 'border-amber-400 from-amber-400/20 to-amber-400/5',
+    figure: 'text-amber-400',
+    label: 'text-amber-300',
+    detail: 'text-amber-300',
+  },
+} as const satisfies Record<'fresh' | 'recent' | 'aging', ThreatToneClasses>
+
+export function threatToneClass(ageSeconds: number): ThreatToneClasses {
+  const band = reportAgeBand(ageSeconds, 'hostile')
+  return band === 'fresh' || band === 'recent' ? THREAT_TONE_CLASS[band] : THREAT_TONE_CLASS.aging
+}
